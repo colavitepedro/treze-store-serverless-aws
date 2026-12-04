@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1060" viewBox="0 0 1480 1060" role="img" aria-labelledby="t d">
+<title id="t">Arquitetura da Trezê Store</title>
+<desc id="d">A borda global serve arquivos do S3 e encaminha a API para a região. Pedidos gravados em Orders seguem pelo Stream, Lambda publicadora, EventBridge, SQS e Lambda processadora. Há destinos de falha distintos e alertas em SNS. A publicação envia arquivos ao S3 e invalida o cache do CloudFront.</desc>
+<defs>
+<marker id="a-front" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#00636e"/></marker>
+<marker id="a-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5146a1"/></marker>
+<marker id="a-event" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#94400a"/></marker>
+<marker id="a-fail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#9a2c50"/></marker>
+<marker id="a-ops" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#39556e"/></marker>
+<marker id="a-alert" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#315c43"/></marker>
+</defs>
+<rect width="1480" height="1060" fill="#edf1f4"/>
+<rect width="1480" height="62" fill="#142c3d"/>
+<g font-family="system-ui,Segoe UI,Arial,sans-serif">
+<text x="24" y="42" font-size="32" fill="#ffffff" font-weight="700" text-anchor="start">Arquitetura da Trezê Store</text>
+<rect x="24" y="242" width="256" height="181" rx="14" fill="#edf7f7" stroke="#c4dbdf" stroke-width="2"/>
+<text x="90" y="266" font-size="17" fill="#344b5c" font-weight="700" text-anchor="start">Borda global</text>
+<rect x="313" y="78" width="1135" height="951" rx="14" fill="#f7f9fb" stroke="#c9d3dc" stroke-width="2"/>
+<text x="1431" y="102" font-size="17" fill="#344b5c" font-weight="700" text-anchor="end">Região AWS · us-east-1</text>
+<polyline id="edge-0" points="64,175 64,280" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-front)"/>
+<polyline id="edge-1" points="258,302 451,302 451,264 549,264" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-front)"/>
+<polyline id="edge-2" points="258,362 549,362" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-front)"/>
+<polyline id="edge-3" points="754,362 811,362" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-front)"/>
+<polyline id="edge-4" points="1071,345 1119,345 1119,264 1168,264" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-data)"/>
+<polyline id="edge-5" points="1071,362 1168,362" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-data)"/>
+<polyline id="edge-6" points="1071,379 1119,379 1119,460 1168,460" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-data)"/>
+<polyline id="edge-7" points="1298,494 1298,525 432,525 432,572" fill="none" stroke="#94400a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-event)"/>
+<polyline id="edge-8" points="528,615 561,615" fill="none" stroke="#94400a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-event)"/>
+<polyline id="edge-9" points="768,615 801,615" fill="none" stroke="#94400a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-event)"/>
+<polyline id="edge-10" points="991,615 1024,615" fill="none" stroke="#94400a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-event)"/>
+<polyline id="edge-11" points="1201,615 1234,615" fill="none" stroke="#94400a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-event)"/>
+<polyline id="edge-12" points="1338,658 1338,735" fill="none" stroke="#94400a" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-event)"/>
+<polyline id="edge-13" points="664,658 664,735" fill="none" stroke="#9a2c50" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#a-fail)"/>
+<polyline id="edge-14" points="896,658 896,735" fill="none" stroke="#9a2c50" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#a-fail)"/>
+<polyline id="edge-15" points="1112,658 1112,735" fill="none" stroke="#9a2c50" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#a-fail)"/>
+<polyline id="edge-16" points="675,179 675,230" fill="none" stroke="#39556e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-ops)"/>
+<polyline id="edge-17" points="549,147 384,147 384,205 233,205 233,280" fill="none" stroke="#39556e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-ops)"/>
+<polyline id="edge-18" points="991,942 1055,942" fill="none" stroke="#315c43" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-alert)"/>
+<polyline id="edge-19" points="661,821 661,1009 1172,1009 1172,985" fill="none" stroke="#315c43" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-alert)"/>
+<text x="337" y="334" font-size="16" fill="#00636e" font-weight="700" text-anchor="start">01  ACESSO</text>
+<text x="452" y="555" font-size="16" fill="#94400a" font-weight="700" text-anchor="start">02  EVENTOS</text>
+<text x="337" y="726" font-size="16" fill="#9a2c50" font-weight="700" text-anchor="start">03  FALHAS</text>
+<text x="337" y="890" font-size="16" fill="#315c43" font-weight="700" text-anchor="start">04  ALERTAS</text>
+<text x="337" y="131" font-size="16" fill="#39556e" font-weight="700" text-anchor="start">PUBLICAÇÃO</text>
+<text x="693" y="210" font-size="16" fill="#39556e" font-weight="700" text-anchor="start">Upload dos arquivos</text>
+<text x="148" y="192" font-size="16" fill="#39556e" font-weight="700" text-anchor="start">Invalidação de /*</text>
+<g id="n-user"><rect x="46" y="111" width="212" height="64" rx="9" fill="#ffffff" stroke="#00636e" stroke-width="1.6"/>
+<text x="57" y="137" font-size="16.5" fill="#00636e" font-weight="700" text-anchor="start">Visitante</text>
+<text x="57" y="159" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Navegador · HTTPS</text>
+</g>
+<g id="n-cf"><rect x="46" y="280" width="212" height="116" rx="9" fill="#ffffff" stroke="#00636e" stroke-width="1.6"/>
+<text x="57" y="306" font-size="16.5" fill="#00636e" font-weight="700" text-anchor="start">Amazon CloudFront</text>
+<text x="57" y="328" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Estáticos: cache de 1 h</text>
+<text x="57" y="347" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Function: 404 estático</text>
+<text x="57" y="366" font-size="15" fill="#243441" font-weight="400" text-anchor="start">/api e /api/*: sem cache</text>
+</g>
+<g id="n-deploy"><rect x="549" y="112" width="318" height="67" rx="9" fill="#ffffff" stroke="#39556e" stroke-width="1.6"/>
+<text x="560" y="138" font-size="16.5" fill="#39556e" font-weight="700" text-anchor="start">BucketDeployment</text>
+<text x="560" y="160" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Assets de public/ · aguarda invalidação</text>
+</g>
+<g id="n-site"><rect x="549" y="230" width="253" height="68" rx="9" fill="#ffffff" stroke="#00636e" stroke-width="1.6"/>
+<text x="560" y="256" font-size="16.5" fill="#00636e" font-weight="700" text-anchor="start">Amazon S3 · site</text>
+<text x="560" y="278" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Privado · leitura via OAC</text>
+</g>
+<g id="n-api"><rect x="549" y="328" width="205" height="68" rx="9" fill="#ffffff" stroke="#00636e" stroke-width="1.6"/>
+<text x="560" y="354" font-size="16.5" fill="#00636e" font-weight="700" text-anchor="start">API Gateway</text>
+<text x="560" y="376" font-size="15" fill="#243441" font-weight="400" text-anchor="start">HTTP API · $default</text>
+</g>
+<g id="n-commerce"><rect x="811" y="328" width="260" height="68" rx="9" fill="#ffffff" stroke="#00636e" stroke-width="1.6"/>
+<text x="822" y="354" font-size="16.5" fill="#00636e" font-weight="700" text-anchor="start">Lambda Commerce</text>
+<text x="822" y="376" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Carrinho, pedidos e avaliações</text>
+</g>
+<g id="n-carts"><rect x="1168" y="230" width="260" height="68" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
+<text x="1179" y="256" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">DynamoDB · Carts</text>
+<text x="1179" y="278" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Sessão e versão do carrinho</text>
+</g>
+<g id="n-reviews"><rect x="1168" y="328" width="260" height="68" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
+<text x="1179" y="354" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">DynamoDB · Reviews</text>
+<text x="1179" y="376" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Avaliações e resumos</text>
+</g>
+<g id="n-orders"><rect x="1168" y="426" width="260" height="68" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
+<text x="1179" y="452" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">DynamoDB · Orders</text>
+<text x="1179" y="474" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Checkout grava em processing</text>
+</g>
+<g id="n-stream"><rect x="337" y="572" width="191" height="86" rx="9" fill="#ffffff" stroke="#94400a" stroke-width="1.6"/>
+<text x="348" y="598" font-size="16.5" fill="#94400a" font-weight="700" text-anchor="start">Orders Stream</text>
+<text x="348" y="620" font-size="15" fill="#243441" font-weight="400" text-anchor="start">INSERT de pedido</text>
+</g>
+<g id="n-publisher"><rect x="561" y="572" width="207" height="86" rx="9" fill="#ffffff" stroke="#94400a" stroke-width="1.6"/>
+<text x="572" y="598" font-size="16.5" fill="#94400a" font-weight="700" text-anchor="start">Lambda publicadora</text>
+<text x="572" y="620" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Lote de até 10</text>
+<text x="572" y="639" font-size="15" fill="#243441" font-weight="400" text-anchor="start">PutEvents</text>
+</g>
+<g id="n-bus"><rect x="801" y="572" width="190" height="86" rx="9" fill="#ffffff" stroke="#94400a" stroke-width="1.6"/>
+<text x="812" y="598" font-size="16.5" fill="#94400a" font-weight="700" text-anchor="start">EventBridge</text>
+<text x="812" y="620" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Regra OrderCreated</text>
+</g>
+<g id="n-queue"><rect x="1024" y="572" width="177" height="86" rx="9" fill="#ffffff" stroke="#94400a" stroke-width="1.6"/>
+<text x="1035" y="598" font-size="16.5" fill="#94400a" font-weight="700" text-anchor="start">SQS · pedidos</text>
+<text x="1035" y="620" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Standard · 4 dias</text>
+</g>
+<g id="n-worker"><rect x="1234" y="572" width="194" height="86" rx="9" fill="#ffffff" stroke="#94400a" stroke-width="1.6"/>
+<text x="1245" y="598" font-size="16.5" fill="#94400a" font-weight="700" text-anchor="start">Lambda · worker</text>
+<text x="1245" y="620" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Idempotente</text>
+<text x="1245" y="639" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Chave: eventId</text>
+</g>
+<g id="n-failed"><rect x="546" y="735" width="231" height="86" rx="9" fill="#ffffff" stroke="#9a2c50" stroke-width="1.6"/>
+<text x="557" y="761" font-size="16.5" fill="#9a2c50" font-weight="700" text-anchor="start">S3 · falhas do Stream</text>
+<text x="557" y="783" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Destino do mapeamento</text>
+<text x="557" y="802" font-size="15" fill="#243441" font-weight="400" text-anchor="start">5 retries ou idade de 1 h</text>
+</g>
+<g id="n-delivery"><rect x="801" y="735" width="190" height="86" rx="9" fill="#ffffff" stroke="#9a2c50" stroke-width="1.6"/>
+<text x="812" y="761" font-size="16.5" fill="#9a2c50" font-weight="700" text-anchor="start">DLQ de entrega</text>
+<text x="812" y="783" font-size="15" fill="#243441" font-weight="400" text-anchor="start">EventBridge · 14 dias</text>
+</g>
+<g id="n-processing"><rect x="1015" y="735" width="215" height="86" rx="9" fill="#ffffff" stroke="#9a2c50" stroke-width="1.6"/>
+<text x="1026" y="761" font-size="16.5" fill="#9a2c50" font-weight="700" text-anchor="start">DLQ da fila</text>
+<text x="1026" y="783" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Processamento · 14 dias</text>
+<text x="1026" y="802" font-size="15" fill="#243441" font-weight="400" text-anchor="start">5 recebimentos</text>
+</g>
+<g id="n-orderref"><rect x="1249" y="735" width="179" height="86" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6" stroke-dasharray="6 4"/>
+<text x="1260" y="761" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">Orders · received</text>
+<text x="1260" y="783" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Mesma tabela Orders</text>
+</g>
+<g id="n-cw"><rect x="801" y="899" width="190" height="86" rx="9" fill="#ffffff" stroke="#315c43" stroke-width="1.6"/>
+<text x="812" y="925" font-size="16.5" fill="#315c43" font-weight="700" text-anchor="start">CloudWatch</text>
+<text x="812" y="947" font-size="15" fill="#243441" font-weight="400" text-anchor="start">7 alarmes na stack</text>
+</g>
+<g id="n-sns"><rect x="1055" y="899" width="235" height="86" rx="9" fill="#ffffff" stroke="#315c43" stroke-width="1.6"/>
+<text x="1066" y="925" font-size="16.5" fill="#315c43" font-weight="700" text-anchor="start">SNS · alertas</text>
+<text x="1066" y="947" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Alarmes do CloudWatch</text>
+<text x="1066" y="966" font-size="15" fill="#243441" font-weight="400" text-anchor="start">S3: criação de objeto</text>
+</g>
+</g></svg>

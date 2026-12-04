@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Preparar o Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.15.0"
+          cache: npm
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Conferir formatação
+        run: npm run format:check
+
+      - name: Testes da aplicação
+        run: npm test
+
+      - name: Instalar dependências da infraestrutura
+        run: npm --prefix infra ci
+
+      - name: Compilar a infraestrutura
+        run: npm --prefix infra run build
+
+      - name: Testes da infraestrutura
+        run: npm --prefix infra test
+
+      - name: Montar o pacote e sintetizar o template
+        run: npm run prepare:aws

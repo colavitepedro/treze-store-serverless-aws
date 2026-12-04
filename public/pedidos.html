@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Consulte seus pedidos na Trezê." />
+    <title>Meus pedidos | Trezê</title>
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    />
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+    <script type="module" src="/assets/js/site.js"></script>
+    <script type="module" src="/assets/js/orders.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" href="/"
+          ><span class="brand__mark" aria-hidden="true">T</span
+          ><span>Trezê</span></a
+        >
+        <button
+          class="menu-toggle"
+          type="button"
+          data-menu-toggle
+          aria-expanded="false"
+          aria-controls="site-navigation"
+        >
+          Menu
+        </button>
+        <nav
+          id="site-navigation"
+          class="site-nav"
+          data-navigation
+          aria-label="Navegação principal"
+        >
+          <a href="/">Loja</a><a href="/#colecao">Coleção</a
+          ><a class="is-active" href="/pedidos.html">Pedidos</a
+          ><a href="/documentacao.html">Documentação</a>
+        </nav>
+        <div class="header-actions">
+          <a
+            class="header-action header-action--cart"
+            href="/carrinho.html"
+            aria-label="Carrinho de compras"
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M3 4.5h2l1.9 8.7a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 1.9-1.5L20 7H6"
+              />
+              <path d="M8 10h10M8.7 13h9" />
+              <circle cx="10" cy="19.5" r="1.2" />
+              <circle cx="17" cy="19.5" r="1.2" /></svg
+            ><span class="cart-count" data-cart-count hidden>0</span></a
+          >
+        </div>
+      </div>
+    </header>
+    <main id="conteudo" class="container orders-page" data-orders-page>
+      <a class="back-link" href="/">← Voltar para a loja</a>
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">Seus pedidos</span>
+          <h1>Meus pedidos</h1>
+        </div>
+      </div>
+      <section class="order-lookup">
+        <div class="order-lookup__intro">
+          <span class="eyebrow">Consulta</span>
+          <h2>Encontre um pedido pelo número</h2>
+          <p>
+            Informe o número que aparece na confirmação e o e-mail usado na
+            compra. A consulta funciona em qualquer navegador, sem depender da
+            sessão em que o pedido foi feito.
+          </p>
+        </div>
+        <form class="order-lookup__form" data-lookup-form novalidate>
+          <label class="field">
+            <span class="field__label">Número do pedido</span>
+            <span class="field__control">
+              <input
+                name="number"
+                placeholder="00000000"
+                autocomplete="off"
+                autocapitalize="characters"
+                spellcheck="false"
+                maxlength="9"
+                required
+              />
+            </span>
+          </label>
+          <label class="field">
+            <span class="field__label">E-mail da compra</span>
+            <span class="field__control">
+              <input
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="seu@email.com"
+                required
+              />
+            </span>
+          </label>
+          <button class="button button--dark" type="submit">
+            Consultar pedido
+          </button>
+          <p class="field__hint order-lookup__hint">
+            Use o número de oito caracteres da confirmação. O # é opcional.
+          </p>
+          <p class="field__error" data-lookup-feedback role="alert" hidden></p>
+        </form>
+      </section>
+      <p
+        class="checkout-feedback"
+        data-orders-feedback
+        role="status"
+        hidden
+      ></p>
+      <div class="orders-list" data-orders-list></div>
+      <button class="button button--dark" type="button" data-orders-retry>
+        Atualizar pedidos
+      </button>
+      <button class="button button--dark" type="button" data-orders-more hidden>
+        Mais pedidos
+      </button>
+      <section class="orders-empty" data-orders-empty hidden>
+        <h2>Nenhum pedido por aqui ainda.</h2>
+        <a class="button button--dark" href="/#colecao"
+          >Explorar coleção <span aria-hidden="true">↘</span></a
+        >
+      </section>
+      <p class="orders-note">
+        Os pedidos ficam vinculados à sessão deste navegador. Se você trocar de
+        navegador ou apagar os cookies, use a consulta por número e e-mail para
+        abrir o pedido de novo.
+      </p>
+    </main>
+    <footer class="site-footer">
+      <div class="container site-footer__grid">
+        <div>
+          <a class="brand brand--footer" href="/"
+            ><span class="brand__mark" aria-hidden="true">T</span
+            ><span>Trezê</span></a
+          >
+          <p>Objetos que ganham forma.</p>
+          <a class="footer-cta" href="/#colecao"
+            >Explorar coleção <span aria-hidden="true">↘</span></a
+          >
+        </div>
+        <nav aria-label="Navegação no rodapé">
+          <span class="eyebrow eyebrow--light">Navegue</span>
+          <a href="/">Loja</a>
+          <a href="/#colecao">Coleção</a>
+          <a href="/pedidos.html">Meus pedidos</a>
+          <a href="/carrinho.html">Carrinho</a>
+          <a href="/documentacao.html">Documentação</a>
+        </nav>
+        <div>
+          <span class="eyebrow eyebrow--light">Conecte-se</span>
+          <a
+            href="https://github.com/colavitepedro/treze-store"
+            target="_blank"
+            rel="noreferrer"
+            >GitHub ↗</a
+          >
+          <a
+            href="https://www.linkedin.com/in/pedro-colavite-conilho/"
+            target="_blank"
+            rel="noreferrer"
+            >LinkedIn ↗</a
+          >
+          <a
+            href="https://www.instagram.com/colavite.pedro/"
+            target="_blank"
+            rel="noreferrer"
+            >Instagram ↗</a
+          >
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© 2026 Trezê</span
+        ><span>Feito em pequena escala, com intenção.</span>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,71 @@
+---
+title: Arquitetura da Trezê Store
+---
+flowchart TB
+  n_user["Visitante<br/>Navegador · HTTPS"]:::front
+  subgraph edge["Borda global"]
+    n_cf["Amazon CloudFront<br/>Estáticos: cache de 1 h<br/>Function: 404 estático<br/>/api e /api/*: sem cache"]:::front
+  end
+  subgraph region["Região AWS · us-east-1"]
+    subgraph access["Acesso"]
+      n_site["Amazon S3 · site<br/>Privado · leitura via OAC"]:::front
+      n_api["API Gateway<br/>HTTP API · $default"]:::front
+      n_commerce["Lambda Commerce<br/>Carrinho, pedidos e avaliações"]:::front
+      n_carts["DynamoDB · Carts<br/>Sessão e versão do carrinho"]:::data
+      n_reviews["DynamoDB · Reviews<br/>Avaliações e resumos"]:::data
+      n_orders["DynamoDB · Orders<br/>Checkout grava em processing"]:::data
+    end
+    subgraph events["Eventos"]
+      n_stream["Orders Stream<br/>INSERT de pedido"]:::event
+      n_publisher["Lambda publicadora<br/>Lote de até 10<br/>PutEvents"]:::event
+      n_bus["EventBridge<br/>Regra OrderCreated"]:::event
+      n_queue["SQS · pedidos<br/>Standard · 4 dias"]:::event
+      n_worker["Lambda · worker<br/>Idempotente<br/>Chave: eventId"]:::event
+      n_orderref["Orders · received<br/>Mesma tabela Orders"]:::data
+    end
+    subgraph failures["Falhas"]
+      n_failed["S3 · falhas do Stream<br/>Destino do mapeamento<br/>5 retries ou idade de 1 h"]:::fail
+      n_delivery["DLQ de entrega<br/>EventBridge · 14 dias"]:::fail
+      n_processing["DLQ da fila<br/>Processamento · 14 dias<br/>5 recebimentos"]:::fail
+    end
+    subgraph alerts["Alertas"]
+      n_cw["CloudWatch<br/>7 alarmes na stack"]:::alert
+      n_sns["SNS · alertas<br/>Alarmes do CloudWatch<br/>S3: criação de objeto"]:::alert
+    end
+    subgraph publication["Publicação"]
+      n_deploy["BucketDeployment<br/>Assets de public/ · aguarda invalidação"]:::ops
+    end
+  end
+  n_user --> n_cf
+  n_cf --> n_site
+  n_cf --> n_api
+  n_api --> n_commerce
+  n_commerce --> n_carts
+  n_commerce --> n_reviews
+  n_commerce --> n_orders
+  n_orders --> n_stream
+  n_stream --> n_publisher
+  n_publisher --> n_bus
+  n_bus --> n_queue
+  n_queue --> n_worker
+  n_worker --> n_orderref
+  n_publisher -.-> n_failed
+  n_bus -.-> n_delivery
+  n_queue -.-> n_processing
+  n_deploy --> upload["Upload dos arquivos"]:::ops --> n_site
+  n_deploy --> invalidate["Invalidação de /*"]:::ops --> n_cf
+  n_cw --> n_sns
+  n_failed --> n_sns
+  classDef front fill:#fff,stroke:#00636e,color:#243441
+  linkStyle 0,1,2,3 stroke:#00636e,stroke-width:2px
+  classDef data fill:#fff,stroke:#5146a1,color:#243441
+  linkStyle 4,5,6 stroke:#5146a1,stroke-width:2px
+  classDef event fill:#fff,stroke:#94400a,color:#243441
+  linkStyle 7,8,9,10,11,12 stroke:#94400a,stroke-width:2px
+  classDef fail fill:#fff,stroke:#9a2c50,color:#243441
+  linkStyle 13,14,15 stroke:#9a2c50,stroke-width:2px
+  classDef ops fill:#fff,stroke:#39556e,color:#243441
+  linkStyle 16,17,18,19 stroke:#39556e,stroke-width:2px
+  classDef alert fill:#fff,stroke:#315c43,color:#243441
+  linkStyle 20,21 stroke:#315c43,stroke-width:2px
+  style n_orderref stroke-dasharray:6 4

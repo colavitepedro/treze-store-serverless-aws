@@ -1,0 +1,34 @@
+{
+  "name": "treze-store",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Trezê — e-commerce de produtos impressos em 3D.",
+  "type": "module",
+  "scripts": {
+    "dev:aws": "node scripts/dev-aws.mjs",
+    "build:lambda": "node scripts/build-lambda.mjs",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "playwright test",
+    "test:infra": "npm --prefix infra test",
+    "test:watch": "node --test --watch test/*.test.js",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "deploy": "npm run prepare:aws && npm --prefix infra run cdk -- deploy TrezeCommerceStack --require-approval broadening --outputs-file cdk-outputs.json",
+    "diff": "npm --prefix infra run cdk -- diff",
+    "prepare:aws": "npm run build:lambda && npm --prefix infra run build && npm --prefix infra run synth -- --quiet"
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "dependencies": {
+    "@aws-sdk/client-dynamodb": "^3.1166.0",
+    "@aws-sdk/client-eventbridge": "^3.1166.0",
+    "@aws-sdk/lib-dynamodb": "^3.1166.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.0",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.9.6",
+    "three": "^0.170.0"
+  }
+}

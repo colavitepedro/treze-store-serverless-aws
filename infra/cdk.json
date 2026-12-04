@@ -1,0 +1,8 @@
+{
+  "app": "node build/bin/treze.js",
+  "versionReporting": false,
+  "context": {
+    "@aws-cdk/aws-lambda:useCdkManagedLogGroup": false,
+    "@aws-cdk/aws-s3:serverAccessLogsUseBucketPolicy": true
+  }
+}

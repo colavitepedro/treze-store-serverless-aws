@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 1200" role="img" aria-labelledby="ct cd">
+<title id="ct">Do carrinho ao pedido recebido</title>
+<desc id="cd">Seis passos numerados: checkout no CloudFront e API, transação no DynamoDB, resposta 201, eventos até o worker, atualização para received e consulta por número e e-mail.</desc>
+<defs><marker id="next" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#39556e"/></marker></defs>
+<rect width="980" height="1200" fill="#eef3f8"/>
+<rect width="980" height="128" fill="#142c3d"/>
+<g font-family="Segoe UI,Arial,sans-serif">
+<text x="36" y="58" font-size="34" fill="#ffffff" font-weight="700" text-anchor="start">Do carrinho ao pedido recebido</text>
+<text x="38" y="92" font-size="15" fill="#cce1e8" font-weight="400" text-anchor="start">Seis passos · o processamento não depende de o navegador receber a resposta</text>
+<rect x="36" y="168" width="908" height="126" rx="12" fill="#ffffff" stroke="#00636e" stroke-width="1.8"/>
+<circle cx="70" cy="202" r="15" fill="#00636e"/><text x="70" y="207" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">1</text>
+<text x="98" y="208" font-size="20" fill="#00636e" font-weight="700" text-anchor="start">1. Checkout no navegador</text>
+<text x="98" y="236" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">POST /api/orders com cookie, cartId, cartVersion e Idempotency-Key.</text>
+<text x="98" y="258" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">O CloudFront encaminha /api e /api/* sem cache ao API Gateway.</text>
+<text x="98" y="280" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">A Lambda confere origem, dono, versão e preço.</text>
+<polyline points="490,294 490,334" fill="none" stroke="#39556e" stroke-width="2.4" marker-end="url(#next)"/>
+<rect x="36" y="334" width="908" height="126" rx="12" fill="#ffffff" stroke="#5146a1" stroke-width="1.8"/>
+<circle cx="70" cy="368" r="15" fill="#5146a1"/><text x="70" y="373" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">2</text>
+<text x="98" y="374" font-size="20" fill="#5146a1" font-weight="700" text-anchor="start">2. Gravação transacional</text>
+<text x="98" y="402" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">TransactWriteItems cria Orders em processing e limpa Carts.</text>
+<text x="98" y="424" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">Se uma condição falhar, nada é gravado.</text>
+<polyline points="490,460 490,500" fill="none" stroke="#39556e" stroke-width="2.4" marker-end="url(#next)"/>
+<rect x="36" y="500" width="908" height="126" rx="12" fill="#ffffff" stroke="#00636e" stroke-width="1.8"/>
+<circle cx="70" cy="534" r="15" fill="#00636e"/><text x="70" y="539" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">3</text>
+<text x="98" y="540" font-size="20" fill="#00636e" font-weight="700" text-anchor="start">3. Resposta HTTP 201</text>
+<text x="98" y="568" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">O pedido existe e o carrinho está vazio; o processamento segue.</text>
+<text x="98" y="590" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">Repetir a mesma chave e o mesmo corpo devolve o mesmo pedido.</text>
+<polyline points="490,626 490,666" fill="none" stroke="#39556e" stroke-width="2.4" marker-end="url(#next)"/>
+<rect x="36" y="666" width="908" height="126" rx="12" fill="#ffffff" stroke="#94400a" stroke-width="1.8"/>
+<circle cx="70" cy="700" r="15" fill="#94400a"/><text x="70" y="705" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">4</text>
+<text x="98" y="706" font-size="20" fill="#94400a" font-weight="700" text-anchor="start">4. Eventos após a gravação</text>
+<text x="98" y="734" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">Stream → Lambda publicadora → EventBridge → SQS Standard.</text>
+<text x="98" y="756" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">O eventId evita repetir o efeito em reentregas.</text>
+<polyline points="490,792 490,832" fill="none" stroke="#39556e" stroke-width="2.4" marker-end="url(#next)"/>
+<rect x="36" y="832" width="908" height="126" rx="12" fill="#ffffff" stroke="#94400a" stroke-width="1.8"/>
+<circle cx="70" cy="866" r="15" fill="#94400a"/><text x="70" y="871" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">5</text>
+<text x="98" y="872" font-size="20" fill="#94400a" font-weight="700" text-anchor="start">5. Processamento</text>
+<text x="98" y="900" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">O worker atualiza para received e acrescenta a etapa ao histórico.</text>
+<text x="98" y="922" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">A atualização é condicional e idempotente por eventId.</text>
+<polyline points="490,958 490,998" fill="none" stroke="#39556e" stroke-width="2.4" marker-end="url(#next)"/>
+<rect x="36" y="998" width="908" height="126" rx="12" fill="#ffffff" stroke="#5146a1" stroke-width="1.8"/>
+<circle cx="70" cy="1032" r="15" fill="#5146a1"/><text x="70" y="1037" font-size="14" fill="#ffffff" font-weight="700" text-anchor="middle">6</text>
+<text x="98" y="1038" font-size="20" fill="#5146a1" font-weight="700" text-anchor="start">6. Acompanhamento e consulta</text>
+<text x="98" y="1066" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">GET /api/orders/{id} exige a sessão do dono.</text>
+<text x="98" y="1088" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">POST /api/orders/lookup usa número + e-mail e o GSI ByOrderNumber.</text>
+<text x="98" y="1110" font-size="13" fill="#33414a" font-weight="400" text-anchor="start">A linha do tempo mostra registrado e recebido, com data e hora.</text>
+<text x="36" y="1168" font-size="12" fill="#9a2c50" font-weight="400" text-anchor="start">Falhas: mapeamento do Stream → S3 de falhas · EventBridge → DLQ de entrega · fila → DLQ de processamento.</text>
+</g></svg>

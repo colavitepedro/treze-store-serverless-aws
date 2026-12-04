@@ -1,0 +1,700 @@
+import assert from "node:assert/strict";
+import { after, test } from "node:test";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { App } from "aws-cdk-lib";
+import { Match, Template } from "aws-cdk-lib/assertions";
+import { TrezeCommerceStack } from "../lib/treze-stack";
+
+const fixtures = mkdtempSync(path.resolve(".test-assets-"));
+const lambdaAssetPath = path.join(fixtures, "lambda");
+const siteAssetPath = path.join(fixtures, "public");
+mkdirSync(lambdaAssetPath);
+mkdirSync(siteAssetPath);
+
+for (const handler of ["http", "publish-order-created", "process-order"]) {
+  writeFileSync(
+    path.join(lambdaAssetPath, `${handler}.js`),
+    "export const handler = async () => {};\n",
+  );
+}
+writeFileSync(path.join(lambdaAssetPath, "package.json"), '{"type":"module"}');
+writeFileSync(
+  path.join(siteAssetPath, "index.html"),
+  "<!doctype html><title>assertion fixture</title>",
+);
+writeFileSync(
+  path.join(siteAssetPath, "404.html"),
+  "<!doctype html><title>404</title>",
+);
+after(() => rmSync(fixtures, { recursive: true, force: true }));
+
+function synth(context: Record<string, unknown> = {}) {
+  const app = new App({
+    context,
+    outdir: mkdtempSync(path.join(fixtures, "cdk.out-")),
+  });
+  const stack = new TrezeCommerceStack(app, "TrezeCommerceStack", {
+    env: { account: "111111111111", region: "us-east-1" },
+    lambdaAssetPath,
+    siteAssetPath,
+  });
+  return Template.fromStack(stack);
+}
+
+function resource(
+  template: Template,
+  type: string,
+  predicate: (props: any) => boolean = () => true,
+): { id: string; Properties: any; [key: string]: any } {
+  const entries = Object.entries(template.findResources(type)).filter(
+    ([, value]) => predicate(value.Properties),
+  );
+  assert.equal(entries.length, 1, `Expected one ${type} matching predicate`);
+  return {
+    ...entries[0][1],
+    id: entries[0][0],
+    Properties: entries[0][1].Properties,
+  };
+}
+
+test("checkout uses only the public CloudFront origin", () => {
+  const template = synth();
+  const commerce = resource(
+    template,
+    "AWS::Lambda::Function",
+    (p) => p.Handler === "http.handler",
+  );
+  assert.deepEqual(
+    commerce.Properties.Environment.Variables.ALLOWED_ORIGINS,
+    template.toJSON().Outputs.StoreUrl.Value,
+  );
+  assert.equal(
+    commerce.Properties.Environment.Variables.TRUST_VIEWER_HOST,
+    undefined,
+  );
+  const distribution = resource(template, "AWS::CloudFront::Distribution");
+  assert.deepEqual(template.toJSON().Outputs.StoreUrl.Value, {
+    "Fn::Join": [
+      "",
+      ["https://", { "Fn::GetAtt": [distribution.id, "DomainName"] }],
+    ],
+  });
+});
+
+test("site deployment uses the real asset, edge caching with invalidation with secret-free outputs", () => {
+  const template = synth();
+  const deployment = resource(template, "Custom::CDKBucketDeployment");
+  assert.deepEqual(deployment.Properties.DistributionPaths, ["/*"]);
+  assert.equal(deployment.Properties.WaitForDistributionInvalidation, true);
+  assert.equal(
+    deployment.Properties.Prune,
+    false,
+    "Do not delete separately managed media",
+  );
+  assert.match(
+    deployment.Properties.SystemMetadata["cache-control"],
+    /max-age=0,s-maxage=3600/,
+  );
+  assert.equal(
+    deployment.Properties.SystemMetadata["cache-control"].includes("immutable"),
+    false,
+  );
+  const distribution = resource(template, "AWS::CloudFront::Distribution");
+  assert.deepEqual(deployment.Properties.DistributionId, {
+    Ref: distribution.id,
+  });
+  const outputs = template.toJSON().Outputs;
+  for (const name of [
+    "StoreUrl",
+    "ApiUrl",
+    "DistributionId",
+    "SiteBucketName",
+    "CartsTableName",
+    "OrdersTableName",
+    "ReviewsTableName",
+    "EventBusName",
+    "OrderQueueUrl",
+    "OrderQueueArn",
+    "ProcessingDlqUrl",
+    "DeliveryDlqUrl",
+    "StreamFailureBucketName",
+  ]) {
+    assert.ok(outputs[name], `Missing output ${name}`);
+  }
+  assert.equal(
+    /secret|password|cookie|token/i.test(JSON.stringify(outputs)),
+    false,
+  );
+});
+
+test("keeps seven standard alarms for essential signals and both DLQs", () => {
+  const template = synth();
+  const alarms = Object.values(
+    template.findResources("AWS::CloudWatch::Alarm"),
+  ).map((r: any) => r.Properties);
+  template.resourceCountIs("AWS::CloudWatch::Alarm", 7);
+  assert.equal(
+    alarms.filter(
+      (p: any) => p.Namespace === "AWS/Lambda" && p.MetricName === "Errors",
+    ).length,
+    0,
+  );
+  const edge = alarms.find(
+    (p: any) => p.Namespace === "AWS/ApiGateway" && p.MetricName === "5xx",
+  );
+  assert.ok(
+    edge,
+    "Alarm on the HTTP status even if the Lambda returned normally",
+  );
+  assert.deepEqual(edge.Dimensions, [
+    {
+      Name: "ApiId",
+      Value: { Ref: resource(template, "AWS::ApiGatewayV2::Api").id },
+    },
+  ]);
+  assert.equal(
+    alarms.filter((p: any) => p.MetricName === "Throttles").length,
+    0,
+  );
+  assert.equal(
+    alarms.filter((p: any) => p.MetricName === "IteratorAge").length,
+    1,
+  );
+  assert.equal(
+    alarms.filter((p: any) => p.MetricName === "DestinationDeliveryFailures")
+      .length,
+    1,
+  );
+  assert.equal(
+    alarms.filter(
+      (p: any) => p.MetricName === "ApproximateNumberOfMessagesVisible",
+    ).length,
+    2,
+  );
+  assert.equal(
+    alarms.filter((p: any) => p.MetricName === "ApproximateAgeOfOldestMessage")
+      .length,
+    1,
+  );
+  assert.equal(
+    alarms.filter((p: any) => p.MetricName === "FailedInvocations").length,
+    0,
+  );
+  assert.equal(
+    alarms.filter((p: any) => p.MetricName === "InvocationsFailedToBeSentToDlq")
+      .length,
+    1,
+  );
+  const eventDlq = alarms.find(
+    (p: any) => p.MetricName === "InvocationsFailedToBeSentToDlq",
+  );
+  assert.equal(eventDlq.Namespace, "AWS/Events");
+  assert.deepEqual(eventDlq.Dimensions.map((d: any) => d.Name).sort(), [
+    "EventBusName",
+    "RuleName",
+  ]);
+  for (const alarm of alarms) {
+    assert.equal(alarm.TreatMissingData, "notBreaching");
+    assert.deepEqual(alarm.AlarmActions, [
+      { Ref: resource(template, "AWS::SNS::Topic").id },
+    ]);
+    assert.ok(alarm.Dimensions.length >= 1);
+  }
+  template.resourceCountIs("AWS::SNS::Subscription", 0);
+  assert.ok(template.toJSON().Outputs.OperationsTopicArn);
+  const business = Object.values(
+    template.findResources("AWS::Lambda::Function"),
+  ).filter((r: any) =>
+    [
+      "http.handler",
+      "publish-order-created.handler",
+      "process-order.handler",
+    ].includes(r.Properties.Handler),
+  );
+  assert.equal(business.length, 3);
+  for (const fn of business) {
+    const logGroupId = fn.Properties.LoggingConfig.LogGroup.Ref;
+    assert.equal(
+      template.findResources("AWS::Logs::LogGroup")[logGroupId].Properties
+        .RetentionInDays,
+      7,
+    );
+  }
+});
+
+test("avisa quando um registro chega ao S3 de falhas do Stream", () => {
+  const template = synth();
+  const failures = resource(
+    template,
+    "AWS::S3::Bucket",
+    (p) => p.LifecycleConfiguration?.Rules?.[0]?.ExpirationInDays === 30,
+  );
+  const topic = resource(template, "AWS::SNS::Topic");
+  assert.equal(failures.Properties.NotificationConfiguration, undefined);
+  const notification = resource(template, "Custom::S3BucketNotifications");
+  const policy = resource(template, "AWS::SNS::TopicPolicy");
+  assert.ok(notification.DependsOn.includes(policy.id));
+  assert.deepEqual(notification.Properties.BucketName, { Ref: failures.id });
+  assert.equal(notification.Properties.SkipDestinationValidation, false);
+  assert.deepEqual(notification.Properties.NotificationConfiguration, {
+    TopicConfigurations: [
+      { Events: ["s3:ObjectCreated:*"], TopicArn: { Ref: topic.id } },
+    ],
+  });
+  const statements = policy.Properties.PolicyDocument.Statement.filter(
+    (s: any) => s.Principal?.Service === "s3.amazonaws.com",
+  );
+  assert.equal(statements.length, 1);
+  assert.equal(statements[0].Action, "sns:Publish");
+  assert.equal(
+    statements[0].Condition?.StringEquals?.["aws:SourceAccount"],
+    "111111111111",
+  );
+  assert.deepEqual(statements[0].Condition?.ArnEquals, {
+    "aws:SourceArn": { "Fn::GetAtt": [failures.id, "Arn"] },
+  });
+});
+
+test("EventBridge delivers to a standard queue with independent delivery and processing DLQs", () => {
+  const template = synth();
+  template.resourceCountIs("AWS::SQS::Queue", 3);
+  const queue = resource(
+    template,
+    "AWS::SQS::Queue",
+    (p) => p.MessageRetentionPeriod === 345600,
+  );
+  assert.equal(queue.Properties.VisibilityTimeout, 60);
+  assert.notEqual(queue.Properties.FifoQueue, true);
+  assert.equal(queue.Properties.SqsManagedSseEnabled, true);
+  assert.equal(queue.Properties.RedrivePolicy.maxReceiveCount, 5);
+  const dlqs = Object.entries(template.findResources("AWS::SQS::Queue")).filter(
+    ([, r]) => r.Properties.MessageRetentionPeriod === 1209600,
+  );
+  assert.equal(dlqs.length, 2);
+  const rule = resource(template, "AWS::Events::Rule");
+  assert.deepEqual(rule.Properties.EventPattern, {
+    source: ["treze.orders"],
+    "detail-type": ["OrderCreated"],
+  });
+  const target = rule.Properties.Targets[0];
+  assert.deepEqual(target.Arn, { "Fn::GetAtt": [queue.id, "Arn"] });
+  assert.equal(target.RetryPolicy.MaximumRetryAttempts, 10);
+  assert.equal(target.RetryPolicy.MaximumEventAgeInSeconds, 3600);
+  assert.notDeepEqual(
+    target.DeadLetterConfig.Arn,
+    queue.Properties.RedrivePolicy.deadLetterTargetArn,
+  );
+  assert.ok(
+    dlqs.some(([id]) => target.DeadLetterConfig.Arn["Fn::GetAtt"][0] === id),
+  );
+  const queuePolicies = Object.values(
+    template.findResources("AWS::SQS::QueuePolicy"),
+  ).flatMap((r: any) => r.Properties.PolicyDocument.Statement);
+  const deliveries = queuePolicies.filter(
+    (s: any) => s.Principal?.Service === "events.amazonaws.com",
+  );
+  assert.equal(deliveries.length, 2);
+  for (const statement of deliveries) {
+    assert.equal(statement.Action, "sqs:SendMessage");
+    assert.ok(JSON.stringify(statement.Condition).includes(rule.id));
+    const sourceAccount =
+      statement.Condition?.StringEquals?.["aws:SourceAccount"];
+    assert.equal(
+      sourceAccount,
+      "111111111111",
+      "EventBridge deliveries must be scoped to the stack account",
+    );
+  }
+  const worker = resource(
+    template,
+    "AWS::Lambda::Function",
+    (p) => p.Handler === "process-order.handler",
+  );
+  assert.equal(worker.Properties.Runtime, "nodejs22.x");
+  assert.equal(worker.Properties.Timeout, 10);
+  assert.deepEqual(Object.keys(worker.Properties.Environment.Variables), [
+    "ORDERS_TABLE",
+  ]);
+  const mapping = resource(
+    template,
+    "AWS::Lambda::EventSourceMapping",
+    (p) => p.EventSourceArn?.["Fn::GetAtt"]?.[0] === queue.id,
+  );
+  assert.equal(mapping.Properties.BatchSize, 10);
+  assert.equal(mapping.Properties.MaximumBatchingWindowInSeconds ?? 0, 0);
+  assert.deepEqual(mapping.Properties.FunctionResponseTypes, [
+    "ReportBatchItemFailures",
+  ]);
+  assert.deepEqual(mapping.Properties.FunctionName, { Ref: worker.id });
+  const roleId = worker.Properties.Role["Fn::GetAtt"][0];
+  const policy = resource(template, "AWS::IAM::Policy", (p) =>
+    p.Roles?.some((r: any) => r.Ref === roleId),
+  );
+  const statements = policy.Properties.PolicyDocument.Statement;
+  const actions = statements.flatMap((s: any) => [s.Action].flat());
+  assert.deepEqual(
+    actions.filter((a: string) => a.startsWith("dynamodb:")).sort(),
+    ["dynamodb:GetItem", "dynamodb:UpdateItem"],
+  );
+  assert.equal(actions.includes("events:PutEvents"), false);
+  assert.equal(actions.includes("sqs:SendMessage"), false);
+  for (const statement of statements) assert.notEqual(statement.Resource, "*");
+  for (const statement of statements.filter((s: any) =>
+    [s.Action].flat().some((a: string) => a.startsWith("sqs:")),
+  )) {
+    assert.ok(JSON.stringify(statement.Resource).includes(queue.id));
+  }
+});
+
+test("publisher reads only order inserts, retries finitely, and retains full failures in private S3", () => {
+  const template = synth();
+  const publisher = resource(
+    template,
+    "AWS::Lambda::Function",
+    (p) => p.Handler === "publish-order-created.handler",
+  );
+  const bus = resource(template, "AWS::Events::EventBus");
+  assert.equal(publisher.Properties.Runtime, "nodejs22.x");
+  assert.deepEqual(publisher.Properties.Environment.Variables, {
+    EVENT_BUS_NAME: { Ref: bus.id },
+  });
+  assert.ok(
+    bus.Properties.Name.includes("TrezeCommerceStack"),
+    "Bus names must be stack-scoped",
+  );
+  assert.ok(bus.Properties.Name.startsWith("treze-commerce-"));
+  const mapping = resource(
+    template,
+    "AWS::Lambda::EventSourceMapping",
+    (p) => p.StartingPosition === "TRIM_HORIZON",
+  );
+  assert.deepEqual(mapping.Properties.FunctionName, { Ref: publisher.id });
+  assert.deepEqual(mapping.Properties.FunctionResponseTypes, [
+    "ReportBatchItemFailures",
+  ]);
+  assert.equal(mapping.Properties.MaximumRetryAttempts, 5);
+  assert.equal(mapping.Properties.MaximumRecordAgeInSeconds, 3600);
+  assert.equal(mapping.Properties.BisectBatchOnFunctionError, true);
+  assert.deepEqual(
+    mapping.Properties.FilterCriteria.Filters.map((f: any) =>
+      JSON.parse(f.Pattern),
+    ),
+    [
+      {
+        eventName: ["INSERT"],
+        dynamodb: { NewImage: { entityType: { S: ["Order"] } } },
+      },
+    ],
+  );
+  const destinationId =
+    mapping.Properties.DestinationConfig.OnFailure.Destination["Fn::GetAtt"][0];
+  const bucket = template.findResources("AWS::S3::Bucket")[destinationId];
+  assert.ok(bucket);
+  assert.equal(bucket.DeletionPolicy, "Retain");
+  assert.equal(
+    bucket.Properties.PublicAccessBlockConfiguration.BlockPublicPolicy,
+    true,
+  );
+  assert.equal(
+    bucket.Properties.LifecycleConfiguration.Rules[0].ExpirationInDays,
+    30,
+  );
+  const roleId = publisher.Properties.Role["Fn::GetAtt"][0];
+  const policy = resource(template, "AWS::IAM::Policy", (p) =>
+    p.Roles?.some((r: any) => r.Ref === roleId),
+  );
+  const statements = policy.Properties.PolicyDocument.Statement.filter(
+    (s: any) => s.Effect === "Allow",
+  );
+  const putEvents = statements.find((s: any) =>
+    [s.Action].flat().includes("events:PutEvents"),
+  );
+  assert.deepEqual([putEvents.Resource].flat(), [
+    { "Fn::GetAtt": [bus.id, "Arn"] },
+  ]);
+  const s3Statements = statements.filter((s: any) =>
+    [s.Action].flat().some((a: string) => a.startsWith("s3:")),
+  );
+  assert.deepEqual(s3Statements.flatMap((s: any) => [s.Action].flat()).sort(), [
+    "s3:ListBucket",
+    "s3:PutObject",
+  ]);
+  assert.deepEqual(
+    s3Statements.find((s: any) => s.Action === "s3:PutObject").Resource,
+    { "Fn::Join": ["", [{ "Fn::GetAtt": [destinationId, "Arn"] }, "/*"]] },
+  );
+  assert.ok((mapping.DependsOn ?? []).includes(policy.id));
+  for (const statement of s3Statements) {
+    assert.deepEqual(statement.Condition, {
+      StringEquals: { "s3:ResourceAccount": "111111111111" },
+    });
+    assert.ok(JSON.stringify(statement.Resource).includes(destinationId));
+  }
+  assert.equal(
+    statements.some((s: any) => [s.Action].flat().includes("dynamodb:PutItem")),
+    false,
+  );
+});
+
+test("CloudFront routes private static files and forwards uncached API traffic", () => {
+  const template = synth();
+  const distribution = resource(template, "AWS::CloudFront::Distribution");
+  const config = distribution.Properties.DistributionConfig;
+  const bucket = resource(
+    template,
+    "AWS::S3::Bucket",
+    (p) => !p.LifecycleConfiguration,
+  );
+  const oac = resource(template, "AWS::CloudFront::OriginAccessControl");
+  const staticOrigin = config.Origins.find(
+    (p: any) => p.Id === config.DefaultCacheBehavior.TargetOriginId,
+  );
+  assert.equal(config.DefaultRootObject, "index.html");
+  assert.equal(bucket.Properties.WebsiteConfiguration, undefined);
+  assert.ok(
+    Object.values(bucket.Properties.PublicAccessBlockConfiguration).every(
+      Boolean,
+    ),
+  );
+  assert.deepEqual(staticOrigin.DomainName, {
+    "Fn::GetAtt": [bucket.id, "RegionalDomainName"],
+  });
+  assert.deepEqual(staticOrigin.OriginAccessControlId, {
+    "Fn::GetAtt": [oac.id, "Id"],
+  });
+  assert.equal(
+    oac.Properties.OriginAccessControlConfig.SigningBehavior,
+    "always",
+  );
+  template.hasResourceProperties("AWS::S3::BucketPolicy", {
+    Bucket: { Ref: bucket.id },
+    PolicyDocument: {
+      Statement: Match.arrayWith([
+        Match.objectLike({
+          Action: "s3:GetObject",
+          Principal: { Service: "cloudfront.amazonaws.com" },
+          Condition: {
+            StringEquals: {
+              "AWS:SourceArn": {
+                "Fn::Join": ["", Match.arrayWith([{ Ref: distribution.id }])],
+              },
+            },
+          },
+        }),
+      ]),
+    },
+  });
+  assert.deepEqual(config.DefaultCacheBehavior.AllowedMethods, ["GET", "HEAD"]);
+  const edge = resource(template, "AWS::CloudFront::Function");
+  assert.deepEqual(config.DefaultCacheBehavior.FunctionAssociations, [
+    {
+      EventType: "viewer-request",
+      FunctionARN: { "Fn::GetAtt": [edge.id, "FunctionARN"] },
+    },
+  ]);
+  assert.ok(
+    config.CustomErrorResponses.every(
+      (response: any) =>
+        response.ErrorCachingMinTTL === 0 &&
+        !response.ResponseCode &&
+        !response.ResponsePagePath,
+    ),
+  );
+  assert.deepEqual(
+    config.CacheBehaviors.map((behavior: any) => behavior.PathPattern).sort(),
+    ["/api", "/api/*"],
+  );
+  for (const api of config.CacheBehaviors) {
+    assert.equal(api.FunctionAssociations, undefined);
+    assert.equal(api.ViewerProtocolPolicy, "https-only");
+    assert.equal(api.CachePolicyId, "4135ea2d-6df8-44a3-9df3-4b5a84be39ad");
+    assert.equal(
+      api.OriginRequestPolicyId,
+      "b689b0a8-53d0-40ab-baf2-68738e2966ac",
+    );
+    assert.deepEqual([...api.AllowedMethods].sort(), [
+      "DELETE",
+      "GET",
+      "HEAD",
+      "OPTIONS",
+      "PATCH",
+      "POST",
+      "PUT",
+    ]);
+    const apiOrigin = config.Origins.find(
+      (p: any) => p.Id === api.TargetOriginId,
+    );
+    assert.equal(
+      apiOrigin.CustomOriginConfig.OriginProtocolPolicy,
+      "https-only",
+    );
+    assert.ok(
+      JSON.stringify(apiOrigin.DomainName).includes(
+        resource(template, "AWS::ApiGatewayV2::Api").id,
+      ),
+    );
+  }
+  template.resourceCountIs("AWS::ApiGatewayV2::Route", 3);
+});
+
+test("HTTP API catches API routes on the default stage and grants only item-level access", () => {
+  const template = synth();
+  template.hasResourceProperties("AWS::ApiGatewayV2::Route", {
+    RouteKey: "ANY /api/{proxy+}",
+  });
+  template.hasResourceProperties("AWS::ApiGatewayV2::Stage", {
+    StageName: "$default",
+    AutoDeploy: true,
+    DefaultRouteSettings: { ThrottlingBurstLimit: 50, ThrottlingRateLimit: 25 },
+    RouteSettings: {
+      "POST /api/orders/lookup": {
+        ThrottlingBurstLimit: 5,
+        ThrottlingRateLimit: 2,
+      },
+    },
+  });
+  template.hasResourceProperties("AWS::ApiGatewayV2::Integration", {
+    IntegrationType: "AWS_PROXY",
+    PayloadFormatVersion: "2.0",
+  });
+  const api = resource(
+    template,
+    "AWS::Lambda::Function",
+    (p) => p.Handler === "http.handler",
+  );
+  assert.equal(api.Properties.Runtime, "nodejs22.x");
+  assert.deepEqual(Object.keys(api.Properties.Environment.Variables).sort(), [
+    "ALLOWED_ORIGINS",
+    "CARTS_TABLE",
+    "NODE_ENV",
+    "ORDERS_TABLE",
+    "REVIEWS_TABLE",
+  ]);
+  assert.equal(api.Properties.Environment.Variables.NODE_ENV, "production");
+  const roleId = api.Properties.Role["Fn::GetAtt"][0];
+  const role = template.findResources("AWS::IAM::Role")[roleId];
+  assert.equal(role.Properties.ManagedPolicyArns, undefined);
+  const policy = resource(template, "AWS::IAM::Policy", (p) =>
+    p.Roles?.some((r: any) => r.Ref === roleId),
+  );
+  const statements = policy.Properties.PolicyDocument.Statement.filter(
+    (s: any) => s.Effect === "Allow",
+  );
+  for (const s of statements) assert.notEqual(s.Resource, "*");
+  const actions = statements
+    .flatMap((s: any) => [s.Action].flat())
+    .filter((a: string) => a.startsWith("dynamodb:"))
+    .sort();
+  assert.deepEqual(actions, [
+    "dynamodb:GetItem",
+    "dynamodb:GetItem",
+    "dynamodb:GetItem",
+    "dynamodb:PutItem",
+    "dynamodb:PutItem",
+    "dynamodb:PutItem",
+    "dynamodb:Query",
+    "dynamodb:Query",
+    "dynamodb:UpdateItem",
+    "dynamodb:UpdateItem",
+  ]);
+  const queries = statements.filter((s: any) =>
+    [s.Action].flat().includes("dynamodb:Query"),
+  );
+  assert.ok(
+    queries.some(
+      (s: any) =>
+        JSON.stringify(s.Resource).includes("/index/ByOwnerCreatedAt") &&
+        JSON.stringify(s.Resource).includes("/index/ByOrderNumber"),
+    ),
+  );
+  assert.ok(
+    queries.some((s: any) => JSON.stringify(s.Resource).includes("Reviews")),
+  );
+  template.hasResourceProperties("AWS::Logs::LogGroup", { RetentionInDays: 7 });
+});
+
+test("carts expire and orders retain their insertion stream with on-demand billing", () => {
+  const template = synth();
+  template.resourceCountIs("AWS::DynamoDB::Table", 3);
+  template.hasResourceProperties("AWS::DynamoDB::Table", {
+    KeySchema: [{ AttributeName: "id", KeyType: "HASH" }],
+    BillingMode: "PAY_PER_REQUEST",
+    TimeToLiveSpecification: { AttributeName: "expiresAt", Enabled: true },
+  });
+  template.hasResource("AWS::DynamoDB::Table", {
+    DeletionPolicy: "Retain",
+    UpdateReplacePolicy: "Retain",
+    Properties: {
+      KeySchema: [{ AttributeName: "id", KeyType: "HASH" }],
+      BillingMode: "PAY_PER_REQUEST",
+      StreamSpecification: { StreamViewType: "NEW_IMAGE" },
+      GlobalSecondaryIndexes: [
+        {
+          IndexName: "ByOwnerCreatedAt",
+          KeySchema: [
+            { AttributeName: "ownerId", KeyType: "HASH" },
+            { AttributeName: "createdAt", KeyType: "RANGE" },
+          ],
+          Projection: {
+            ProjectionType: "INCLUDE",
+            NonKeyAttributes: ["status", "itemCount", "totalCents"],
+          },
+        },
+        {
+          IndexName: "ByOrderNumber",
+          KeySchema: [{ AttributeName: "orderNumber", KeyType: "HASH" }],
+          Projection: { ProjectionType: "KEYS_ONLY" },
+        },
+      ],
+    },
+  });
+});
+
+test("reviews retain a product and review composite key without a stream", () => {
+  const template = synth();
+  template.hasResource("AWS::DynamoDB::Table", {
+    DeletionPolicy: "Retain",
+    Properties: {
+      BillingMode: "PAY_PER_REQUEST",
+      StreamSpecification: Match.absent(),
+      KeySchema: [
+        { AttributeName: "productId", KeyType: "HASH" },
+        { AttributeName: "reviewKey", KeyType: "RANGE" },
+      ],
+    },
+  });
+});
+
+test("all three tables allow point-in-time recovery so a bad write is recoverable", () => {
+  const template = synth();
+  const tables = Object.values(template.findResources("AWS::DynamoDB::Table"));
+  assert.equal(tables.length, 3);
+  for (const table of tables as any[]) {
+    const pitr = table.Properties.PointInTimeRecoverySpecification;
+    assert.equal(
+      pitr?.PointInTimeRecoveryEnabled,
+      true,
+      "DynamoDB needs PITR to restore a corrupted or deleted order",
+    );
+    assert.equal(
+      pitr.RecoveryPeriodInDays,
+      35,
+      "Recovery window must be explicit, not left to the service default",
+    );
+  }
+});
+
+test("o tópico de alertas só ganha inscrição quando o e-mail é informado", () => {
+  const semEmail = synth();
+  semEmail.resourceCountIs("AWS::SNS::Subscription", 0);
+
+  const comEmail = synth({ alertEmail: "operacao@example.test" });
+  comEmail.hasResourceProperties("AWS::SNS::Subscription", {
+    Protocol: "email",
+    Endpoint: "operacao@example.test",
+  });
+
+  const invalido = synth({ alertEmail: "sem-arroba" });
+  invalido.resourceCountIs("AWS::SNS::Subscription", 0);
+});

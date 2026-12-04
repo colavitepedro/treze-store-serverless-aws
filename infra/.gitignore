@@ -1,0 +1,6 @@
+node_modules/
+build/
+cdk.out/
+.test-assets-*/
+cdk.context.json
+cdk-outputs.json

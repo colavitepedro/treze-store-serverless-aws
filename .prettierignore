@@ -1,0 +1,13 @@
+.git/
+.gitignore
+node_modules/
+video/
+dist/
+cdk.out/
+test-results/
+playwright-report/
+infra/build/
+infra/.test-assets-*/
+.data/
+
+docs/guia-aws.html
