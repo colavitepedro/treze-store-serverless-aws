@@ -61,3 +61,17 @@ test("não vaza erros internos e bloqueia objetos grandes demais para resposta p
   assert.equal(failure.statusCode, 502);
   assert.doesNotMatch(failure.body, /unexpected storage error/);
 });
+
+test("serve robots.txt como texto puro", async () => {
+  const robots = Buffer.from("User-agent: *\nAllow: /\n");
+  const handler = createSiteHandler({
+    async getObject(key) {
+      if (key === "robots.txt") return robots;
+    },
+    logger: { error() {} },
+  });
+  const response = await handler(request("/robots.txt"));
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.headers["content-type"], "text/plain; charset=utf-8");
+  assert.equal(response.body, robots.toString());
+});

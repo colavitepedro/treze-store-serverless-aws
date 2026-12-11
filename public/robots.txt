@@ -1,0 +1,35 @@
+# Treino de modelos de IA: bloqueado
+# OpenAI
+User-agent: GPTBot
+# Anthropic
+User-agent: ClaudeBot
+# Google (Gemini)
+User-agent: Google-Extended
+# Apple
+User-agent: Applebot-Extended
+# Meta
+User-agent: meta-externalagent
+# Common Crawl
+User-agent: CCBot
+Disallow: /
+
+# Busca e respostas com IA: liberado (aparecer e ser citado)
+# OpenAI: busca do ChatGPT e acessos pedidos pelo usuário
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+# Anthropic: busca do Claude e acessos pedidos pelo usuário
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+# Perplexity
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+# Meta AI
+User-agent: Meta-WebIndexer
+# Demais buscadores (Googlebot, Bingbot, Applebot...)
+User-agent: *
+Allow: /
+Disallow: /carrinho.html
+Disallow: /checkout.html
+Disallow: /pedido.html
+Disallow: /pedidos.html
+Disallow: /api/
