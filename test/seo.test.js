@@ -66,24 +66,76 @@ test("insere um único bloco ld+json no head e o substitui ao trocar de produto"
   assert.equal(JSON.parse(script.textContent).sku, catalog[1].id);
 });
 
-test("robots.txt libera a vitrine e bloqueia páginas de cliente e a API", async () => {
-  const robots = await readFile(
-    new URL("../public/robots.txt", import.meta.url),
-    "utf8",
-  );
-  const lines = robots.trim().split("\n");
-  assert.equal(lines[0], "User-agent: *");
-  assert.ok(lines.includes("Allow: /"));
-  for (const path of [
-    "/carrinho.html",
-    "/checkout.html",
-    "/pedido.html",
-    "/pedidos.html",
-    "/api/",
-  ]) {
-    assert.ok(lines.includes(`Disallow: ${path}`), path);
+function robotsGroups(text) {
+  const groups = [];
+  let current = null;
+  for (const raw of text.split("\n")) {
+    const line = raw.replace(/#.*/, "").trim();
+    if (!line) continue;
+    const [field, ...rest] = line.split(":");
+    const key = field.trim().toLowerCase();
+    const value = rest.join(":").trim();
+    if (key === "user-agent") {
+      if (!current || current.rules.length) {
+        current = { agents: [], rules: [] };
+        groups.push(current);
+      }
+      current.agents.push(value.toLowerCase());
+    } else {
+      current.rules.push(`${key}: ${value}`);
+    }
   }
-  assert.ok(
-    !/produto\.html/.test(lines.filter((l) => l.startsWith("Disallow")).join()),
-  );
+  return groups;
+}
+
+function rulesFor(groups, agent) {
+  const name = agent.toLowerCase();
+  const group =
+    groups.find((g) => g.agents.includes(name)) ??
+    groups.find((g) => g.agents.includes("*"));
+  return group.rules;
+}
+
+const robots = robotsGroups(
+  await readFile(new URL("../public/robots.txt", import.meta.url), "utf8"),
+);
+const PRIVATE = [
+  "/carrinho.html",
+  "/checkout.html",
+  "/pedido.html",
+  "/pedidos.html",
+  "/api/",
+];
+
+test("robots.txt bloqueia o site inteiro para crawlers de treino de IA", () => {
+  for (const agent of [
+    "GPTBot",
+    "ClaudeBot",
+    "Google-Extended",
+    "Applebot-Extended",
+    "meta-externalagent",
+    "CCBot",
+  ]) {
+    assert.deepEqual(rulesFor(robots, agent), ["disallow: /"], agent);
+  }
+});
+
+test("robots.txt libera busca com IA e buscadores, sem as páginas de cliente", () => {
+  for (const agent of [
+    "OAI-SearchBot",
+    "ChatGPT-User",
+    "Claude-SearchBot",
+    "Claude-User",
+    "PerplexityBot",
+    "Perplexity-User",
+    "Meta-WebIndexer",
+    "Googlebot",
+    "Bingbot",
+  ]) {
+    const rules = rulesFor(robots, agent);
+    assert.ok(rules.includes("allow: /"), agent);
+    assert.ok(!rules.includes("disallow: /"), agent);
+    for (const path of PRIVATE)
+      assert.ok(rules.includes(`disallow: ${path}`), `${agent} ${path}`);
+  }
 });
