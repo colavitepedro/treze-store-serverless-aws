@@ -3,6 +3,7 @@ import { escapeHtml } from "./sanitize.js";
 import { addToCart } from "./cart.js";
 import { setupReviews } from "./reviews.js";
 import { formatCurrency } from "./site.js";
+import { applyProductJsonLd } from "./product-jsonld.js";
 
 const content = document.querySelector("[data-product-content]");
 const status = document.querySelector("[data-product-status]");
@@ -60,6 +61,7 @@ async function init() {
 
     if (!product) throw new Error("Peça não encontrada.");
     renderProduct(product);
+    applyProductJsonLd(document, product, window.location.origin);
     status.hidden = true;
     setupReviews(product.id, params.get("pedido"));
   } catch (error) {

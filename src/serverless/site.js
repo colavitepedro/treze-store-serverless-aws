@@ -10,6 +10,7 @@ const pages = new Set([
   "produto.html",
   "404.html",
   "products.json",
+  "robots.txt",
 ]);
 const mime = new Map([
   ["html", "text/html; charset=utf-8"],
@@ -18,6 +19,7 @@ const mime = new Map([
   ["json", "application/json; charset=utf-8"],
   ["webp", "image/webp"],
   ["svg", "image/svg+xml"],
+  ["txt", "text/plain; charset=utf-8"],
 ]);
 
 function keyFor(rawPath) {
