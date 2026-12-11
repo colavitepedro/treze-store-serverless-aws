@@ -18,6 +18,18 @@ O DynamoDB Streams entrega a inserção à Lambda publicadora. Ela envia `OrderC
 
 O visitante pode consultar pedidos por número e e-mail. O histórico e as avaliações usam a sessão do navegador. O [guia da AWS](docs/guia-aws.md) explica a arquitetura e onde procurar falhas.
 
+## Busca e robôs de IA
+
+Cada página de produto inclui um bloco JSON-LD `Product` ([schema.org](https://schema.org/Product)) com nome, descrição, categoria, imagens, marca e oferta em BRL. O bloco é gerado no navegador a partir do `products.json` (`public/assets/js/product-jsonld.js`), então acompanha o catálogo sem edição manual. A disponibilidade sai fixa como `InStock`, porque o catálogo não tem estoque.
+
+O [`robots.txt`](public/robots.txt) separa treino de busca:
+
+- **Treino de modelos, bloqueado no site inteiro:** `GPTBot` (OpenAI), `ClaudeBot` (Anthropic), `Google-Extended` (Gemini), `Applebot-Extended` (Apple), `meta-externalagent` (Meta) e `CCBot` (Common Crawl).
+- **Busca e respostas com IA, liberadas:** `OAI-SearchBot` e `ChatGPT-User`, `Claude-SearchBot` e `Claude-User`, `PerplexityBot` e `Perplexity-User`, `Meta-WebIndexer`. Googlebot, Bingbot e Applebot seguem a regra geral.
+- **Fora do índice para todos:** carrinho, checkout, pedidos e `/api/`.
+
+Um robô que tem grupo próprio ignora o grupo `*`. Por isso os robôs de busca dividem o mesmo grupo do `*`, com as mesmas restrições. Ao incluir um robô novo, coloque-o no grupo certo e na lista de `test/seo.test.js`. O `robots.txt` é um pedido, não um bloqueio: só vale para quem o respeita. Bloquear `Google-Extended` também tira a loja das respostas do Gemini que citam fontes, sem afetar a Busca do Google.
+
 ## Rodar no computador
 
 Use Node.js 22.15+ e npm. Não precisa de conta AWS nem Docker.
@@ -41,7 +53,7 @@ npm --prefix infra test
 npm run test:e2e
 ```
 
-O Playwright usa o Google Chrome instalado. Em Linux, pode usar `npx playwright install chromium` e `PW_CHANNEL=chromium npm run test:e2e`. Para usar o Edge, rode `$env:PW_CHANNEL = 'msedge'` no PowerShell ou `export PW_CHANNEL=msedge` no Bash antes de `npm run test:e2e`. A suíte de aplicação cobre regras e contratos HTTP; a de infraestrutura lê o template e o pacote do site; a do navegador percorre checkout, histórico e avaliações.
+O Playwright usa o Google Chrome instalado. Em Linux, pode usar `npx playwright install chromium` e `PW_CHANNEL=chromium npm run test:e2e`. Para usar o Edge, rode `$env:PW_CHANNEL = 'msedge'` no PowerShell ou `export PW_CHANNEL=msedge` no Bash antes de `npm run test:e2e`. A suíte de aplicação cobre regras, contratos HTTP, JSON-LD e `robots.txt`; a de infraestrutura lê o template e o pacote do site; a do navegador percorre checkout, histórico e avaliações.
 
 ## Implantação e custos
 
