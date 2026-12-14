@@ -647,6 +647,26 @@ button,
   color: var(--muted);
   font-size: 13px;
 }
+.product-detail__specs {
+  display: grid;
+  gap: 8px;
+  margin: 28px 0 0;
+  padding: 22px 0 0;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+}
+.product-detail__specs div {
+  display: grid;
+  grid-template-columns: minmax(120px, 40%) 1fr;
+  gap: 12px;
+}
+.product-detail__specs dt {
+  color: var(--muted);
+  font-family: var(--mono);
+}
+.product-detail__specs dd {
+  margin: 0;
+}
 .product-detail__features li::before {
   margin-right: 10px;
   color: var(--orange);

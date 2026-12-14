@@ -7,6 +7,7 @@
   "scripts": {
     "dev:aws": "node scripts/dev-aws.mjs",
     "build:lambda": "node scripts/build-lambda.mjs",
+    "build:pages": "node scripts/build-product-pages.mjs",
     "test": "node --test test/*.test.js",
     "test:e2e": "playwright test",
     "test:infra": "npm --prefix infra test",
@@ -15,7 +16,7 @@
     "format:check": "prettier --check .",
     "deploy": "npm run prepare:aws && npm --prefix infra run cdk -- deploy TrezeCommerceStack --require-approval broadening --outputs-file cdk-outputs.json",
     "diff": "npm --prefix infra run cdk -- diff",
-    "prepare:aws": "npm run build:lambda && npm --prefix infra run build && npm --prefix infra run synth -- --quiet"
+    "prepare:aws": "npm run build:pages && npm run build:lambda && npm --prefix infra run build && npm --prefix infra run synth -- --quiet"
   },
   "engines": {
     "node": ">=22.15.0"
