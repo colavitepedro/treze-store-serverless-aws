@@ -10,6 +10,8 @@ const pages = new Set([
   "produto.html",
   "404.html",
   "products.json",
+  "robots.txt",
+  "sitemap.xml",
 ]);
 const mime = new Map([
   ["html", "text/html; charset=utf-8"],
@@ -18,6 +20,8 @@ const mime = new Map([
   ["json", "application/json; charset=utf-8"],
   ["webp", "image/webp"],
   ["svg", "image/svg+xml"],
+  ["txt", "text/plain; charset=utf-8"],
+  ["xml", "application/xml; charset=utf-8"],
 ]);
 
 function keyFor(rawPath) {
@@ -31,6 +35,7 @@ function keyFor(rawPath) {
   if (!path.startsWith("/")) return;
   const key = path.slice(1);
   if (pages.has(key)) return key;
+  if (/^produto-[a-z0-9-]+\.html$/.test(key)) return key;
   if (/^assets\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:css|js|svg|webp)$/.test(key))
     return key;
 }

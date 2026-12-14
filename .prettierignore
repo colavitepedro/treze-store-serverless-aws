@@ -11,3 +11,7 @@ infra/.test-assets-*/
 .data/
 
 docs/guia-aws.html
+
+# gerados por scripts/build-product-pages.mjs (conferidos em test/product-pages.test.js)
+public/produto-*.html
+public/sitemap.xml

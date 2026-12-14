@@ -1,3 +1,4 @@
+import { productPath } from "./product-jsonld.js";
 import { attachImageFallback, fetchCatalog, filterCatalog } from "./catalog.js";
 import {
   PRICE_BANDS,
@@ -32,7 +33,7 @@ function createProductCard(product) {
   const article = document.createElement("article");
   article.className = "product-card";
   article.innerHTML = `
-    <a class="product-card__link" href="/produto.html?id=${encodeURIComponent(product.id)}">
+    <a class="product-card__link" href="${productPath(product)}">
       <div class="product-card__media">
         <img src="${escapeHtml(product.image)}" srcset="${escapeHtml(product.imageSmall)} 320w, ${escapeHtml(product.imageMedium)} 400w, ${escapeHtml(product.image)} 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="${escapeHtml(product.alt)}" loading="lazy" decoding="async" width="480" height="480">
       </div>

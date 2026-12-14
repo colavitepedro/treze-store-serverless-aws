@@ -41,13 +41,15 @@ export function filterCatalog(products, { search = "", category = "" } = {}) {
 export function attachImageFallback(image, fallbackImage) {
   if (!image || !fallbackImage) return;
 
-  image.addEventListener(
-    "error",
-    () => {
-      image.removeAttribute("srcset");
-      image.removeAttribute("sizes");
-      image.src = fallbackImage;
-    },
-    { once: true },
-  );
+  const useFallback = () => {
+    image.removeAttribute("srcset");
+    image.removeAttribute("sizes");
+    image.src = fallbackImage;
+  };
+  // imagem que veio no HTML pode ter falhado antes deste script carregar
+  if (image.complete && image.naturalWidth === 0 && image.currentSrc) {
+    useFallback();
+    return;
+  }
+  image.addEventListener("error", useFallback, { once: true });
 }

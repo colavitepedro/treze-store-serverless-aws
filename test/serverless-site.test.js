@@ -61,3 +61,46 @@ test("não vaza erros internos e bloqueia objetos grandes demais para resposta p
   assert.equal(failure.statusCode, 502);
   assert.doesNotMatch(failure.body, /unexpected storage error/);
 });
+
+test("serve robots.txt como texto puro", async () => {
+  const robots = Buffer.from("User-agent: *\nAllow: /\n");
+  const handler = createSiteHandler({
+    async getObject(key) {
+      if (key === "robots.txt") return robots;
+    },
+    logger: { error() {} },
+  });
+  const response = await handler(request("/robots.txt"));
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.headers["content-type"], "text/plain; charset=utf-8");
+  assert.equal(response.body, robots.toString());
+});
+
+test("serve as páginas estáticas de produto e o sitemap, sem abrir outros nomes", async () => {
+  const reads = [];
+  const handler = createSiteHandler({
+    async getObject(key) {
+      reads.push(key);
+      if (key === "produto-vasos-esculturais.html") return html;
+      if (key === "sitemap.xml") return Buffer.from("<urlset/>");
+      if (key === "404.html") return html;
+    },
+    logger: { error() {} },
+  });
+  const page = await handler(request("/produto-vasos-esculturais.html"));
+  assert.equal(page.statusCode, 200);
+  assert.equal(page.headers["content-type"], "text/html; charset=utf-8");
+  const sitemap = await handler(request("/sitemap.xml"));
+  assert.equal(
+    sitemap.headers["content-type"],
+    "application/xml; charset=utf-8",
+  );
+  for (const path of [
+    "/produto-../404.html",
+    "/produto-A.html",
+    "/produto-x.htm",
+  ]) {
+    assert.equal((await handler(request(path))).statusCode, 404, path);
+  }
+  assert.ok(!reads.some((k) => k.includes("..")));
+});

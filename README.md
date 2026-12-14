@@ -18,6 +18,28 @@ O DynamoDB Streams entrega a inserção à Lambda publicadora. Ela envia `OrderC
 
 O visitante pode consultar pedidos por número e e-mail. O histórico e as avaliações usam a sessão do navegador. O [guia da AWS](docs/guia-aws.md) explica a arquitetura e onde procurar falhas.
 
+## Busca, robôs e prévia do link
+
+Cada produto tem página própria, `public/produto-<id>.html`, com nome, preço, disponibilidade e ficha técnica no HTML. Robô que não roda JavaScript lê tudo. A página leva um bloco JSON-LD `Product` com `Offer` ([schema.org](https://schema.org/Product)): nome, descrição, categoria, imagens, marca, preço em BRL, disponibilidade e ficha em `additionalProperty` (impressão 3D, produção sob demanda, prazo de 5 a 7 dias úteis). A disponibilidade é `MadeToOrder`, porque a peça é feita depois do pedido. Sem avaliação real, o JSON-LD não traz nota.
+
+As páginas e o `sitemap.xml` saem do `products.json` por `npm run build:pages`, que roda também no `prepare:aws`. Mudou o catálogo? Rode o comando e faça commit dos arquivos gerados; `test/product-pages.test.js` avisa se ficarem velhos. Os cartões da loja apontam para a página própria; `produto.html?id=` continua valendo para links antigos e para avaliar a partir de um pedido.
+
+O [`robots.txt`](public/robots.txt) separa treino de busca:
+
+- **Treino de modelos, bloqueado no site inteiro:** `GPTBot` (OpenAI), `ClaudeBot` (Anthropic), `Google-Extended` (Gemini), `Applebot-Extended` (Apple), `meta-externalagent` (Meta) e `CCBot` (Common Crawl).
+- **Busca e respostas com IA, liberadas:** `OAI-SearchBot` e `ChatGPT-User`, `Claude-SearchBot` e `Claude-User`, `PerplexityBot` e `Perplexity-User`, `Meta-WebIndexer`. Googlebot, Bingbot e Applebot seguem a regra geral.
+- **Fora do índice para todos:** carrinho, checkout, pedidos e `/api/`.
+- **Sitemap:** o `robots.txt` aponta para o `sitemap.xml`, que lista a loja e cada produto.
+
+Um robô que tem grupo próprio ignora o grupo `*`. Por isso os robôs de busca ficam no mesmo grupo do `*`, com as mesmas restrições. Robô novo entra no grupo certo e na lista de `test/seo.test.js`. O `robots.txt` é pedido, não bloqueio: vale para quem respeita. Bloquear `Google-Extended` também tira a loja das respostas do Gemini que citam fontes, sem mexer na Busca do Google.
+
+**Prévia do link.** Todo link mostra cartão com nome da loja, título e imagem: `og:site_name` (Trezê), `og:title`, `og:description`, `og:url`, `og:image` 1200×630 em JPG, `og:locale` e `twitter:card`. Página de produto ainda leva `product:price:amount` e `product:price:currency`.
+
+- As imagens ficam em `public/assets/images/og/` e saem do catálogo por `python3 scripts/gerar_og.py` (Pillow). Entrou produto novo, rode e faça commit.
+- São JPG porque WhatsApp, Facebook e LinkedIn não mostram WebP na prévia.
+- `og:image` e `og:url` usam o domínio publicado (`SITE_ORIGIN` em `scripts/build-product-pages.mjs`). Domínio novo: troque a constante, rode `npm run build:pages` e o gerador.
+- WhatsApp guarda a primeira prévia que viu. Link novo, ou com `?v=2` no fim, força a leitura; o Facebook Sharing Debugger limpa o cache dele.
+
 ## Rodar no computador
 
 Use Node.js 22.15+ e npm. Não precisa de conta AWS nem Docker.
@@ -41,15 +63,26 @@ npm --prefix infra test
 npm run test:e2e
 ```
 
-O Playwright usa o Google Chrome instalado. Em Linux, pode usar `npx playwright install chromium` e `PW_CHANNEL=chromium npm run test:e2e`. Para usar o Edge, rode `$env:PW_CHANNEL = 'msedge'` no PowerShell ou `export PW_CHANNEL=msedge` no Bash antes de `npm run test:e2e`. A suíte de aplicação cobre regras e contratos HTTP; a de infraestrutura lê o template e o pacote do site; a do navegador percorre checkout, histórico e avaliações.
+O Playwright usa o Google Chrome instalado. Em Linux, pode usar `npx playwright install chromium` e `PW_CHANNEL=chromium npm run test:e2e`. Para usar o Edge, rode `$env:PW_CHANNEL = 'msedge'` no PowerShell ou `export PW_CHANNEL=msedge` no Bash antes de `npm run test:e2e`. A suíte de aplicação cobre regras, contratos HTTP, JSON-LD, páginas de produto, `sitemap.xml` e `robots.txt`; a de infraestrutura lê o template e o pacote do site; a do navegador percorre checkout, histórico e avaliações.
 
 ## Implantação e custos
 
-Com a AWS CLI autenticada na conta autorizada e o ambiente CDK preparado, rode `npm run prepare:aws` e `npm run diff -- TrezeCommerceStack`. Revise as mudanças antes de executar `npm run deploy`. A saída `StoreUrl` é a URL da loja.
+Com a AWS CLI autenticada na conta autorizada e o ambiente CDK preparado:
 
-Os alarmes publicam no tópico `OperationsAlerts`. Para receber os avisos, informe um e-mail no deploy com `-c alertEmail=seu@email`; a AWS envia um pedido de confirmação que precisa ser aceito antes do primeiro alerta.
+```bash
+npm ci
+npm --prefix infra ci
+npm run diff -- TrezeCommerceStack     # revise o que vai mudar
+npm run deploy                          # publica site + API e invalida o CloudFront
+```
 
-**Cache da vitrine:** até uma hora no CloudFront; o navegador revalida antes de reutilizar. Ao publicar arquivos, o `BucketDeployment` copia para o S3, invalida `/*` e espera a conclusão. O roteiro mostra como acompanhar a invalidação automática e invalidar um arquivo manualmente, sem confundir a CDN com o cache do navegador.
+O `npm run deploy` roda o `prepare:aws` antes (pacote das Lambdas, build da infra, `build:pages` das páginas de produto e síntese do template) e chama o `cdk deploy`. A saída `StoreUrl` é a URL da loja. O `BucketDeployment` do CDK copia os arquivos para o S3 e invalida `/*` no CloudFront; antes de dizer que está no ar, veja o evento `DeploySite` no CloudFormation e a invalidação concluída no CloudFront.
+
+Depois do deploy, confira com `curl -s https://SEU-DOMINIO/robots.txt | head`, `curl -s https://SEU-DOMINIO/sitemap.xml | head` e `curl -s https://SEU-DOMINIO/produto-vasos-esculturais.html | grep -E "og:site_name|ld\+json"`.
+
+Os alarmes publicam no tópico `OperationsAlerts`. Para receber os avisos, informe um e-mail no deploy com `-c alertEmail=seu@email`. A AWS envia um pedido de confirmação, que precisa ser aceito antes do primeiro alerta.
+
+**Cache da vitrine:** até uma hora no CloudFront; o navegador revalida antes de reutilizar. Ao publicar arquivos, o `BucketDeployment` copia para o S3, invalida `/*` e espera a conclusão. O roteiro mostra como acompanhar a invalidação automática e invalidar um arquivo na mão, sem confundir a CDN com o cache do navegador.
 
 Para 10 mil visitas e 200 pedidos por mês, o cenário da [estimativa](docs/custos/README.md) dá **cerca de US$ 4/mês antes de franquias e impostos**. Não é uma previsão de fatura.
 
