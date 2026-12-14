@@ -33,3 +33,5 @@ Disallow: /checkout.html
 Disallow: /pedido.html
 Disallow: /pedidos.html
 Disallow: /api/
+
+Sitemap: https://d348vo2cthi5m5.cloudfront.net/sitemap.xml

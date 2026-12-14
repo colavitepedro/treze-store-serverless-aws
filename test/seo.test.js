@@ -20,7 +20,7 @@ test("gera JSON-LD de Product com oferta em BRL a partir do catálogo", () => {
   assert.equal(data.sku, "vasos-esculturais");
   assert.equal(data.name, product.name);
   assert.equal(data.description, product.description);
-  assert.equal(data.url, `${ORIGIN}/produto.html?id=vasos-esculturais`);
+  assert.equal(data.url, `${ORIGIN}/produto-vasos-esculturais.html`);
   assert.equal(data["@id"], `${data.url}#product`);
   assert.deepEqual(data.image, [
     `${ORIGIN}${product.image}`,
