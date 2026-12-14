@@ -17,9 +17,43 @@ export const SITE_ORIGIN = "https://d348vo2cthi5m5.cloudfront.net";
 
 const publicDir = new URL("../public/", import.meta.url);
 
+function absoluteUrl(origin, path) {
+  return new URL(path, origin).href;
+}
+
 /** JSON dentro de <script>: impede que "</script>" no texto feche o bloco. */
 function scriptJson(data) {
   return JSON.stringify(data, null, 2).replace(/</g, "\\u003c");
+}
+
+/** Metatags de prévia do produto (WhatsApp, X, LinkedIn, Facebook). Imagem JPG 1200x630. */
+export function productOgTags(product, origin = SITE_ORIGIN) {
+  const url = absoluteUrl(origin, productPath(product));
+  const img = absoluteUrl(
+    origin,
+    `/assets/images/og/${encodeURIComponent(product.id)}.jpg`,
+  );
+  const titulo = `${product.name} · Trezê Store`;
+  const tags = [
+    `<meta property="og:type" content="product" />`,
+    `<meta property="og:site_name" content="Trezê" />`,
+    `<meta property="og:title" content="${escapeHtml(titulo)}" />`,
+    `<meta property="og:description" content="${escapeHtml(product.description)}" />`,
+    `<meta property="og:url" content="${escapeHtml(url)}" />`,
+    `<meta property="og:image" content="${escapeHtml(img)}" />`,
+    `<meta property="og:image:type" content="image/jpeg" />`,
+    `<meta property="og:image:width" content="1200" />`,
+    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:alt" content="${escapeHtml(product.alt)}" />`,
+    `<meta property="og:locale" content="pt_BR" />`,
+    `<meta property="product:price:amount" content="${Number(product.price).toFixed(2)}" />`,
+    `<meta property="product:price:currency" content="BRL" />`,
+    `<meta name="twitter:card" content="summary_large_image" />`,
+    `<meta name="twitter:title" content="${escapeHtml(titulo)}" />`,
+    `<meta name="twitter:description" content="${escapeHtml(product.description)}" />`,
+    `<meta name="twitter:image" content="${escapeHtml(img)}" />`,
+  ];
+  return `<!-- og:inicio -->\n    ${tags.join("\n    ")}\n    <!-- og:fim -->`;
 }
 
 export function productPageHtml(template, product, origin = SITE_ORIGIN) {
@@ -33,6 +67,10 @@ export function productPageHtml(template, product, origin = SITE_ORIGIN) {
 
   let html = template
     .replace(/<title>[^<]*<\/title>/, head)
+    .replace(
+      /<!-- og:inicio -->[\s\S]*?<!-- og:fim -->/,
+      productOgTags(product, origin),
+    )
     .replace(
       /<meta name="description" content="[^"]*" \/>/,
       `<meta name="description" content="${escapeHtml(product.description)}" />`,
@@ -50,6 +88,8 @@ export function productPageHtml(template, product, origin = SITE_ORIGIN) {
     `data-product-id="`,
     "application/ld+json",
     "product-detail__price",
+    'property="og:site_name" content="Trezê"',
+    "<!-- og:fim -->",
   ]) {
     if (!html.includes(marker))
       throw new Error(`Modelo de produto.html mudou: falta ${marker}`);

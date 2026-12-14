@@ -33,6 +33,15 @@ O [`robots.txt`](public/robots.txt) separa treino de busca:
 
 Um robô que tem grupo próprio ignora o grupo `*`. Por isso os robôs de busca dividem o mesmo grupo do `*`, com as mesmas restrições. Ao incluir um robô novo, coloque-o no grupo certo e na lista de `test/seo.test.js`. O `robots.txt` é um pedido, não um bloqueio: só vale para quem o respeita. Bloquear `Google-Extended` também tira a loja das respostas do Gemini que citam fontes, sem afetar a Busca do Google.
 
+## Prévia do link (WhatsApp, X, LinkedIn)
+
+Todo link enviado mostra cartão com nome da loja, título e imagem. Cada página tem `og:type`, `og:site_name` (Trezê), `og:title`, `og:description`, `og:url`, `og:image` 1200×630 em JPG, `og:locale` e `twitter:card`. As páginas de produto ainda levam `product:price:amount` e `product:price:currency`.
+
+- **Imagem JPG, nunca WebP:** WhatsApp, Facebook e LinkedIn não mostram WebP na prévia. As imagens ficam em `public/assets/images/og/` e saem de `products.json` por `python3 scripts/gerar_og.py` (precisa de Pillow); rode de novo quando entrar produto novo e faça commit.
+- **URL absoluta:** `og:image` e `og:url` apontam para o domínio publicado (`SITE_ORIGIN` em `scripts/build-product-pages.mjs`). Se o domínio mudar, troque a constante, rode `npm run build:pages` e o gerador das imagens de novo.
+- **Cache do mensageiro:** WhatsApp guarda a prévia da primeira vez que viu o link. Link novo ou parâmetro no fim (`?v=2`) força a leitura; o Facebook Sharing Debugger também atualiza o cache dele.
+- **Título:** `og:title` usa o nome do produto + "· Trezê Store". O `og:site_name` garante o nome da loja aparecendo junto do link, mesmo sem domínio próprio.
+
 ## Rodar no computador
 
 Use Node.js 22.15+ e npm. Não precisa de conta AWS nem Docker.
@@ -60,7 +69,18 @@ O Playwright usa o Google Chrome instalado. Em Linux, pode usar `npx playwright 
 
 ## Implantação e custos
 
-Com a AWS CLI autenticada na conta autorizada e o ambiente CDK preparado, rode `npm run prepare:aws` e `npm run diff -- TrezeCommerceStack`. Revise as mudanças antes de executar `npm run deploy`. A saída `StoreUrl` é a URL da loja.
+Com a AWS CLI autenticada na conta autorizada e o ambiente CDK preparado:
+
+```bash
+npm ci
+npm --prefix infra ci
+npm run diff -- TrezeCommerceStack     # revise o que vai mudar
+npm run deploy                          # publica site + API e invalida o CloudFront
+```
+
+O `npm run deploy` roda `prepare:aws` antes (pacote das Lambdas, build da infra, `build:pages` das páginas de produto e síntese do template) e depois `cdk deploy`; a saída `StoreUrl` é a URL da loja. A publicação dos arquivos estáticos e a invalidação `/*` são feitas pelo `BucketDeployment` do CDK — confira o evento `DeploySite` no CloudFormation e a invalidação concluída no CloudFront antes de dizer que está no ar. Para só conferir o site sem CDK não há caminho: a CDN e o bucket são criados pelo stack.
+
+Depois do deploy, confira o resultado: `curl -s https://SEU-DOMINIO/robots.txt | head`, `curl -s https://SEU-DOMINIO/sitemap.xml | head`, e o HTML de uma página de produto com `grep -c "ld+json\|og:site_name"`.
 
 Os alarmes publicam no tópico `OperationsAlerts`. Para receber os avisos, informe um e-mail no deploy com `-c alertEmail=seu@email`; a AWS envia um pedido de confirmação que precisa ser aceito antes do primeiro alerta.
 

@@ -90,3 +90,90 @@ test("robots.txt aponta o sitemap", async () => {
     new RegExp(`^Sitemap: ${SITE_ORIGIN}/sitemap.xml$`, "m"),
   );
 });
+
+function metaRe(attr, valor) {
+  const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`<meta\\s+${attr}="${esc(attr.split("=")[0])}"?`);
+}
+
+function temMeta(html, atributo, valor) {
+  const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(
+    `<meta\\s+${atributo}\\s+content="${esc(valor)}"\\s*/>`,
+  ).test(html);
+}
+
+test("cada página de produto traz metatags de prévia com nome da loja, título do produto e imagem JPG 1200x630", () => {
+  for (const product of catalog) {
+    const html = files.get(`produto-${product.id}.html`);
+    assert.ok(temMeta(html, 'property="og:site_name"', "Trezê"), product.id);
+    assert.ok(
+      temMeta(html, 'property="og:title"', `${product.name} · Trezê Store`),
+      `${product.id}: og:title`,
+    );
+    assert.ok(
+      temMeta(
+        html,
+        'property="og:image"',
+        `${SITE_ORIGIN}/assets/images/og/${product.id}.jpg`,
+      ),
+      `${product.id}: og:image`,
+    );
+    assert.ok(temMeta(html, 'property="og:image:type"', "image/jpeg"));
+    assert.ok(temMeta(html, 'property="og:image:width"', "1200"));
+    assert.ok(temMeta(html, 'property="og:image:height"', "630"));
+    assert.ok(
+      temMeta(
+        html,
+        'property="og:url"',
+        `${SITE_ORIGIN}/produto-${product.id}.html`,
+      ),
+    );
+    assert.ok(
+      temMeta(
+        html,
+        'property="product:price:amount"',
+        Number(product.price).toFixed(2),
+      ),
+    );
+    assert.ok(temMeta(html, 'name="twitter:card"', "summary_large_image"));
+    assert.equal(html.match(/og:inicio/g).length, 1);
+  }
+});
+
+test("imagens de prévia existem em JPG para a loja e para todo produto do catálogo", async () => {
+  const { stat } = await import("node:fs/promises");
+  for (const id of ["treze", ...catalog.map((p) => p.id)]) {
+    const arq = new URL(`assets/images/og/${id}.jpg`, publicDir);
+    const info = await stat(arq);
+    assert.ok(info.size > 10_000, `${id}.jpg muito pequeno`);
+  }
+});
+
+test("as páginas fixas da loja têm prévia com o nome Trezê e imagem que existe", async () => {
+  for (const nome of [
+    "index.html",
+    "carrinho.html",
+    "checkout.html",
+    "pedidos.html",
+    "pedido.html",
+    "documentacao.html",
+    "404.html",
+    "produto.html",
+  ]) {
+    const html = await readFile(new URL(nome, publicDir), "utf8");
+    assert.ok(temMeta(html, 'property="og:site_name"', "Trezê"), nome);
+    assert.ok(
+      temMeta(
+        html,
+        'property="og:image"',
+        `${SITE_ORIGIN}/assets/images/og/treze.jpg`,
+      ),
+      nome,
+    );
+    assert.ok(
+      temMeta(html, 'name="twitter:card"', "summary_large_image"),
+      nome,
+    );
+  }
+});
