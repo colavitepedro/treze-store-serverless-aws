@@ -1,6 +1,13 @@
 import { test, expect } from "@playwright/test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import {
+  ate,
+  categorias,
+  porCategoria,
+  primeiraSugerida,
+  total,
+} from "./catalogo.js";
 
 test.beforeEach(async ({ context }) => {
   await context.route("https://**/*", (route) => route.abort());
@@ -386,13 +393,15 @@ test("catálogo indisponível mostra erro e recarrega ao tentar de novo", async 
   offline = false;
   await retry.click();
   await expect(page.locator("[data-product-grid] .product-card")).toHaveCount(
-    15,
+    total,
   );
   await expect(retry).toBeHidden();
   await expect(page.locator("[data-result-count]")).toHaveText(
-    "15 peças encontradas",
+    `${total} peças encontradas`,
   );
-  await expect(page.locator("[data-category] option")).toHaveCount(12);
+  await expect(page.locator("[data-category] option")).toHaveCount(
+    categorias.length + 1,
+  );
 });
 
 test("ordena a vitrine por preço e mantém o filtro aplicado", async ({
@@ -400,7 +409,7 @@ test("ordena a vitrine por preço e mantém o filtro aplicado", async ({
 }) => {
   await page.goto("/");
   await expect(page.locator("[data-product-grid] .product-card")).toHaveCount(
-    15,
+    total,
   );
   await page.locator("[data-sort]").selectOption("price-asc");
   const precos = await page
@@ -413,12 +422,13 @@ test("ordena a vitrine por preço e mantém o filtro aplicado", async ({
     valores,
     [...valores].sort((a, b) => a - b),
   );
-  await page.locator("[data-category]").selectOption("Jogos");
+  const jogos = "Jogos e Quebra-cabeças";
+  await page.locator("[data-category]").selectOption(jogos);
   await expect(page.locator("[data-product-grid] .product-card")).toHaveCount(
-    2,
+    porCategoria(jogos),
   );
   await expect(page.locator("[data-result-count]")).toHaveText(
-    "2 peças encontradas",
+    `${porCategoria(jogos)} peças encontradas`,
   );
 });
 
@@ -428,12 +438,12 @@ test("filtra por preço, mostra o filtro ativo e limpa pelo chip", async ({
   await page.goto("/");
   await page.locator("[data-price]").selectOption("0-50");
   await expect(page.locator("[data-product-grid] .product-card")).toHaveCount(
-    3,
+    ate(50),
   );
   await expect(page.locator("[data-active-filters] .chip")).toHaveCount(1);
   await page.locator("[data-active-filters] .chip").click();
   await expect(page.locator("[data-product-grid] .product-card")).toHaveCount(
-    15,
+    total,
   );
   await expect(page.locator("[data-active-filters]")).toBeHidden();
 });
@@ -447,10 +457,10 @@ test("busca sem resultado oferece categorias para continuar", async ({
     /Nenhuma peça com esses filtros/,
   );
   const sugestao = page.locator("[data-catalog-suggestions] .chip").first();
-  await expect(sugestao).toBeVisible();
+  await expect(sugestao).toHaveText(primeiraSugerida);
   await sugestao.click();
   await expect(page.locator("[data-product-grid] .product-card")).toHaveCount(
-    1,
+    porCategoria(primeiraSugerida),
   );
 });
 

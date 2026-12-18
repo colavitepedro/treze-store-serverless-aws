@@ -33,10 +33,14 @@ function rethrow(error) {
   throw error;
 }
 
-export function createDynamoStore({
-  client = DynamoDBDocumentClient.from(new DynamoDBClient({}), {
+export function createDocumentClient() {
+  return DynamoDBDocumentClient.from(new DynamoDBClient({}), {
     marshallOptions: { removeUndefinedValues: true },
-  }),
+  });
+}
+
+export function createDynamoStore({
+  client = createDocumentClient(),
   cartsTable = process.env.CARTS_TABLE,
   ordersTable = process.env.ORDERS_TABLE,
   reviewsTable = process.env.REVIEWS_TABLE,

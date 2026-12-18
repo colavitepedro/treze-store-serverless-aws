@@ -11,6 +11,7 @@ flowchart TB
       n_site["Amazon S3 · site<br/>Privado · leitura via OAC"]:::front
       n_api["API Gateway<br/>HTTP API · $default"]:::front
       n_commerce["Lambda Commerce<br/>Carrinho, pedidos e avaliações"]:::front
+      n_products["DynamoDB · Products<br/>Catálogo gravado no deploy"]:::data
       n_carts["DynamoDB · Carts<br/>Sessão e versão do carrinho"]:::data
       n_reviews["DynamoDB · Reviews<br/>Avaliações e resumos"]:::data
       n_orders["DynamoDB · Orders<br/>Checkout grava em processing"]:::data
@@ -56,10 +57,11 @@ flowchart TB
   n_deploy --> invalidate["Invalidação de /*"]:::ops --> n_cf
   n_cw --> n_sns
   n_failed --> n_sns
+  n_commerce --> n_products
   classDef front fill:#fff,stroke:#00636e,color:#243441
   linkStyle 0,1,2,3 stroke:#00636e,stroke-width:2px
   classDef data fill:#fff,stroke:#5146a1,color:#243441
-  linkStyle 4,5,6 stroke:#5146a1,stroke-width:2px
+  linkStyle 4,5,6,22 stroke:#5146a1,stroke-width:2px
   classDef event fill:#fff,stroke:#94400a,color:#243441
   linkStyle 7,8,9,10,11,12 stroke:#94400a,stroke-width:2px
   classDef fail fill:#fff,stroke:#9a2c50,color:#243441
