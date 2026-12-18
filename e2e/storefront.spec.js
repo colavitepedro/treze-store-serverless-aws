@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { porCategoria, primeiraSugerida, total } from "./catalogo.js";
 
 for (const width of [390, 1440]) {
   test(`busca pelo teclado, recupera filtros incompatíveis e carrega a imagem em ${width}px`, async ({
@@ -8,13 +9,13 @@ for (const width of [390, 1440]) {
     await page.route("https://**/*", (route) => route.abort());
     await page.goto("/");
     const cards = page.locator("[data-product-grid] .product-card");
-    await expect(cards).toHaveCount(15);
+    await expect(cards).toHaveCount(total);
     const search = page.getByRole("searchbox", { name: "Buscar" });
     await search.focus();
-    await page.keyboard.type("peao de xadrez");
+    await page.keyboard.type("piramide maia");
     await expect(search).toBeFocused();
     await expect(cards).toHaveCount(1);
-    await expect(cards.first()).toContainText("Peão de Xadrez Gigante");
+    await expect(cards.first()).toContainText("Pirâmide Maia");
     const image = cards.getByRole("img");
     await image.scrollIntoViewIfNeeded();
     await expect
@@ -31,7 +32,7 @@ for (const width of [390, 1440]) {
       .first();
     await suggestion.focus();
     await page.keyboard.press("Enter");
-    await expect(cards).toHaveCount(1);
+    await expect(cards).toHaveCount(porCategoria(primeiraSugerida));
     await expect(price).toHaveValue("");
     await expect(sort).toHaveValue("price-desc");
     const category = page.locator("[data-category]");
@@ -40,7 +41,7 @@ for (const width of [390, 1440]) {
     await chip.focus();
     await page.keyboard.press("Enter");
     await expect(category).toBeFocused();
-    await expect(cards).toHaveCount(15);
+    await expect(cards).toHaveCount(total);
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(width);

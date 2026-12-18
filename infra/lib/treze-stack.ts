@@ -25,13 +25,18 @@ import {
   aws_iam as iam,
   aws_lambda as lambda,
   aws_logs as logs,
+  custom_resources as cr,
+  CustomResource,
 } from "aws-cdk-lib";
+import { readFileSync } from "node:fs";
 import { Construct } from "constructs";
 import { StreamFailureDestination } from "./stream-failure-destination";
 import { staticNotFound, siteExcludes } from "./static-not-found";
 
 export interface TrezeCommerceStackProps extends StackProps {
   lambdaAssetPath?: string;
+
+  catalogPath?: string;
 
   siteAssetPath?: string;
 }
@@ -82,6 +87,16 @@ export class TrezeCommerceStack extends Stack {
     const reviews = new dynamodb.Table(this, "Reviews", {
       partitionKey: { name: "productId", type: dynamodb.AttributeType.STRING },
       sortKey: { name: "reviewKey", type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      pointInTimeRecoverySpecification: {
+        pointInTimeRecoveryEnabled: true,
+        recoveryPeriodInDays: 35,
+      },
+      removalPolicy: RemovalPolicy.RETAIN,
+    });
+    const products = new dynamodb.Table(this, "Products", {
+      partitionKey: { name: "id", type: dynamodb.AttributeType.STRING },
       billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
       encryption: dynamodb.TableEncryption.AWS_MANAGED,
       pointInTimeRecoverySpecification: {
@@ -156,7 +171,7 @@ export class TrezeCommerceStack extends Stack {
       "StoreDistribution",
       {
         defaultRootObject: "index.html",
-        priceClass: cloudfront.PriceClass.PRICE_CLASS_ALL,
+        priceClass: cloudfront.PriceClass.PRICE_CLASS_100,
         defaultBehavior: {
           origin: origins.S3BucketOrigin.withOriginAccessControl(site),
           allowedMethods: cloudfront.AllowedMethods.ALLOW_GET_HEAD,
@@ -193,10 +208,51 @@ export class TrezeCommerceStack extends Stack {
         ORDERS_TABLE: orders.tableName,
         NODE_ENV: "production",
         REVIEWS_TABLE: reviews.tableName,
+        PRODUCTS_TABLE: products.tableName,
+        CATALOG_CACHE_TTL_SECONDS: "60",
         ALLOWED_ORIGINS: storeUrl,
       },
       Duration.seconds(15),
     );
+    commerce.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["dynamodb:Scan"],
+        resources: [products.tableArn],
+      }),
+    );
+    const catalog = JSON.stringify(
+      JSON.parse(
+        readFileSync(
+          path.resolve(props.catalogPath ?? "../public/products.json"),
+          "utf8",
+        ),
+      ),
+    );
+    const seeder = this.businessFunction(
+      "CatalogSeeder",
+      "seed-catalog.handler",
+      code,
+      { NODE_ENV: "production" },
+      Duration.minutes(2),
+    );
+    seeder.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["dynamodb:Scan", "dynamodb:BatchWriteItem"],
+        resources: [products.tableArn],
+      }),
+    );
+    const catalogSeed = new CustomResource(this, "CatalogSeed", {
+      serviceToken: new cr.Provider(this, "CatalogSeedProvider", {
+        onEventHandler: seeder,
+        logGroup: new logs.LogGroup(this, "CatalogSeedProviderLogs", {
+          retention: logs.RetentionDays.ONE_WEEK,
+          removalPolicy: RemovalPolicy.DESTROY,
+        }),
+      }).serviceToken,
+      properties: { TableName: products.tableName, Catalog: catalog },
+    });
+    // A API só passa a responder depois do catálogo gravado.
+    commerce.node.addDependency(catalogSeed);
     commerce.addToRolePolicy(
       new iam.PolicyStatement({
         actions: [
@@ -571,6 +627,7 @@ export class TrezeCommerceStack extends Stack {
     logGroup.grantWrite(role);
     return new lambda.Function(this, id, {
       runtime: lambda.Runtime.NODEJS_22_X,
+      architecture: lambda.Architecture.ARM_64,
       handler,
       code,
       environment,

@@ -567,8 +567,10 @@ test("HTTP API catches API routes on the default stage and grants only item-leve
   assert.deepEqual(Object.keys(api.Properties.Environment.Variables).sort(), [
     "ALLOWED_ORIGINS",
     "CARTS_TABLE",
+    "CATALOG_CACHE_TTL_SECONDS",
     "NODE_ENV",
     "ORDERS_TABLE",
+    "PRODUCTS_TABLE",
     "REVIEWS_TABLE",
   ]);
   assert.equal(api.Properties.Environment.Variables.NODE_ENV, "production");
@@ -595,9 +597,17 @@ test("HTTP API catches API routes on the default stage and grants only item-leve
     "dynamodb:PutItem",
     "dynamodb:Query",
     "dynamodb:Query",
+    "dynamodb:Scan",
     "dynamodb:UpdateItem",
     "dynamodb:UpdateItem",
   ]);
+  const scans = statements.filter((s: any) =>
+    [s.Action].flat().includes("dynamodb:Scan"),
+  );
+  assert.equal(scans.length, 1);
+  assert.deepEqual([scans[0].Action].flat(), ["dynamodb:Scan"]);
+  assert.ok(JSON.stringify(scans[0].Resource).includes("Products"));
+  assert.ok(!JSON.stringify(scans[0].Resource).includes("/index/"));
   const queries = statements.filter((s: any) =>
     [s.Action].flat().includes("dynamodb:Query"),
   );
@@ -616,7 +626,7 @@ test("HTTP API catches API routes on the default stage and grants only item-leve
 
 test("carts expire and orders retain their insertion stream with on-demand billing", () => {
   const template = synth();
-  template.resourceCountIs("AWS::DynamoDB::Table", 3);
+  template.resourceCountIs("AWS::DynamoDB::Table", 4);
   template.hasResourceProperties("AWS::DynamoDB::Table", {
     KeySchema: [{ AttributeName: "id", KeyType: "HASH" }],
     BillingMode: "PAY_PER_REQUEST",
@@ -666,10 +676,10 @@ test("reviews retain a product and review composite key without a stream", () =>
   });
 });
 
-test("all three tables allow point-in-time recovery so a bad write is recoverable", () => {
+test("all four tables allow point-in-time recovery so a bad write is recoverable", () => {
   const template = synth();
   const tables = Object.values(template.findResources("AWS::DynamoDB::Table"));
-  assert.equal(tables.length, 3);
+  assert.equal(tables.length, 4);
   for (const table of tables as any[]) {
     const pitr = table.Properties.PointInTimeRecoverySpecification;
     assert.equal(
@@ -697,4 +707,76 @@ test("o tópico de alertas só ganha inscrição quando o e-mail é informado", 
 
   const invalido = synth({ alertEmail: "sem-arroba" });
   invalido.resourceCountIs("AWS::SNS::Subscription", 0);
+});
+
+test("o catálogo fica numa tabela Products retida, semeada antes da API e fora do pacote", () => {
+  const template = synth();
+  const products = Object.entries(
+    template.findResources("AWS::DynamoDB::Table"),
+  ).find(([id]) => id.startsWith("Products"));
+  assert.ok(products, "tabela Products ausente");
+  const [productsId, table] = products as [string, any];
+  assert.equal(table.DeletionPolicy, "Retain");
+  assert.equal(table.UpdateReplacePolicy, "Retain");
+  assert.deepEqual(table.Properties.KeySchema, [
+    { AttributeName: "id", KeyType: "HASH" },
+  ]);
+  assert.equal(table.Properties.StreamSpecification, undefined);
+
+  const seeds = template.findResources("AWS::CloudFormation::CustomResource");
+  const [seedId, seed] = Object.entries(seeds).find(([id]) =>
+    id.startsWith("CatalogSeed"),
+  ) as [string, any];
+  assert.deepEqual(seed.Properties.TableName, { Ref: productsId });
+  const catalog = JSON.parse(seed.Properties.Catalog);
+  assert.ok(catalog.length >= 6);
+  assert.ok(catalog.every((p: any) => typeof p.id === "string"));
+
+  const api = Object.entries(
+    template.findResources("AWS::Lambda::Function"),
+  ).find(([, f]: any) => f.Properties.Handler === "http.handler") as [
+    string,
+    any,
+  ];
+  assert.deepEqual(api[1].Properties.Environment.Variables.PRODUCTS_TABLE, {
+    Ref: productsId,
+  });
+  assert.ok(
+    [api[1].DependsOn].flat().includes(seedId),
+    "a API precisa esperar o seed do catálogo",
+  );
+
+  const seeder = Object.entries(
+    template.findResources("AWS::Lambda::Function"),
+  ).find(([, f]: any) => f.Properties.Handler === "seed-catalog.handler") as [
+    string,
+    any,
+  ];
+  const roleId = seeder[1].Properties.Role["Fn::GetAtt"][0];
+  const policy = Object.values(template.findResources("AWS::IAM::Policy")).find(
+    (p: any) => p.Properties.Roles?.some((r: any) => r.Ref === roleId),
+  ) as any;
+  const actions = policy.Properties.PolicyDocument.Statement.flatMap((s: any) =>
+    [s.Action].flat(),
+  )
+    .filter((a: string) => a.startsWith("dynamodb:"))
+    .sort();
+  assert.deepEqual(actions, ["dynamodb:BatchWriteItem", "dynamodb:Scan"]);
+});
+
+test("mantém a opção mais barata de borda e de processador", () => {
+  const template = synth();
+  const [distribution] = Object.values(
+    template.findResources("AWS::CloudFront::Distribution"),
+  );
+  assert.equal(
+    distribution.Properties.DistributionConfig.PriceClass,
+    "PriceClass_100",
+  );
+  const functions = Object.values(
+    template.findResources("AWS::Lambda::Function"),
+  ).filter((fn) => fn.Properties.Runtime === "nodejs22.x");
+  assert.ok(functions.length >= 4);
+  for (const fn of functions)
+    assert.deepEqual(fn.Properties.Architectures, ["arm64"]);
 });

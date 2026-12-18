@@ -10,7 +10,7 @@ Vitrine de peças impressas em 3D, feita para o Desafio 1 do bootcamp. Dá para 
 
 [Ampliar o desenho](diagramas/arquitetura-aws.svg) · [Ver a sequência do checkout](diagramas/fluxo-checkout-aws.svg)
 
-O CloudFront entrega a vitrine a partir de um bucket S3 privado e encaminha `/api` e `/api/*` ao API Gateway sem cache. A Lambda Commerce valida o carrinho e recalcula os preços em centavos. O visitante confere itens, contato e total antes de confirmar.
+O CloudFront entrega a vitrine a partir de um bucket S3 privado e encaminha `/api` e `/api/*` ao API Gateway sem cache. A Lambda Commerce lê o catálogo da tabela `Products`, valida o carrinho e recalcula os preços em centavos. O visitante confere itens, contato e total antes de confirmar.
 
 No checkout, uma transação grava o pedido como `processing` e limpa o carrinho. Se a resposta se perder, o mesmo corpo e a mesma `Idempotency-Key` recuperam o pedido gravado. Se o preço ou a versão do carrinho mudar antes da gravação, a tela pede nova confirmação.
 
@@ -22,7 +22,9 @@ O visitante pode consultar pedidos por número e e-mail. O histórico e as avali
 
 Cada produto tem página própria, `public/produto-<id>.html`, com nome, preço, disponibilidade e ficha técnica no HTML. Robô que não roda JavaScript lê tudo. A página leva um bloco JSON-LD `Product` com `Offer` ([schema.org](https://schema.org/Product)): nome, descrição, categoria, imagens, marca, preço em BRL, disponibilidade e ficha em `additionalProperty` (impressão 3D, produção sob demanda, prazo de 5 a 7 dias úteis). A disponibilidade é `MadeToOrder`, porque a peça é feita depois do pedido. Sem avaliação real, o JSON-LD não traz nota.
 
-As páginas e o `sitemap.xml` saem do `products.json` por `npm run build:pages`, que roda também no `prepare:aws`. Mudou o catálogo? Rode o comando e faça commit dos arquivos gerados; `test/product-pages.test.js` avisa se ficarem velhos. Os cartões da loja apontam para a página própria; `produto.html?id=` continua valendo para links antigos e para avaliar a partir de um pedido.
+O catálogo fica em `public/products.json`. A cada deploy, a stack copia esse arquivo para a tabela `Products`, e é dela que a API lê os produtos e os preços.
+
+As páginas e o `sitemap.xml` saem do mesmo arquivo por `npm run build:pages`, que roda também no `prepare:aws`. Mudou o catálogo? Rode o comando e faça commit dos arquivos gerados; `test/product-pages.test.js` avisa se ficarem velhos. Os cartões da loja apontam para a página própria; `produto.html?id=` continua valendo para links antigos e para avaliar a partir de um pedido.
 
 O [`robots.txt`](public/robots.txt) separa treino de busca:
 

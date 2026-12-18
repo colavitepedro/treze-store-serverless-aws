@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1060" viewBox="0 0 1480 1060" role="img" aria-labelledby="t d">
 <title id="t">Arquitetura da Trezê Store</title>
-<desc id="d">A borda global serve arquivos do S3 e encaminha a API para a região. Pedidos gravados em Orders seguem pelo Stream, Lambda publicadora, EventBridge, SQS e Lambda processadora. Há destinos de falha distintos e alertas em SNS. A publicação envia arquivos ao S3 e invalida o cache do CloudFront.</desc>
+<desc id="d">A borda global serve arquivos do S3 e encaminha a API para a região. A Lambda Commerce lê o catálogo em Products e usa Carts, Reviews e Orders. Pedidos gravados em Orders seguem pelo Stream, Lambda publicadora, EventBridge, SQS e Lambda processadora. Há destinos de falha distintos e alertas em SNS. A publicação envia arquivos ao S3 e invalida o cache do CloudFront.</desc>
 <defs>
 <marker id="a-front" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#00636e"/></marker>
 <marker id="a-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5146a1"/></marker>
@@ -21,6 +21,7 @@
 <polyline id="edge-1" points="258,302 451,302 451,264 549,264" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-front)"/>
 <polyline id="edge-2" points="258,362 549,362" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-front)"/>
 <polyline id="edge-3" points="754,362 811,362" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-front)"/>
+<polyline id="edge-products" points="1040,328 1040,166 1168,166" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-data)"/>
 <polyline id="edge-4" points="1071,345 1119,345 1119,264 1168,264" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-data)"/>
 <polyline id="edge-5" points="1071,362 1168,362" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-data)"/>
 <polyline id="edge-6" points="1071,379 1119,379 1119,460 1168,460" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-data)"/>
@@ -69,6 +70,10 @@
 <g id="n-commerce"><rect x="811" y="328" width="260" height="68" rx="9" fill="#ffffff" stroke="#00636e" stroke-width="1.6"/>
 <text x="822" y="354" font-size="16.5" fill="#00636e" font-weight="700" text-anchor="start">Lambda Commerce</text>
 <text x="822" y="376" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Carrinho, pedidos e avaliações</text>
+</g>
+<g id="n-products"><rect x="1168" y="132" width="260" height="68" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
+<text x="1179" y="158" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">DynamoDB · Products</text>
+<text x="1179" y="180" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Catálogo gravado no deploy</text>
 </g>
 <g id="n-carts"><rect x="1168" y="230" width="260" height="68" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
 <text x="1179" y="256" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">DynamoDB · Carts</text>

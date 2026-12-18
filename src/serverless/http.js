@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import {
   listOrders,
   listReviews,
@@ -14,6 +13,11 @@ import {
 } from "./security.js";
 import { filterProducts } from "../services/product.service.js";
 import { validateProduct } from "../models/product.model.js";
+import {
+  DEFAULT_CATALOG_TTL_SECONDS,
+  catalogTtlSeconds,
+  createDynamoCatalogLoader,
+} from "./catalog-store.js";
 
 const response = (statusCode, data, extra = {}) => ({
   statusCode,
@@ -208,28 +212,58 @@ export function createHttpHandler({
   };
 }
 
+export function createCatalogRuntime({
+  loadCatalog,
+  createHandler,
+  ttlSeconds = DEFAULT_CATALOG_TTL_SECONDS,
+  now = Date.now,
+  logger = console,
+}) {
+  let current;
+  let pending;
+  return async function currentHandler() {
+    if (current && now() - current.loadedAt < ttlSeconds * 1000)
+      return current.handler;
+    pending ??= (async () => {
+      const catalog = await loadCatalog();
+      return { handler: createHandler(catalog), loadedAt: now() };
+    })().finally(() => {
+      pending = undefined;
+    });
+    try {
+      current = await pending;
+    } catch (error) {
+      if (!current) throw error;
+      // Mantém o último catálogo válido e tenta de novo no próximo intervalo.
+      current = { ...current, loadedAt: now() };
+      logger.error?.({ code: "CATALOG_REFRESH_FAILED", error: error.name });
+    }
+    return current.handler;
+  };
+}
+
 let runtime;
 export async function handler(event) {
-  runtime ??= (async () => {
-    const { createDynamoStore } = await import("./dynamodb-store.js");
-    const catalog = JSON.parse(
-      await readFile(new URL("./products.json", import.meta.url), "utf8"),
-    );
-    return createHttpHandler({
-      store: createDynamoStore(),
-      catalog,
-      secure: true,
-      allowedOrigins: (process.env.ALLOWED_ORIGINS ?? "")
-        .split(",")
-        .filter(Boolean),
-    });
-  })();
   try {
+    runtime ??= await (async () => {
+      const { createDocumentClient, createDynamoStore } =
+        await import("./dynamodb-store.js");
+      const client = createDocumentClient();
+      const store = createDynamoStore({ client });
+      const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "")
+        .split(",")
+        .filter(Boolean);
+      return createCatalogRuntime({
+        loadCatalog: await createDynamoCatalogLoader({ client }),
+        ttlSeconds: catalogTtlSeconds(process.env.CATALOG_CACHE_TTL_SECONDS),
+        createHandler: (catalog) =>
+          createHttpHandler({ store, catalog, secure: true, allowedOrigins }),
+      });
+    })();
     return await (
-      await runtime
+      await runtime()
     )(event);
   } catch {
-    runtime = undefined;
     console.error({
       code: "RUNTIME_INITIALIZATION_FAILED",
       requestId: event.requestContext?.requestId,
