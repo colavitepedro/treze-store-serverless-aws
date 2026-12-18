@@ -1699,3 +1699,15 @@ code {
     align-self: start;
   }
 }
+
+@media (pointer: coarse) {
+  .menu-toggle,
+  .back-link,
+  .product-detail__continue,
+  .footer-cta,
+  .site-footer a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
