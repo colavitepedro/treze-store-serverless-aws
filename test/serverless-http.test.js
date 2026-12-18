@@ -128,6 +128,7 @@ test("parser HTTP rejeita origem, JSON malformado, corpo excessivo e não vaza e
     413,
   );
   const health = await handler(request("GET", "/api/health"));
+  assert.equal(data(health).chat, false);
   assert.equal(data(health).mode, "serverless-local");
   assert.equal(
     (await handler(request("GET", "/api/no-such-route"))).statusCode,
@@ -152,4 +153,66 @@ test("parser HTTP rejeita origem, JSON malformado, corpo excessivo e não vaza e
   );
   assert.equal(result.statusCode, 500);
   assert.doesNotMatch(result.body, /secret-internal-value/);
+});
+
+test("HTTP API expõe busca e chat pelo assistente configurado", async () => {
+  const calls = [];
+  const handler = createHttpHandler({
+    store: createMemoryStore(),
+    catalog,
+    secure: false,
+    allowedOrigins: [origin],
+    mode: "serverless-local",
+    logger: { error() {} },
+    assistant: {
+      async search(products, query) {
+        calls.push(["search", query]);
+        return { mode: "semantica", products: products.slice(0, 2) };
+      },
+      async chat(products, input) {
+        calls.push(["chat", input]);
+        return { answer: "Oi!", products: [] };
+      },
+    },
+  });
+  const found = await handler({
+    ...request("GET", "/api/search"),
+    queryStringParameters: { q: "presente" },
+  });
+  assert.equal(found.statusCode, 200);
+  assert.equal(data(found).products.length, 2);
+
+  assert.equal(
+    (await handler(request("POST", "/api/chat", { message: "oi" }))).statusCode,
+    401,
+  );
+  const session = await handler(request("POST", "/api/session", {}));
+  const cookie = session.cookies[0].split(";")[0];
+  const chat = await handler(
+    request(
+      "POST",
+      "/api/chat",
+      { sessionId: "conversa-1", message: "oi" },
+      cookie,
+    ),
+  );
+  assert.equal(chat.statusCode, 200);
+  assert.equal(data(chat).answer, "Oi!");
+  assert.deepEqual(calls[1][1], { sessionId: "conversa-1", message: "oi" });
+});
+
+test("sem Bedrock a busca usa palavra-chave e o chat responde 503", async () => {
+  const handler = setup();
+  const found = await handler({
+    ...request("GET", "/api/search"),
+    queryStringParameters: { q: "vaso" },
+  });
+  assert.equal(data(found).mode, "palavra-chave");
+  const cookie = (
+    await handler(request("POST", "/api/session", {}))
+  ).cookies[0].split(";")[0];
+  const chat = await handler(
+    request("POST", "/api/chat", { message: "oi" }, cookie),
+  );
+  assert.equal(chat.statusCode, 503);
 });

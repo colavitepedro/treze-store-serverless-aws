@@ -1,11 +1,15 @@
 // Gera, a partir de public/products.json:
 //   public/produto-<id>.html  página de cada produto com conteúdo e JSON-LD no HTML
 //   public/sitemap.xml        lista da loja e das páginas de produto
+//   public/llms.txt           resumo da loja para assistentes de IA
+//   public/llms-full.txt      o mesmo, com todos os detalhes de cada produto
 // Rodar depois de mudar o catálogo:  npm run build:pages
 // O teste test/product-pages.test.js falha se os arquivos estiverem desatualizados.
 import { readFile, writeFile, readdir, unlink } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
+  breadcrumbJsonLd,
+  faqJsonLd,
   productJsonLd,
   productPath,
 } from "../public/assets/js/product-jsonld.js";
@@ -63,6 +67,12 @@ export function productPageHtml(template, product, origin = SITE_ORIGIN) {
     `<title>${escapeHtml(title)}</title>`,
     `<link rel="canonical" href="${escapeHtml(url)}" />`,
     `<script type="application/ld+json" data-product-jsonld>\n${scriptJson(productJsonLd(product, origin))}\n    </script>`,
+    ...[breadcrumbJsonLd(product, origin), faqJsonLd(product)]
+      .filter(Boolean)
+      .map(
+        (data) =>
+          `<script type="application/ld+json">\n${scriptJson(data)}\n    </script>`,
+      ),
   ].join("\n    ");
 
   let html = template
@@ -109,6 +119,52 @@ ${urls.map((u) => `  <url><loc>${escapeHtml(u)}</loc></url>`).join("\n")}
 `;
 }
 
+const money = (value) => Number(value).toFixed(2).replace(".", ",");
+
+// llms.txt: resumo da loja em Markdown para assistentes de IA (llmstxt.org).
+// llms-full.txt: o mesmo, com todos os produtos descritos por completo.
+export function llmsTxt(products, origin = SITE_ORIGIN, full = false) {
+  const byCategory = new Map();
+  for (const product of products) {
+    const list = byCategory.get(product.category) ?? [];
+    list.push(product);
+    byCategory.set(product.category, list);
+  }
+  const lines = [
+    "# Trezê",
+    "",
+    "> Loja brasileira de peças de decoração e utilidades impressas em 3D. Toda peça é feita sob encomenda, com prazo de produção de 5 a 7 dias úteis. Preços em reais.",
+    "",
+    "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado no site.",
+    "",
+  ];
+  for (const [category, list] of byCategory) {
+    lines.push(`## ${category}`, "");
+    for (const product of list) {
+      const url = new URL(productPath(product), origin).href;
+      lines.push(
+        `- [${product.name}](${url}): R$ ${money(product.price)}. ${product.description}`,
+      );
+      if (full) {
+        if (product.details) lines.push(`  ${product.details}`);
+        if (product.uses?.length)
+          lines.push(`  Bom para: ${product.uses.join("; ")}.`);
+        for (const item of product.faq ?? [])
+          lines.push(`  - ${item.question} ${item.answer}`);
+      }
+    }
+    lines.push("");
+  }
+  if (!full)
+    lines.push(
+      "## Optional",
+      "",
+      `- [Catálogo completo](${new URL("/llms-full.txt", origin).href}): todos os produtos com descrição detalhada e perguntas frequentes`,
+      "",
+    );
+  return lines.join("\n");
+}
+
 export async function expectedFiles() {
   const products = JSON.parse(
     await readFile(new URL("products.json", publicDir), "utf8"),
@@ -121,6 +177,8 @@ export async function expectedFiles() {
     files.set(`produto-${product.id}.html`, productPageHtml(template, product));
   }
   files.set("sitemap.xml", sitemapXml(products));
+  files.set("llms.txt", llmsTxt(products));
+  files.set("llms-full.txt", llmsTxt(products, SITE_ORIGIN, true));
   return files;
 }
 

@@ -18,6 +18,10 @@ import {
   catalogTtlSeconds,
   createDynamoCatalogLoader,
 } from "./catalog-store.js";
+import {
+  createAssistantFromEnv,
+  createOfflineAssistant,
+} from "../ai/assistant.js";
 
 const response = (statusCode, data, extra = {}) => ({
   statusCode,
@@ -57,6 +61,7 @@ export function createHttpHandler({
   catalog,
   secure = true,
   allowedOrigins = [],
+  assistant = createOfflineAssistant(),
   mode = "serverless",
   logger = console,
   now = () => new Date(),
@@ -85,7 +90,9 @@ export function createHttpHandler({
         assertMutationAllowed(event, { allowedOrigins });
       const body = parseBody(event);
       if (method === "GET" && path === "/api/health")
-        return response(200, { data: { status: "ok", mode } });
+        return response(200, {
+          data: { status: "ok", mode, chat: assistant.chatEnabled !== false },
+        });
       if (method === "GET" && path === "/api/products")
         return response(200, {
           data: filterProducts(products, event.queryStringParameters ?? {}),
@@ -102,6 +109,24 @@ export function createHttpHandler({
             "PRODUCT_NOT_FOUND",
           );
         return response(200, { data: product });
+      }
+      if (method === "GET" && path === "/api/search")
+        return response(200, {
+          data: await assistant.search(
+            products,
+            event.queryStringParameters?.q,
+          ),
+        });
+      if (method === "POST" && path === "/api/chat") {
+        // O chat exige a sessão da loja, como o carrinho. Isso segura robôs
+        // que chamariam o Bedrock sem passar pelo site.
+        getOwnerId(event, { secure });
+        return response(200, {
+          data: await assistant.chat(products, {
+            sessionId: body.sessionId,
+            message: body.message,
+          }),
+        });
       }
       if (method === "POST" && path === "/api/session") {
         try {
@@ -253,11 +278,18 @@ export async function handler(event) {
       const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "")
         .split(",")
         .filter(Boolean);
+      const assistant = await createAssistantFromEnv();
       return createCatalogRuntime({
         loadCatalog: await createDynamoCatalogLoader({ client }),
         ttlSeconds: catalogTtlSeconds(process.env.CATALOG_CACHE_TTL_SECONDS),
         createHandler: (catalog) =>
-          createHttpHandler({ store, catalog, secure: true, allowedOrigins }),
+          createHttpHandler({
+            store,
+            catalog,
+            secure: true,
+            allowedOrigins,
+            assistant,
+          }),
       });
     })();
     return await (

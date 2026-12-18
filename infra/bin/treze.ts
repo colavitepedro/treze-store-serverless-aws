@@ -20,5 +20,7 @@ new TrezeCommerceStack(app, "TrezeCommerceStack", {
   },
   lambdaAssetPath: path.resolve(__dirname, "../../../dist/lambda"),
   siteAssetPath: path.resolve(__dirname, "../../../public"),
+  // Sem Bedrock na conta: npm run deploy -- -c assistant=false
+  assistant: app.node.tryGetContext("assistant") !== "false",
 });
 app.synth();

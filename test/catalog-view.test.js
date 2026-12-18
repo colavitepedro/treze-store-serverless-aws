@@ -82,3 +82,15 @@ test("descreve os filtros ativos para os chips da vitrine", () => {
   );
   assert.deepEqual(activeFilters({}), []);
 });
+
+test("busca por sentido vem primeiro e não some com o que bateu pelo texto", async () => {
+  const { mergeSearchResults, searchKey } =
+    await import("../public/assets/js/catalog-view.js");
+  const porTexto = [catalogo[0], catalogo[3]];
+  const juntos = mergeSearchResults(porTexto, ["c", "x", "b", "c"], catalogo);
+  assert.deepEqual(
+    juntos.map((p) => p.id),
+    ["c", "b", "d"],
+  );
+  assert.equal(searchKey("  Presente  para MÃE "), "presente para mae");
+});

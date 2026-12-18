@@ -20,6 +20,7 @@ const result = await build({
     "publish-order-created": "src/serverless/events/publish-order-created.js",
     "process-order": "src/serverless/events/process-order.js",
     "seed-catalog": "src/serverless/seed-catalog.js",
+    "sync-knowledge": "src/ai/sync-knowledge.js",
   },
   outdir,
   bundle: true,
@@ -45,5 +46,5 @@ await writeFile(
   JSON.stringify(result.metafile, null, 2) + "\n",
 );
 console.log(
-  "Build Lambda concluído: http, publish-order-created, process-order e seed-catalog em dist/lambda (catálogo fora do pacote).",
+  "Build Lambda concluído: http, publish-order-created, process-order, seed-catalog e sync-knowledge em dist/lambda (catálogo fora do pacote).",
 );

@@ -444,7 +444,9 @@ test("CloudFront routes private static files and forwards uncached API traffic",
   const bucket = resource(
     template,
     "AWS::S3::Bucket",
-    (p) => !p.LifecycleConfiguration,
+    // O bucket de documentos do Bedrock também não tem ciclo de vida.
+    // O do site é o único com OwnershipControls entre os dois.
+    (p) => !p.LifecycleConfiguration && Boolean(p.OwnershipControls),
   );
   const oac = resource(template, "AWS::CloudFront::OriginAccessControl");
   const staticOrigin = config.Origins.find(
@@ -535,7 +537,7 @@ test("CloudFront routes private static files and forwards uncached API traffic",
       ),
     );
   }
-  template.resourceCountIs("AWS::ApiGatewayV2::Route", 3);
+  template.resourceCountIs("AWS::ApiGatewayV2::Route", 5);
 });
 
 test("HTTP API catches API routes on the default stage and grants only item-level access", () => {
@@ -552,6 +554,8 @@ test("HTTP API catches API routes on the default stage and grants only item-leve
         ThrottlingBurstLimit: 5,
         ThrottlingRateLimit: 2,
       },
+      "GET /api/search": { ThrottlingBurstLimit: 10, ThrottlingRateLimit: 5 },
+      "POST /api/chat": { ThrottlingBurstLimit: 4, ThrottlingRateLimit: 1 },
     },
   });
   template.hasResourceProperties("AWS::ApiGatewayV2::Integration", {
@@ -568,6 +572,10 @@ test("HTTP API catches API routes on the default stage and grants only item-leve
     "ALLOWED_ORIGINS",
     "CARTS_TABLE",
     "CATALOG_CACHE_TTL_SECONDS",
+    "CHAT_MODEL_ARN",
+    "GUARDRAIL_ID",
+    "GUARDRAIL_VERSION",
+    "KNOWLEDGE_BASE_ID",
     "NODE_ENV",
     "ORDERS_TABLE",
     "PRODUCTS_TABLE",
@@ -583,7 +591,10 @@ test("HTTP API catches API routes on the default stage and grants only item-leve
   const statements = policy.Properties.PolicyDocument.Statement.filter(
     (s: any) => s.Effect === "Allow",
   );
-  for (const s of statements) assert.notEqual(s.Resource, "*");
+  // Única exceção: o RetrieveAndGenerate, que não tem recurso no IAM.
+  for (const s of statements)
+    if (s.Action !== "bedrock:RetrieveAndGenerate")
+      assert.notEqual(s.Resource, "*");
   const actions = statements
     .flatMap((s: any) => [s.Action].flat())
     .filter((a: string) => a.startsWith("dynamodb:"))
@@ -779,4 +790,115 @@ test("mantém a opção mais barata de borda e de processador", () => {
   assert.ok(functions.length >= 4);
   for (const fn of functions)
     assert.deepEqual(fn.Properties.Architectures, ["arm64"]);
+});
+
+test("assistente usa S3 Vectors, Titan V2 e guardrail, sem Bedrock Agents", () => {
+  const template = synth();
+  template.resourceCountIs("AWS::S3Vectors::VectorBucket", 1);
+  template.hasResourceProperties("AWS::S3Vectors::Index", {
+    DataType: "float32",
+    Dimension: 512,
+    DistanceMetric: "cosine",
+  });
+  const kb = resource(template, "AWS::Bedrock::KnowledgeBase");
+  const vector =
+    kb.Properties.KnowledgeBaseConfiguration.VectorKnowledgeBaseConfiguration;
+  assert.match(
+    JSON.stringify(vector.EmbeddingModelArn),
+    /amazon\.titan-embed-text-v2:0/,
+  );
+  assert.equal(kb.Properties.StorageConfiguration.Type, "S3_VECTORS");
+  // Nada que cobre por hora parado nem serviço em manutenção.
+  template.resourceCountIs("AWS::OpenSearchServerless::Collection", 0);
+  template.resourceCountIs("AWS::Bedrock::Agent", 0);
+  template.hasResourceProperties("AWS::Bedrock::DataSource", {
+    VectorIngestionConfiguration: {
+      ChunkingConfiguration: { ChunkingStrategy: "NONE" },
+    },
+  });
+
+  const guardrail = resource(template, "AWS::Bedrock::Guardrail");
+  const filters = guardrail.Properties.ContentPolicyConfig.FiltersConfig.map(
+    (f: any) => f.Type,
+  );
+  assert.ok(filters.includes("PROMPT_ATTACK"));
+  const pii = guardrail.Properties.SensitiveInformationPolicyConfig;
+  assert.ok(
+    pii.PiiEntitiesConfig.some(
+      (e: any) => e.Type === "CREDIT_DEBIT_CARD_NUMBER" && e.Action === "BLOCK",
+    ),
+  );
+  assert.equal(pii.RegexesConfig[0].Name, "cpf");
+  template.resourceCountIs("AWS::Bedrock::GuardrailVersion", 1);
+
+  // A sincronização recebe o mesmo catálogo da tabela Products.
+  const sync = resource(template, "AWS::CloudFormation::CustomResource", (p) =>
+    Boolean(p.DataSourceId),
+  );
+  const seed = resource(template, "AWS::CloudFormation::CustomResource", (p) =>
+    Boolean(p.TableName),
+  );
+  assert.equal(sync.Properties.Catalog, seed.Properties.Catalog);
+});
+
+test("API chama o Bedrock só com as permissões do chat e da busca", () => {
+  const template = synth();
+  const api = resource(
+    template,
+    "AWS::Lambda::Function",
+    (p) => p.Handler === "http.handler",
+  );
+  assert.equal(api.Properties.Timeout, 29);
+  assert.match(
+    JSON.stringify(api.Properties.Environment.Variables.CHAT_MODEL_ARN),
+    /amazon\.nova-lite-v1:0/,
+  );
+  const roleId = api.Properties.Role["Fn::GetAtt"][0];
+  const policy = resource(template, "AWS::IAM::Policy", (p) =>
+    p.Roles?.some((r: any) => r.Ref === roleId),
+  );
+  const bedrockStatements = policy.Properties.PolicyDocument.Statement.filter(
+    (s: any) => [s.Action].flat().some((a: string) => a.startsWith("bedrock:")),
+  );
+  assert.deepEqual(
+    bedrockStatements.map((s: any) => s.Action),
+    [
+      "bedrock:Retrieve",
+      "bedrock:RetrieveAndGenerate",
+      "bedrock:InvokeModel",
+      "bedrock:ApplyGuardrail",
+    ],
+  );
+  // Só o RetrieveAndGenerate usa curinga, porque o IAM não tem recurso para ele.
+  for (const s of bedrockStatements)
+    if (s.Action !== "bedrock:RetrieveAndGenerate")
+      assert.notEqual(s.Resource, "*");
+});
+
+test("sem assistente a stack não cria nada do Bedrock", () => {
+  const app = new App({
+    outdir: mkdtempSync(path.join(fixtures, "cdk.out-")),
+  });
+  const stack = new TrezeCommerceStack(app, "TrezeCommerceStack", {
+    env: { account: "111111111111", region: "us-east-1" },
+    lambdaAssetPath,
+    siteAssetPath,
+    assistant: false,
+  });
+  const template = Template.fromStack(stack);
+  for (const type of [
+    "AWS::Bedrock::KnowledgeBase",
+    "AWS::Bedrock::Guardrail",
+    "AWS::S3Vectors::VectorBucket",
+  ])
+    template.resourceCountIs(type, 0);
+  const api = resource(
+    template,
+    "AWS::Lambda::Function",
+    (p) => p.Handler === "http.handler",
+  );
+  assert.equal(
+    api.Properties.Environment.Variables.KNOWLEDGE_BASE_ID,
+    undefined,
+  );
 });

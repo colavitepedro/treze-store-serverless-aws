@@ -45,3 +45,29 @@ export function sortProducts(products, sort) {
   if (sort === "name") return list.sort(byName);
   return list;
 }
+
+// Junta a busca por sentido (Bedrock) com a busca por texto. A ordem do
+// Bedrock vem primeiro; depois entram as peças que só bateram pelo texto,
+// para que um nome digitado certo nunca suma da lista.
+export function mergeSearchResults(textMatches, semanticIds, products) {
+  const byId = new Map(products.map((product) => [product.id, product]));
+  const merged = [];
+  for (const id of semanticIds) {
+    const product = byId.get(id);
+    if (product && !merged.includes(product)) merged.push(product);
+  }
+  for (const product of textMatches)
+    if (!merged.includes(product)) merged.push(product);
+  return merged;
+}
+
+export const SEMANTIC_MIN_LENGTH = 3;
+export const SEMANTIC_DELAY_MS = 600;
+
+export const searchKey = (text) =>
+  text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim();

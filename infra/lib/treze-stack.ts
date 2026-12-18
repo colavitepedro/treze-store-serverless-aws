@@ -32,6 +32,7 @@ import { readFileSync } from "node:fs";
 import { Construct } from "constructs";
 import { StreamFailureDestination } from "./stream-failure-destination";
 import { staticNotFound, siteExcludes } from "./static-not-found";
+import { StoreAssistant, SYNC_TIMEOUT } from "./store-assistant";
 
 export interface TrezeCommerceStackProps extends StackProps {
   lambdaAssetPath?: string;
@@ -39,6 +40,9 @@ export interface TrezeCommerceStackProps extends StackProps {
   catalogPath?: string;
 
   siteAssetPath?: string;
+
+  /** Liga a busca semântica e o chat com o Bedrock. Padrão: ligado. */
+  assistant?: boolean;
 }
 
 export class TrezeCommerceStack extends Stack {
@@ -212,7 +216,8 @@ export class TrezeCommerceStack extends Stack {
         CATALOG_CACHE_TTL_SECONDS: "60",
         ALLOWED_ORIGINS: storeUrl,
       },
-      Duration.seconds(15),
+      // O chat espera o Bedrock responder. O API Gateway corta em 30 s.
+      Duration.seconds(29),
     );
     commerce.addToRolePolicy(
       new iam.PolicyStatement({
@@ -253,6 +258,24 @@ export class TrezeCommerceStack extends Stack {
     });
     // A API só passa a responder depois do catálogo gravado.
     commerce.node.addDependency(catalogSeed);
+    if (props.assistant ?? true) {
+      const assistant = new StoreAssistant(this, "Assistant", {
+        catalog,
+        storeUrl,
+        syncFunction: this.businessFunction(
+          "KnowledgeSync",
+          "sync-knowledge.handler",
+          code,
+          { NODE_ENV: "production" },
+          SYNC_TIMEOUT,
+        ),
+      });
+      assistant.grantUse(commerce);
+      new CfnOutput(this, "KnowledgeBaseId", {
+        value: assistant.knowledgeBaseId,
+      });
+      new CfnOutput(this, "GuardrailId", { value: assistant.guardrailId });
+    }
     commerce.addToRolePolicy(
       new iam.PolicyStatement({
         actions: [
@@ -310,19 +333,39 @@ export class TrezeCommerceStack extends Stack {
       methods: [apigateway.HttpMethod.POST],
       integration,
     });
+    // Rotas que chamam o Bedrock ganham limite próprio: cada chamada custa.
+    const [searchRoute] = api.addRoutes({
+      path: "/api/search",
+      methods: [apigateway.HttpMethod.GET],
+      integration,
+    });
+    const [chatRoute] = api.addRoutes({
+      path: "/api/chat",
+      methods: [apigateway.HttpMethod.POST],
+      integration,
+    });
     const stage = api.defaultStage!.node.defaultChild as apigateway.CfnStage;
     stage.defaultRouteSettings = {
       throttlingBurstLimit: 50,
       throttlingRateLimit: 25,
     };
 
-    stage.addResourceDependency(
-      lookupRoute.node.defaultChild as apigateway.CfnRoute,
-    );
+    for (const route of [lookupRoute, searchRoute, chatRoute])
+      stage.addResourceDependency(
+        route.node.defaultChild as apigateway.CfnRoute,
+      );
     stage.routeSettings = {
       [`POST ${lookupPath}`]: {
         ThrottlingBurstLimit: 5,
         ThrottlingRateLimit: 2,
+      },
+      "GET /api/search": {
+        ThrottlingBurstLimit: 10,
+        ThrottlingRateLimit: 5,
+      },
+      "POST /api/chat": {
+        ThrottlingBurstLimit: 4,
+        ThrottlingRateLimit: 1,
       },
     };
 

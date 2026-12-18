@@ -35,6 +35,7 @@ export function productJsonLd(product, origin) {
     image: images,
     brand: { "@type": "Brand", name: BRAND },
     url,
+    ...(product.tags?.length ? { keywords: product.tags.join(", ") } : {}),
     additionalProperty: [
       {
         "@type": "PropertyValue",
@@ -64,6 +65,42 @@ export function productJsonLd(product, origin) {
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@type": "Organization", name: BRAND },
     },
+  };
+}
+
+/** Trilha Início > categoria > produto, para buscadores e assistentes. */
+export function breadcrumbJsonLd(product, origin) {
+  const items = [
+    { name: "Início", url: absoluteUrl(origin, "/") },
+    {
+      name: product.category,
+      url: absoluteUrl(origin, "/#colecao"),
+    },
+    { name: product.name, url: absoluteUrl(origin, productPath(product)) },
+  ];
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
+
+/** Perguntas frequentes do produto. Só existe depois do enriquecimento. */
+export function faqJsonLd(product) {
+  if (!product.faq?.length) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: product.faq.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+    })),
   };
 }
 

@@ -36,6 +36,12 @@ flowchart TB
     subgraph publication["Publicação"]
       n_deploy["BucketDeployment<br/>Assets de public/ · aguarda invalidação"]:::ops
     end
+    subgraph ia["IA"]
+      n_kbsync["Lambda KnowledgeSync<br/>Roda quando o catálogo muda<br/>Grava e apaga arquivos"]:::data
+      n_kbdocs["S3 · documentos<br/>Um .md por produto<br/>e as regras da loja"]:::data
+      n_kb["Amazon Bedrock · base de conhecimento<br/>Retrieve · RetrieveAndGenerate<br/>S3 Vectors · resposta no Nova Lite"]:::data
+      n_guard["Bedrock · guardrail<br/>Conteúdo · dado pessoal<br/>Bloqueia e mascara"]:::data
+    end
   end
   n_user --> n_cf
   n_cf --> n_site
@@ -58,10 +64,14 @@ flowchart TB
   n_cw --> n_sns
   n_failed --> n_sns
   n_commerce --> n_products
+  n_commerce --> n_kb
+  n_kbsync --> n_kbdocs
+  n_kbdocs --> n_kb
+  n_kb --> n_guard
   classDef front fill:#fff,stroke:#00636e,color:#243441
   linkStyle 0,1,2,3 stroke:#00636e,stroke-width:2px
   classDef data fill:#fff,stroke:#5146a1,color:#243441
-  linkStyle 4,5,6,22 stroke:#5146a1,stroke-width:2px
+  linkStyle 4,5,6,22,23,24,25,26 stroke:#5146a1,stroke-width:2px
   classDef event fill:#fff,stroke:#94400a,color:#243441
   linkStyle 7,8,9,10,11,12 stroke:#94400a,stroke-width:2px
   classDef fail fill:#fff,stroke:#9a2c50,color:#243441
