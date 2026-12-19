@@ -99,6 +99,8 @@ function addChatButton() {
   button.className = "chat-open";
   button.dataset.chatOpen = "";
   button.setAttribute("aria-haspopup", "dialog");
+  // No celular o rótulo some pelo CSS, mas o nome acessível continua aqui.
+  button.setAttribute("aria-label", "Tirar dúvida");
   button.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v9H8l-4 3v-3H3z"></path></svg><span>Tirar dúvida</span>`;
   button.addEventListener("click", async () => {
     button.disabled = true;

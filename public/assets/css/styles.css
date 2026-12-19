@@ -5,6 +5,9 @@
   --paper-dark: #e5e4de;
   --orange: #ff6b1a;
   --orange-dark: #d94d05;
+  /* Fundo de botão e texto laranja em fundo claro alcançam 4,5:1 com branco e tinta. */
+  --orange-cta: #c2410c;
+  --orange-ink: #b8410a;
   --cream: #fff1d7;
   --line: rgba(29, 40, 43, 0.18);
   --radius: 6px;
@@ -285,7 +288,7 @@ button,
   color: white;
 }
 .button--primary {
-  background: var(--orange);
+  background: var(--orange-cta);
   color: white;
 }
 .button--wide {
@@ -510,7 +513,7 @@ button,
 }
 .manifesto__number,
 .technical-number {
-  color: var(--orange);
+  color: var(--orange-ink);
   font: 500 12px var(--mono);
 }
 .manifesto p {
