@@ -107,9 +107,8 @@ export class TrezeCommerceStack extends Stack {
       removalPolicy: RemovalPolicy.RETAIN,
     });
 
-    const code = lambda.Code.fromAsset(
-      path.resolve(props.lambdaAssetPath ?? "../dist/lambda"),
-    );
+    const lambdaDir = path.resolve(props.lambdaAssetPath ?? "../dist/lambda");
+    const code = lambda.Code.fromAsset(lambdaDir);
     const api = new apigateway.HttpApi(this, "HttpApi", {
       createDefaultStage: true,
     });
@@ -259,6 +258,10 @@ export class TrezeCommerceStack extends Stack {
       const assistant = new StoreAssistant(this, "Assistant", {
         catalog,
         storeUrl,
+        syncCode: readFileSync(
+          path.join(lambdaDir, "sync-knowledge.js"),
+          "utf8",
+        ),
         syncFunction: this.businessFunction(
           "KnowledgeSync",
           "sync-knowledge.handler",

@@ -21,6 +21,7 @@ export const CHAT_MODEL = "amazon.nova-lite-v1:0";
 export interface StoreAssistantProps {
   catalog: string;
   storeUrl: string;
+  syncCode: string;
   syncFunction: lambda.Function;
 }
 
@@ -155,6 +156,7 @@ export class StoreAssistant extends Construct {
         DataSourceId: dataSource.attrDataSourceId,
         Catalog: props.catalog,
         Origin: props.storeUrl,
+        Version: shortHash(props.syncCode),
       },
     });
 
@@ -191,7 +193,7 @@ export class StoreAssistant extends Construct {
           {
             name: "cpf",
             description: "CPF com ou sem pontuação.",
-            pattern: "\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}",
+            pattern: "\\b\\d{3}\\.?\\d{3}\\.?\\d{3}-?\\d{2}\\b",
             action: "ANONYMIZE",
           },
         ],

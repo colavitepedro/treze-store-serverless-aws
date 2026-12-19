@@ -86,7 +86,7 @@ npm run deploy -- -c alertEmail=seu@email
 
 A stack fica em `us-east-1`, a mesma da loja já publicada. Para outra região, passe `-c region=...`, mas confira antes se o Nova Lite, o Titan Embeddings V2 e o S3 Vectors existem nela. No `diff`, a stack precisa aparecer como atualização; se aparecer como criação, a conta ou a região estão erradas.
 
-Antes do primeiro deploy com o chat, libere no console do Bedrock o acesso ao Amazon Nova Lite e ao Titan Text Embeddings V2.
+Os modelos do Bedrock (Nova Lite e Titan Text Embeddings V2) são liberados na primeira chamada, sem pedido de acesso no console.
 
 Sem Bedrock na conta, `npm run deploy -- -c assistant=false` sobe a loja só com a busca por texto.
 

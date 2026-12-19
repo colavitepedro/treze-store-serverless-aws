@@ -12,7 +12,12 @@ const siteAssetPath = path.join(fixtures, "public");
 mkdirSync(lambdaAssetPath);
 mkdirSync(siteAssetPath);
 
-for (const handler of ["http", "publish-order-created", "process-order"]) {
+for (const handler of [
+  "http",
+  "publish-order-created",
+  "process-order",
+  "sync-knowledge",
+]) {
   writeFileSync(
     path.join(lambdaAssetPath, `${handler}.js`),
     "export const handler = async () => {};\n",
@@ -844,6 +849,8 @@ test("assistente usa S3 Vectors, Titan V2 e guardrail, sem Bedrock Agents", () =
     Boolean(p.TableName),
   );
   assert.equal(sync.Properties.Catalog, seed.Properties.Catalog);
+  assert.match(sync.Properties.Version, /^[0-9a-f]{10}$/);
+  assert.match(pii.RegexesConfig[0].Pattern, /^\\b.*\\b$/);
 });
 
 test("API chama o Bedrock só com as permissões do chat e da busca", () => {

@@ -16,7 +16,7 @@ As duas leem a mesma base de conhecimento: os produtos do catálogo, um document
 3. O Bedrock lê os arquivos, gera os vetores com o Titan V2 (512 dimensões) e guarda no S3 Vectors.
 4. Na busca, a API chama o `Retrieve` da base. Na conversa, chama o `RetrieveAndGenerate`, que faz a busca, passa os trechos e a pergunta para o Nova Lite, aplica o guardrail e guarda a conversa.
 
-O recurso `Sync` só roda de novo quando o catálogo ou o endereço da loja mudam.
+O recurso `Sync` roda de novo quando mudam o catálogo, o endereço da loja ou o código da própria sincronização.
 
 ## Por que RetrieveAndGenerate e S3 Vectors
 
