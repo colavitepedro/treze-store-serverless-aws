@@ -18,7 +18,7 @@ O DynamoDB Streams entrega a inserção à Lambda publicadora. Ela envia `OrderC
 
 O visitante pode consultar pedidos por número e e-mail. O histórico e as avaliações usam a sessão do navegador. O [guia da AWS](docs/guia-aws.md) explica a arquitetura e onde procurar falhas.
 
-Na busca, quem digita "presente para quem gosta de planta" chega aos vasos mesmo sem citar o nome de nenhum. A busca por sentido pergunta ao Amazon Bedrock quais trechos do catálogo ficam mais perto da frase; o resultado do Bedrock vem primeiro e a busca por texto entra como reserva. O botão **Tirar dúvida** abre um chat que responde com os mesmos dados da base e mostra o link do produto citado. As duas coisas leem os documentos gerados a partir de `public/products.json`, e o chat passa por um guardrail do Bedrock. O roteiro, os limites e o que desligar estão em [docs/assistente.md](docs/assistente.md).
+Na busca, quem digita "presente para quem gosta de planta" chega aos vasos mesmo sem citar o nome de nenhum. A busca por sentido pergunta ao Amazon Bedrock quais trechos do catálogo ficam mais perto da frase; o resultado do Bedrock vem primeiro e a busca por texto entra como reserva. O botão **Tirar dúvida** abre um chat que responde com os mesmos dados da base e mostra o link do produto citado. As duas coisas leem os documentos gerados a partir de `public/products.json`, e o chat passa por um guardrail do Bedrock. O caminho da pergunta, o prompt do agente, os limites e o que desligar estão em [docs/assistente.md](docs/assistente.md). O que foi feito para a loja aparecer em buscas com IA está em [docs/geo.md](docs/geo.md).
 
 ## Busca, robôs e prévia do link
 
@@ -92,9 +92,9 @@ Depois do deploy, confira com `curl -s https://SEU-DOMINIO/robots.txt | head`, `
 
 Os alarmes publicam no tópico `OperationsAlerts`. Para receber os avisos, informe um e-mail no deploy com `-c alertEmail=seu@email`. A AWS envia um pedido de confirmação, que precisa ser aceito antes do primeiro alerta.
 
-**Cache da vitrine:** até uma hora no CloudFront; o navegador revalida antes de reutilizar. Ao publicar arquivos, o `BucketDeployment` copia para o S3, invalida `/*` e espera a conclusão. O roteiro mostra como acompanhar a invalidação automática e invalidar um arquivo na mão, sem confundir a CDN com o cache do navegador.
+**Cache da vitrine:** até uma hora no CloudFront; o navegador revalida antes de reutilizar. Ao publicar arquivos, o `BucketDeployment` copia para o S3, invalida `/*` e espera a conclusão.
 
-Para 10 mil visitas e 200 pedidos por mês, o cenário da [estimativa](docs/custos/README.md) dá **cerca de US$ 4/mês antes de franquias e impostos**. Não é uma previsão de fatura.
+Para 10 mil visitas e 200 pedidos por mês, o cenário da [estimativa](docs/custos/README.md) dá **cerca de US$ 4/mês antes de franquias e impostos**. Com a busca por sentido e o chat, fica perto de US$ 8/mês. Não é uma previsão de fatura.
 
 ## Onde está o código
 

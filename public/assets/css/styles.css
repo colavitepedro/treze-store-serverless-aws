@@ -255,36 +255,6 @@ button,
   align-items: center;
   gap: 18px 26px;
   margin: 0 0 32px;
-  padding-top: 76px;
-}
-/* O Fio, mascote da loja, fica sentado na borda do botão com as patas por cima. */
-.hero__cta {
-  position: relative;
-  display: inline-block;
-}
-.hero__cta .button {
-  position: relative;
-  z-index: 1;
-}
-.hero__fio {
-  position: absolute;
-  z-index: 2;
-  bottom: calc(100% - 9px);
-  left: 20px;
-  width: 78px;
-  height: auto;
-  transform: rotate(-5deg);
-  transform-origin: 50% 100%;
-  transition: transform 0.25s ease;
-}
-.hero__cta:hover .hero__fio,
-.hero__cta:focus-within .hero__fio {
-  transform: translateY(-6px) rotate(-2deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .hero__fio {
-    transition: none;
-  }
 }
 .hero__link {
   padding: 4px 0;
@@ -326,8 +296,7 @@ button,
 }
 .hero__art {
   position: relative;
-  display: block;
-  border-radius: 32px;
+  margin: 0;
 }
 .hero__art img {
   width: 100%;
@@ -347,28 +316,14 @@ button,
   text-transform: uppercase;
   transform: rotate(-5deg);
 }
-.hero__caption {
+.hero__art figcaption {
   position: absolute;
   right: 20px;
   bottom: 20px;
-  left: 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 14px 18px;
-  border-radius: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
   background: #fffaf0;
-}
-.hero__caption strong {
-  font-size: 15px;
-  font-weight: 600;
-}
-.hero__caption span {
-  font: 500 12.5px var(--mono);
-}
-.hero__art:hover .hero__caption {
-  box-shadow: inset 0 0 0 1px var(--ink);
+  font: 500 12px var(--mono);
 }
 .ribbon {
   margin-block: 0;

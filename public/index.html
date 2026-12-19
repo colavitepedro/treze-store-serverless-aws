@@ -46,7 +46,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
-    <link rel="preload" as="image" href="/assets/images/vaso-camadas.svg" />
+    <link rel="preload" as="image" href="/assets/images/fio.svg" />
     <script type="module" src="/assets/js/site.js"></script>
     <script type="module" src="/assets/js/home.js" defer></script>
   </head>
@@ -110,20 +110,11 @@
             personalidade.
           </p>
           <div class="hero__actions">
-            <span class="hero__cta">
-              <img
-                class="hero__fio"
-                src="/assets/images/fio.svg"
-                alt=""
-                width="280"
-                height="320"
-              />
-              <a class="button button--dark" href="#colecao"
-                >Explorar coleção
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M4.5 12h14M13 6.6 18.4 12 13 17.4" /></svg
-              ></a>
-            </span>
+            <a class="button button--dark" href="#colecao"
+              >Explorar coleção
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4.5 12h14M13 6.6 18.4 12 13 17.4" /></svg
+            ></a>
             <button class="hero__link" type="button" data-chat-link hidden>
               Falar sobre uma peça
             </button>
@@ -133,19 +124,17 @@
             <li>Envio para todo o Brasil</li>
           </ul>
         </div>
-        <a class="hero__art" href="/produto-vasos-esculturais.html">
+        <figure class="hero__art">
           <span class="hero__stamp">Impresso em camadas</span>
           <img
-            src="/assets/images/vaso-camadas.svg"
-            alt="Vasos Esculturais, peça em destaque da Trezê"
+            src="/assets/images/fio.svg"
+            alt="Fio, o gato da Trezê, desenhado em camadas como uma peça impressa"
             width="640"
             height="640"
             fetchpriority="high"
           />
-          <span class="hero__caption"
-            ><strong>Vasos Esculturais</strong><span>R$ 89,90</span></span
-          >
-        </a>
+          <figcaption>Este é o Fio. Ele cuida da loja.</figcaption>
+        </figure>
       </section>
       <p class="ribbon container" aria-hidden="true">
         Peças autorais<i></i>Impressão 3D<i></i>Sob encomenda<i></i>Envio para
