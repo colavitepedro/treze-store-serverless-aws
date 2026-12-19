@@ -135,7 +135,7 @@
 <g id="n-cw"><rect x="801" y="899" width="190" height="86" rx="9" fill="#ffffff" stroke="#315c43" stroke-width="1.6"/>
 <text x="812" y="925" font-size="16.5" fill="#315c43" font-weight="700" text-anchor="start">CloudWatch</text>
 <text x="812" y="947" font-size="15" fill="#243441" font-weight="400" text-anchor="start">7 alarmes na stack</text>
-<text x="812" y="966" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Budgets · aviso por e-mail</text>
+<text x="812" y="966" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Orçamento mensal</text>
 </g>
 <g id="n-sns"><rect x="1055" y="899" width="235" height="86" rx="9" fill="#ffffff" stroke="#315c43" stroke-width="1.6"/>
 <text x="1066" y="925" font-size="16.5" fill="#315c43" font-weight="700" text-anchor="start">SNS · alertas</text>

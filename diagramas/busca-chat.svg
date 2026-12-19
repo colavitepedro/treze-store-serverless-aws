@@ -75,7 +75,7 @@
 </g>
 <g id="n-deploy"><rect x="580" y="430" width="280" height="84" rx="9" fill="#ffffff" stroke="#39556e" stroke-width="1.6"/>
 <text x="591" y="456" font-size="16.5" fill="#39556e" font-weight="700" text-anchor="start">Recurso Sync</text>
-<text x="591" y="478" font-size="15" fill="#243441" font-weight="400" text-anchor="start">roda quando o catálogo muda</text>
+<text x="591" y="478" font-size="15" fill="#243441" font-weight="400" text-anchor="start">roda quando catálogo ou código mudam</text>
 </g>
 <g id="n-sync"><rect x="900" y="430" width="220" height="84" rx="9" fill="#ffffff" stroke="#39556e" stroke-width="1.6"/>
 <text x="911" y="456" font-size="14.5" fill="#39556e" font-weight="700" text-anchor="start">Lambda KnowledgeSync</text>
