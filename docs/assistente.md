@@ -18,9 +18,9 @@ As duas leem a mesma base de conhecimento: os produtos do catálogo, um document
 
 O recurso `Sync` só roda de novo quando o catálogo ou o endereço da loja mudam. Produto novo publicado sem mudar o catálogo não entra na base.
 
-## Por que não tem agente nem OpenSearch
+## Por que RetrieveAndGenerate e S3 Vectors
 
-**Sem Bedrock Agents.** O serviço antigo de agentes do Bedrock está em modo de manutenção. A loja também não precisa de ferramentas além da busca, que é o que o `RetrieveAndGenerate` já faz. Fora isso, o agente cobraria uma segunda chamada ao modelo para decidir o que fazer.
+**O agente é o `RetrieveAndGenerate`.** O chat busca na base, monta o prompt e responde citando o produto: é o agente com consulta RAG. Não usei o Bedrock Agents: ele virou Agents Classic e fechou para contas novas em 30/07/2026, e a AWS indica o [AgentCore](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-classic-maintenance-mode.html) no lugar. A loja também não precisa de ferramentas além da busca, que é o que o `RetrieveAndGenerate` já faz. Fora isso, o agente cobraria uma segunda chamada ao modelo para decidir o que fazer.
 
 **Sem OpenSearch Serverless.** O índice cobra por hora mesmo sem uma visita. O S3 Vectors cobra por vetor gravado e por consulta; numa loja pequena, a diferença é a dezenas de dólares por mês.
 

@@ -15,7 +15,7 @@ A busca por sentido e o chat usam o Amazon Bedrock. Não há servidor nem índic
 
 O que custa, para cada parte:
 
-- **Base de conhecimento:** US$ 1 por mil chamadas de busca, US$ 5 por GB de documento por mês e a gravação dos vetores. O catálogo inteiro tem menos de 100 KB, então o armazenamento fica em centavos.
+- **Base de conhecimento:** os vetores ficam no S3 Vectors, que cobra por consulta, por gravação e por GB armazenado. O catálogo inteiro tem menos de 100 KB, então isso fica em centavos.
 - **Vetores:** US$ 0,02 por milhão de tokens no Titan V2, o modelo dos vetores. O catálogo inteiro gasta uns 20 mil tokens, ou seja, menos de um centésimo de dólar por leitura completa.
 - **Resposta do chat:** US$ 0,06 por milhão de tokens de entrada e US$ 0,24 por milhão de saída no Nova Lite. Uma pergunta lê os trechos encontrados, o histórico e o prompt; 400 tokens é o teto da resposta.
 - **Guardrail:** US$ 0,15 por mil text units nos filtros de conteúdo e US$ 0,10 por mil nos filtros de dado pessoal, cada um sobre entrada e saída. Um text unit são mil caracteres.
@@ -27,6 +27,6 @@ Numa pergunta típica, com cinco trechos e uma resposta curta, o guardrail pesa 
 | Loja sem visitas |      0 |                 0 |       US$ 0,00 |
 | Piloto           |  3.000 |               400 | cerca de US$ 4 |
 
-Some ao piloto: o total fica perto de **US$ 8/mês** com essa suposição de uso. A tabela usa 300 buscas e 40 mensagens por mês para cada 1.000 visitas, o que é uma suposição, não uma medição. Metade do custo da IA vem do guardrail. Se for preciso apertar, dá para tirar o filtro de dado pessoal e ficar só com o de conteúdo; o filtro por expressão regular, que pega CPF e cartão, é grátis e continua ligado. O `-c assistant=false` no deploy desliga a busca por sentido e o chat, e a loja volta a buscar por texto.
+Some ao piloto: o total fica perto de **US$ 8/mês** com essa suposição de uso. A tabela usa 300 buscas e 40 mensagens por mês para cada 1.000 visitas, o que é uma suposição, não uma medição. Metade do custo da IA vem do guardrail. Se for preciso apertar, dá para tirar o filtro de dado pessoal e ficar só com o de conteúdo; o filtro por expressão regular, que pega CPF, é grátis e continua ligado. Cartão, CVV e senha são bloqueados pelo filtro de dado pessoal, então tirá-lo também tira esse bloqueio. O `-c assistant=false` no deploy desliga a busca por sentido e o chat, e a loja volta a buscar por texto.
 
 Os preços acima são os publicados na [página do Bedrock](https://aws.amazon.com/bedrock/pricing/) e na [página do S3](https://aws.amazon.com/s3/pricing/), consultadas em dezembro de 2026, sem franquia nem imposto. Vale conferir antes do deploy, porque eles mudam.

@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "build": "tsc --project tsconfig.json",
+    "pretest": "tsc --project tsconfig.json",
     "test": "tsx --test test/*.test.ts",
     "synth": "cdk synth --no-lookups --strict",
     "cdk": "cdk",

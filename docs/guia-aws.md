@@ -8,7 +8,7 @@ O CloudFront entrega a vitrine pelo S3 privado, usando OAC para assinar o acesso
 
 O API Gateway chama a Lambda Commerce, que lê o catálogo da tabela `Products`. No checkout, uma transação no DynamoDB grava o pedido e limpa o carrinho. O HTTP `201` confirma a gravação, não o pagamento. O DynamoDB Streams notifica a Lambda publicadora, que envia o evento ao EventBridge. A regra encaminha o evento ao SQS e a Lambda processadora marca o pedido como `received`. Reentregar o evento não repete a mudança de status. Veja a [sequência do checkout](../diagramas/fluxo-checkout-aws.svg).
 
-A busca por sentido e o chat passam pela Lambda Commerce, que consulta a base de conhecimento do Bedrock. No deploy, a Lambda KnowledgeSync grava os documentos do catálogo no S3 e pede a ingestão; a base guarda os vetores no S3 Vectors, o Nova Lite gera a resposta e o guardrail filtra conteúdo e dado pessoal. Sem Bedrock, a loja busca só por texto. Os limites e o que desligar estão em [assistente.md](assistente.md).
+A busca por sentido e o chat passam pela Lambda Commerce, que consulta a base de conhecimento do Bedrock. No deploy, a Lambda KnowledgeSync grava os documentos do catálogo no S3 e pede a ingestão; a base guarda os vetores no S3 Vectors, o Nova Lite gera a resposta e o guardrail filtra conteúdo e dado pessoal na pergunta e na resposta. Sem Bedrock, a loja busca só por texto. Os limites e o que desligar estão em [assistente.md](assistente.md).
 
 ## Onde procurar quando algo falha
 

@@ -40,8 +40,8 @@ const shortHash = (...parts: string[]) =>
  * o Retrieve. O chat usa o RetrieveAndGenerate, que busca na mesma base,
  * responde com o Nova Lite e passa pelo guardrail.
  *
- * O chat não usa o Bedrock Agents: o serviço está em modo de manutenção desde
- * 30/06/2026, e a loja não precisa de ferramentas além da busca na base.
+ * O chat não usa o Bedrock Agents (Agents Classic, fechado para contas novas
+ * desde 30/07/2026); a loja não precisa de ferramentas além da busca na base.
  */
 export class StoreAssistant extends Construct {
   readonly knowledgeBaseId: string;

@@ -46,18 +46,16 @@ export function sortProducts(products, sort) {
   return list;
 }
 
-// Junta a busca por sentido (Bedrock) com a busca por texto. A ordem do
-// Bedrock vem primeiro; depois entram as peças que só bateram pelo texto,
-// para que um nome digitado certo nunca suma da lista.
+// Junta a busca por texto com a busca por sentido (Bedrock). O que bateu
+// pelo texto vem primeiro, para que "vaso" mostre os vasos no topo; depois
+// entram as peças que só o Bedrock achou, na ordem dele.
 export function mergeSearchResults(textMatches, semanticIds, products) {
   const byId = new Map(products.map((product) => [product.id, product]));
-  const merged = [];
+  const merged = [...textMatches];
   for (const id of semanticIds) {
     const product = byId.get(id);
     if (product && !merged.includes(product)) merged.push(product);
   }
-  for (const product of textMatches)
-    if (!merged.includes(product)) merged.push(product);
   return merged;
 }
 
