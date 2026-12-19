@@ -1,11 +1,3 @@
-"""Gera as imagens de prévia (Open Graph) da loja, 1200x630 JPG.
-
-- public/assets/images/og/treze.jpg        cartão da loja (home, carrinho, pedidos…)
-- public/assets/images/og/<produto>.jpg    um cartão por produto do products.json
-
-A prévia de WhatsApp, Facebook e LinkedIn não mostra WebP, daí o JPG.
-Rodar de novo só quando o catálogo mudar:  python3 scripts/gerar_og.py
-"""
 import json
 from pathlib import Path
 
@@ -34,7 +26,6 @@ def fonte_comum(tam):
 def cartao(imagem_produto: Path | None, nome: str, linha: str) -> Image.Image:
     tela = Image.new("RGB", (LARG, ALT), PAPEL)
     d = ImageDraw.Draw(tela)
-    # faixa laranja da marca, à esquerda
     d.rectangle([0, 0, 14, ALT], fill=LARANJA)
 
     if imagem_produto and imagem_produto.exists():
@@ -53,7 +44,6 @@ def cartao(imagem_produto: Path | None, nome: str, linha: str) -> Image.Image:
     d.text((texto_x, 150), "Trezê", font=fonte(96), fill=TINTA)
     d.text((texto_x + 6, 258), linha.upper(), font=fonte_comum(22), fill=FOSCO)
 
-    # nome do produto (quebra em até 3 linhas)
     f = fonte(52)
     palavras, linhas, atual = nome.split(), [], ""
     for p in palavras:
