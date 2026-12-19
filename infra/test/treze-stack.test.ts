@@ -58,7 +58,7 @@ function resource(
   };
 }
 
-test("checkout uses only the public CloudFront origin", () => {
+test("o checkout aceita só a origem pública do CloudFront", () => {
   const template = synth();
   const commerce = resource(
     template,
@@ -82,7 +82,7 @@ test("checkout uses only the public CloudFront origin", () => {
   });
 });
 
-test("site deployment uses the real asset, edge caching with invalidation with secret-free outputs", () => {
+test("a vitrine sobe com o asset real, cache na borda, invalidação e saídas sem segredo", () => {
   const template = synth();
   const deployment = resource(template, "Custom::CDKBucketDeployment");
   assert.deepEqual(deployment.Properties.DistributionPaths, ["/*"]);
@@ -90,7 +90,7 @@ test("site deployment uses the real asset, edge caching with invalidation with s
   assert.equal(
     deployment.Properties.Prune,
     false,
-    "Do not delete separately managed media",
+    "não apaga as imagens mantidas fora do deploy",
   );
   assert.match(
     deployment.Properties.SystemMetadata["cache-control"],
@@ -128,7 +128,7 @@ test("site deployment uses the real asset, edge caching with invalidation with s
   );
 });
 
-test("keeps seven standard alarms for essential signals and both DLQs", () => {
+test("mantém sete alarmes padrão para os sinais essenciais e as duas DLQs", () => {
   const template = synth();
   const alarms = Object.values(
     template.findResources("AWS::CloudWatch::Alarm"),
@@ -256,7 +256,7 @@ test("avisa quando um registro chega ao S3 de falhas do Stream", () => {
   });
 });
 
-test("EventBridge delivers to a standard queue with independent delivery and processing DLQs", () => {
+test("o EventBridge entrega numa fila padrão com DLQs separadas para entrega e processamento", () => {
   const template = synth();
   template.resourceCountIs("AWS::SQS::Queue", 3);
   const queue = resource(
@@ -347,7 +347,7 @@ test("EventBridge delivers to a standard queue with independent delivery and pro
   }
 });
 
-test("publisher reads only order inserts, retries finitely, and retains full failures in private S3", () => {
+test("o publicador lê só pedidos novos, tenta um número limitado de vezes e guarda falhas no S3 privado", () => {
   const template = synth();
   const publisher = resource(
     template,
@@ -437,15 +437,14 @@ test("publisher reads only order inserts, retries finitely, and retains full fai
   );
 });
 
-test("CloudFront routes private static files and forwards uncached API traffic", () => {
+test("o CloudFront serve os arquivos privados e repassa a API sem cache", () => {
   const template = synth();
   const distribution = resource(template, "AWS::CloudFront::Distribution");
   const config = distribution.Properties.DistributionConfig;
   const bucket = resource(
     template,
     "AWS::S3::Bucket",
-    // O bucket de documentos do Bedrock também não tem ciclo de vida.
-    // O do site é o único com OwnershipControls entre os dois.
+
     (p) => !p.LifecycleConfiguration && Boolean(p.OwnershipControls),
   );
   const oac = resource(template, "AWS::CloudFront::OriginAccessControl");
@@ -540,7 +539,7 @@ test("CloudFront routes private static files and forwards uncached API traffic",
   template.resourceCountIs("AWS::ApiGatewayV2::Route", 5);
 });
 
-test("HTTP API catches API routes on the default stage and grants only item-level access", () => {
+test("a HTTP API atende as rotas no stage padrão e só tem acesso por item", () => {
   const template = synth();
   template.hasResourceProperties("AWS::ApiGatewayV2::Route", {
     RouteKey: "ANY /api/{proxy+}",
@@ -591,7 +590,7 @@ test("HTTP API catches API routes on the default stage and grants only item-leve
   const statements = policy.Properties.PolicyDocument.Statement.filter(
     (s: any) => s.Effect === "Allow",
   );
-  // Única exceção: o RetrieveAndGenerate, que não tem recurso no IAM.
+
   for (const s of statements)
     if (s.Action !== "bedrock:RetrieveAndGenerate")
       assert.notEqual(s.Resource, "*");
@@ -635,7 +634,7 @@ test("HTTP API catches API routes on the default stage and grants only item-leve
   template.hasResourceProperties("AWS::Logs::LogGroup", { RetentionInDays: 7 });
 });
 
-test("carts expire and orders retain their insertion stream with on-demand billing", () => {
+test("carrinhos expiram e pedidos mantêm o stream de inserção, com cobrança sob demanda", () => {
   const template = synth();
   template.resourceCountIs("AWS::DynamoDB::Table", 4);
   template.hasResourceProperties("AWS::DynamoDB::Table", {
@@ -672,7 +671,7 @@ test("carts expire and orders retain their insertion stream with on-demand billi
   });
 });
 
-test("reviews retain a product and review composite key without a stream", () => {
+test("avaliações usam chave composta de produto e avaliação, sem stream", () => {
   const template = synth();
   template.hasResource("AWS::DynamoDB::Table", {
     DeletionPolicy: "Retain",
@@ -687,7 +686,7 @@ test("reviews retain a product and review composite key without a stream", () =>
   });
 });
 
-test("all four tables allow point-in-time recovery so a bad write is recoverable", () => {
+test("as quatro tabelas têm recuperação point-in-time para desfazer gravação errada", () => {
   const template = synth();
   const tables = Object.values(template.findResources("AWS::DynamoDB::Table"));
   assert.equal(tables.length, 4);
@@ -701,19 +700,26 @@ test("all four tables allow point-in-time recovery so a bad write is recoverable
     assert.equal(
       pitr.RecoveryPeriodInDays,
       35,
-      "Recovery window must be explicit, not left to the service default",
+      "a janela de recuperação precisa ser explícita",
     );
   }
 });
 
-test("o tópico de alertas só ganha inscrição quando o e-mail é informado", () => {
+test("o e-mail de alerta liga a inscrição no tópico e o orçamento mensal", () => {
   const semEmail = synth();
   semEmail.resourceCountIs("AWS::SNS::Subscription", 0);
+  semEmail.resourceCountIs("AWS::Budgets::Budget", 0);
 
   const comEmail = synth({ alertEmail: "operacao@example.test" });
   comEmail.hasResourceProperties("AWS::SNS::Subscription", {
     Protocol: "email",
     Endpoint: "operacao@example.test",
+  });
+  comEmail.hasResourceProperties("AWS::Budgets::Budget", {
+    Budget: Match.objectLike({
+      BudgetLimit: { Amount: 10, Unit: "USD" },
+      TimeUnit: "MONTHLY",
+    }),
   });
 
   const invalido = synth({ alertEmail: "sem-arroba" });
@@ -808,7 +814,7 @@ test("assistente usa S3 Vectors, Titan V2 e guardrail, sem Bedrock Agents", () =
     /amazon\.titan-embed-text-v2:0/,
   );
   assert.equal(kb.Properties.StorageConfiguration.Type, "S3_VECTORS");
-  // Nada que cobre por hora parado nem serviço em manutenção.
+
   template.resourceCountIs("AWS::OpenSearchServerless::Collection", 0);
   template.resourceCountIs("AWS::Bedrock::Agent", 0);
   template.hasResourceProperties("AWS::Bedrock::DataSource", {
@@ -831,7 +837,6 @@ test("assistente usa S3 Vectors, Titan V2 e guardrail, sem Bedrock Agents", () =
   assert.equal(pii.RegexesConfig[0].Name, "cpf");
   template.resourceCountIs("AWS::Bedrock::GuardrailVersion", 1);
 
-  // A sincronização recebe o mesmo catálogo da tabela Products.
   const sync = resource(template, "AWS::CloudFormation::CustomResource", (p) =>
     Boolean(p.DataSourceId),
   );
@@ -869,7 +874,7 @@ test("API chama o Bedrock só com as permissões do chat e da busca", () => {
       "bedrock:ApplyGuardrail",
     ],
   );
-  // Só o RetrieveAndGenerate usa curinga, porque o IAM não tem recurso para ele.
+
   for (const s of bedrockStatements)
     if (s.Action !== "bedrock:RetrieveAndGenerate")
       assert.notEqual(s.Resource, "*");

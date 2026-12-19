@@ -8,12 +8,6 @@ export function formatPrice(value) {
   }).format(value);
 }
 
-/**
- * Miolo da página de produto. O mesmo HTML sai no navegador (product.js) e na
- * página estática gerada por scripts/build-product-pages.mjs, para que preço,
- * disponibilidade e ficha técnica estejam no HTML mesmo sem JavaScript.
- */
-// Texto extra do enriquecimento. Fica vazio enquanto o produto não tiver.
 function enrichedHtml(product) {
   const parts = [];
   if (product.details)

@@ -7,7 +7,7 @@ import path from "node:path";
 import vm from "node:vm";
 const exec = promisify(execFile);
 
-test("the real entrypoint synthesizes bundles and assets without inventing an AWS account", async () => {
+test("o ponto de entrada real gera pacotes e assets sem inventar conta AWS", async () => {
   const outdir = await mkdtemp(path.resolve(".test-assets-entry-"));
   try {
     await exec(process.execPath, ["build/bin/treze.js"], {

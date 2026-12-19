@@ -2,7 +2,7 @@
 
 Vitrine de peças impressas em 3D, feita para o Desafio 1 do bootcamp; o Desafio 2 trouxe a busca por sentido e o atendimento com o Amazon Bedrock. Dá para buscar produtos, montar um carrinho e acompanhar um pedido de demonstração. A loja não cobra, calcula frete nem reserva estoque.
 
-[Loja publicada](https://d348vo2cthi5m5.cloudfront.net/) · [Enunciado original (PDF)](docs/enunciado-desafio-1.pdf)
+[Loja publicada](https://d348vo2cthi5m5.cloudfront.net/)
 
 ## Como a loja funciona
 
@@ -80,21 +80,34 @@ Com a AWS CLI autenticada na conta autorizada e o ambiente CDK preparado:
 ```bash
 npm ci
 npm --prefix infra ci
-npm run diff -- TrezeCommerceStack     # revise o que vai mudar
-npm run deploy                          # publica site + API e invalida o CloudFront
+npm run diff -- TrezeCommerceStack -c alertEmail=seu@email
+npm run deploy -- -c alertEmail=seu@email
 ```
+
+A stack fica em `us-east-1`, a mesma da loja já publicada. Para outra região, passe `-c region=...`, mas confira antes se o Nova Lite, o Titan Embeddings V2 e o S3 Vectors existem nela. No `diff`, a stack precisa aparecer como atualização; se aparecer como criação, a conta ou a região estão erradas.
+
+Antes do primeiro deploy com o chat, libere no console do Bedrock o acesso ao Amazon Nova Lite e ao Titan Text Embeddings V2.
 
 Sem Bedrock na conta, `npm run deploy -- -c assistant=false` sobe a loja só com a busca por texto.
 
 O `npm run deploy` roda o `prepare:aws` antes (pacote das Lambdas, build da infra, `build:pages` das páginas de produto e síntese do template) e chama o `cdk deploy`. A saída `StoreUrl` é a URL da loja. O `BucketDeployment` do CDK copia os arquivos para o S3 e invalida `/*` no CloudFront; antes de dizer que está no ar, veja o evento `DeploySite` no CloudFormation e a invalidação concluída no CloudFront.
 
-Depois do deploy, confira com `curl -s https://SEU-DOMINIO/robots.txt | head`, `curl -s https://SEU-DOMINIO/sitemap.xml | head` e `curl -s https://SEU-DOMINIO/produto-vasos-esculturais.html | grep -E "og:site_name|ld\+json"`.
+O e-mail de `alertEmail` recebe os alarmes do tópico `OperationsAlerts` e os avisos do orçamento mensal, que avisa em 50% e 100% de US$ 10 (mude com `-c budgetUsd=20`). A AWS manda um pedido de confirmação do SNS, que precisa ser aceito antes do primeiro alarme.
 
-Os alarmes publicam no tópico `OperationsAlerts`. Para receber os avisos, informe um e-mail no deploy com `-c alertEmail=seu@email`. A AWS envia um pedido de confirmação, que precisa ser aceito antes do primeiro alerta.
+O deploy espera a base de conhecimento terminar de indexar o catálogo e falha se a ingestão falhar, então deploy verde já quer dizer chat com catálogo. Depois dele, confira:
+
+```bash
+URL=https://SEU-DOMINIO
+curl -s $URL/api/health                 # "chat": true
+curl -s $URL/llms.txt | head -3
+curl -s "$URL/api/search?q=presente%20para%20m%C3%A3e" | head -c 300
+```
+
+E faça uma pergunta no chat da loja.
 
 **Cache da vitrine:** até uma hora no CloudFront; o navegador revalida antes de reutilizar. Ao publicar arquivos, o `BucketDeployment` copia para o S3, invalida `/*` e espera a conclusão.
 
-Para 10 mil visitas e 200 pedidos por mês, o cenário da [estimativa](docs/custos/README.md) dá **cerca de US$ 4/mês antes de franquias e impostos**. Com a busca por sentido e o chat, fica perto de US$ 8/mês. Não é uma previsão de fatura.
+Para 10 mil visitas e 200 pedidos por mês, o cenário da [estimativa](docs/custos/README.md) dá **cerca de US$ 4/mês antes de franquias e impostos**. Com a busca por sentido e o chat, fica perto de US$ 5/mês. Não é uma previsão de fatura.
 
 ## Onde está o código
 
@@ -104,4 +117,4 @@ Para 10 mil visitas e 200 pedidos por mês, o cenário da [estimativa](docs/cust
 - `infra/`: infraestrutura em CDK.
 - `test/` e `e2e/`: testes de aplicação e navegador.
 
-[Guia da AWS em PDF](docs/guia-aws.pdf)
+O [guia da AWS](docs/guia-aws.md) explica cada serviço e onde procurar quando algo falha.

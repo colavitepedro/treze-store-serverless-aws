@@ -4,7 +4,7 @@ import { createDemoAssistant } from "../src/ai/demo-assistant.js";
 const port = Number(process.env.PORT ?? 43100);
 if (!Number.isInteger(port) || port < 1 || port > 65535)
   throw new Error("PORT inválida.");
-// TREZE_ASSISTANT=demo liga um chat de mentira, só para mexer na tela sem AWS.
+
 const demo = process.env.TREZE_ASSISTANT === "demo";
 const app = await startLocalServer({
   port,

@@ -1,10 +1,3 @@
-// Recurso personalizado do deploy: grava os documentos da base de conhecimento
-// no bucket e pede ao Bedrock uma nova ingestão.
-//
-// Roda só quando o catálogo ou o endereço da loja muda, porque o CloudFormation
-// só chama o recurso de novo quando as propriedades mudam. Arquivos de produtos
-// que saíram do catálogo são apagados do bucket e, na ingestão, do índice.
-
 import { createHash } from "node:crypto";
 import { knowledgeFiles } from "./knowledge.js";
 
@@ -33,6 +26,7 @@ export async function syncKnowledge({
   dataSourceId,
   catalog,
   origin,
+  sleep,
 }) {
   const files = knowledgeFiles(catalog, origin);
   for (const [Key, Body] of files) {
@@ -57,23 +51,58 @@ export async function syncKnowledge({
         Delete: { Objects: stale.map((Key) => ({ Key })) },
       }),
     );
-  const job = await bedrock.send(
+  const started = await bedrock.send(
     new commands.StartIngestionJobCommand({ knowledgeBaseId, dataSourceId }),
   );
+  const ingestionJobId = started.ingestionJob?.ingestionJobId ?? "";
+  const job = await waitForIngestion({
+    bedrock,
+    commands,
+    knowledgeBaseId,
+    dataSourceId,
+    ingestionJobId,
+    sleep,
+  });
   return {
     written: files.size,
     removed: stale.length,
-    ingestionJobId: job.ingestionJob?.ingestionJobId ?? "",
+    ingestionJobId,
+    indexed: job.statistics?.numberOfNewDocumentsIndexed ?? 0,
   };
 }
 
+async function waitForIngestion({
+  bedrock,
+  commands,
+  knowledgeBaseId,
+  dataSourceId,
+  ingestionJobId,
+  sleep,
+}) {
+  for (let attempt = 0; attempt < 50; attempt += 1) {
+    const { ingestionJob } = await bedrock.send(
+      new commands.GetIngestionJobCommand({
+        knowledgeBaseId,
+        dataSourceId,
+        ingestionJobId,
+      }),
+    );
+    if (ingestionJob.status === "COMPLETE") return ingestionJob;
+    if (ingestionJob.status === "FAILED" || ingestionJob.status === "STOPPED")
+      throw new Error(
+        `Ingestão ${ingestionJobId} terminou como ${ingestionJob.status}: ${(ingestionJob.failureReasons ?? []).join("; ")}`,
+      );
+    await sleep(10_000);
+  }
+  throw new Error(`Ingestão ${ingestionJobId} não terminou em 8 minutos.`);
+}
+
 export async function onEvent(event, deps) {
-  // Apagar o recurso não apaga a base: ela some junto com a stack.
   if (event.RequestType === "Delete")
     return { PhysicalResourceId: event.PhysicalResourceId };
   const props = event.ResourceProperties;
   const PhysicalResourceId = `conhecimento-${digest(props.Catalog + props.Origin)}`;
-  const { s3, bedrock, commands } = deps ?? (await defaultDeps());
+  const { s3, bedrock, commands, sleep } = deps ?? (await defaultDeps());
   const result = await syncKnowledge({
     s3,
     bedrock,
@@ -83,6 +112,7 @@ export async function onEvent(event, deps) {
     dataSourceId: props.DataSourceId,
     catalog: JSON.parse(props.Catalog),
     origin: props.Origin,
+    sleep,
   });
   console.log({ code: "KNOWLEDGE_SYNCED", ...result });
   return {
@@ -98,8 +128,11 @@ async function defaultDeps() {
     ListObjectsV2Command,
     DeleteObjectsCommand,
   } = await import("@aws-sdk/client-s3");
-  const { BedrockAgentClient, StartIngestionJobCommand } =
-    await import("@aws-sdk/client-bedrock-agent");
+  const {
+    BedrockAgentClient,
+    StartIngestionJobCommand,
+    GetIngestionJobCommand,
+  } = await import("@aws-sdk/client-bedrock-agent");
   return {
     s3: new S3Client({}),
     bedrock: new BedrockAgentClient({}),
@@ -108,7 +141,9 @@ async function defaultDeps() {
       ListObjectsV2Command,
       DeleteObjectsCommand,
       StartIngestionJobCommand,
+      GetIngestionJobCommand,
     },
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   };
 }
 

@@ -12,11 +12,11 @@ As duas leem a mesma base de conhecimento: os produtos do catálogo, um document
 ## O caminho de uma pergunta
 
 1. O `npm run deploy` grava `public/products.json` na tabela `Products` e chama o recurso `Sync`.
-2. O recurso `Sync` roda a Lambda `KnowledgeSync`. Ela transforma o catálogo em um arquivo por produto (`produtos/<id>.md`, com o `tipo` e o id nos metadados ao lado) e um por regra da loja (`loja/<regra>.md`), grava no bucket de documentos, apaga o que saiu do catálogo e pede uma ingestão nova ao Bedrock.
+2. O recurso `Sync` roda a Lambda `KnowledgeSync`. Ela transforma o catálogo em um arquivo por produto (`produtos/<id>.md`, com o `tipo` e o id nos metadados ao lado) e um por regra da loja (`loja/<regra>.md`), grava no bucket de documentos, apaga o que saiu do catálogo, pede uma ingestão nova ao Bedrock e espera ela terminar. Se a ingestão falhar, o deploy falha junto.
 3. O Bedrock lê os arquivos, gera os vetores com o Titan V2 (512 dimensões) e guarda no S3 Vectors.
 4. Na busca, a API chama o `Retrieve` da base. Na conversa, chama o `RetrieveAndGenerate`, que faz a busca, passa os trechos e a pergunta para o Nova Lite, aplica o guardrail e guarda a conversa.
 
-O recurso `Sync` só roda de novo quando o catálogo ou o endereço da loja mudam. Produto novo publicado sem mudar o catálogo não entra na base.
+O recurso `Sync` só roda de novo quando o catálogo ou o endereço da loja mudam.
 
 ## Por que RetrieveAndGenerate e S3 Vectors
 

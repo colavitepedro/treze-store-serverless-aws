@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1280" viewBox="0 0 1480 1280" role="img" aria-labelledby="t d">
 <title id="t">Arquitetura da Trezê Store</title>
-<desc id="d">A borda global serve arquivos do S3 e encaminha a API para a região. A Lambda Commerce lê o catálogo em Products e usa Carts, Reviews e Orders. Pedidos gravados em Orders seguem pelo Stream, Lambda publicadora, EventBridge, SQS e Lambda processadora. Há destinos de falha distintos e alertas em SNS. A publicação envia arquivos ao S3 e invalida o cache do CloudFront. A Lambda Commerce consulta a base de conhecimento do Bedrock na busca e no chat, que passa pelo guardrail. No deploy, a Lambda KnowledgeSync grava os documentos do catálogo no S3 e pede a ingestão.</desc>
+<desc id="d">A borda global serve arquivos do S3 e encaminha a API para a região. A Lambda Commerce lê o catálogo em Products e usa Carts, Reviews e Orders. Pedidos gravados em Orders seguem pelo Stream, Lambda publicadora, EventBridge, SQS e Lambda processadora. Há destinos de falha distintos, alertas em SNS e um orçamento mensal com aviso por e-mail. A publicação envia arquivos ao S3 e invalida o cache do CloudFront. A Lambda Commerce consulta a base de conhecimento do Bedrock na busca e no chat, que passa pelo guardrail. No deploy, a Lambda KnowledgeSync grava os documentos do catálogo no S3 e pede a ingestão.</desc>
 <defs>
 <marker id="a-front" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#00636e"/></marker>
 <marker id="a-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5146a1"/></marker>
@@ -135,6 +135,7 @@
 <g id="n-cw"><rect x="801" y="899" width="190" height="86" rx="9" fill="#ffffff" stroke="#315c43" stroke-width="1.6"/>
 <text x="812" y="925" font-size="16.5" fill="#315c43" font-weight="700" text-anchor="start">CloudWatch</text>
 <text x="812" y="947" font-size="15" fill="#243441" font-weight="400" text-anchor="start">7 alarmes na stack</text>
+<text x="812" y="966" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Budgets · aviso por e-mail</text>
 </g>
 <g id="n-sns"><rect x="1055" y="899" width="235" height="86" rx="9" fill="#ffffff" stroke="#315c43" stroke-width="1.6"/>
 <text x="1066" y="925" font-size="16.5" fill="#315c43" font-weight="700" text-anchor="start">SNS · alertas</text>
@@ -144,7 +145,7 @@
 <g id="n-kbsync"><rect x="337" y="1120" width="225" height="86" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
 <text x="348" y="1146" font-size="15" fill="#5146a1" font-weight="700" text-anchor="start">Lambda KnowledgeSync</text>
 <text x="348" y="1168" font-size="15" fill="#243441" font-weight="400" text-anchor="start">quando o catálogo muda</text>
-<text x="348" y="1188" font-size="15" fill="#243441" font-weight="400" text-anchor="start">grava e apaga arquivos</text>
+<text x="348" y="1188" font-size="15" fill="#243441" font-weight="400" text-anchor="start">grava e espera a ingestão</text>
 </g>
 <g id="n-kbdocs"><rect x="592" y="1120" width="185" height="86" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
 <text x="603" y="1146" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">S3 · documentos</text>

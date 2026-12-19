@@ -1,9 +1,5 @@
 import { expect, test } from "@playwright/test";
 
-// O chat de verdade precisa do Bedrock. Aqui o servidor da porta 43102 roda
-// com TREZE_ASSISTANT=demo, que responde com texto pronto e devolve os
-// produtos do catálogo. Assim testamos janela, teclado, links e memória da
-// conversa sem chamar a AWS.
 const demo = "http://127.0.0.1:43102";
 
 test("chat abre pelo botão, responde com link de produto e guarda a conversa", async ({
@@ -21,7 +17,6 @@ test("chat abre pelo botão, responde com link de produto e guarda a conversa", 
     janela.getByRole("heading", { name: "Atendimento" }),
   ).toBeVisible();
 
-  // A caixa de texto é o foco ao abrir, e Enter envia sem clicar no botão.
   const campo = janela.getByRole("textbox", { name: "Sua pergunta" });
   await expect(campo).toBeFocused();
   await campo.fill("Quero um vaso para presente");
@@ -35,7 +30,6 @@ test("chat abre pelo botão, responde com link de produto e guarda a conversa", 
 
   await page.screenshot({ path: "test-results/chat-390.png", fullPage: false });
 
-  // Trocou de página, a conversa continua; F5 também.
   await page.goto(`${demo}/`);
   await page.locator("[data-chat-open]").click();
   await expect(page.locator(".chat__message--cliente")).toHaveCount(1);
@@ -43,7 +37,6 @@ test("chat abre pelo botão, responde com link de produto e guarda a conversa", 
   await page.locator("[data-chat-open]").click();
   await expect(page.locator(".chat__message--cliente")).toHaveCount(1);
 
-  // O link do produto citado leva à página do produto.
   await page.locator(".chat__products a").first().click();
   await expect(page).toHaveURL(/produto-/);
   await expect(page.locator("h1")).toBeVisible();

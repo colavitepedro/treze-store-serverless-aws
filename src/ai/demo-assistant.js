@@ -1,7 +1,3 @@
-// Chat de mentira para o modo local. Não chama a AWS: procura as palavras da
-// pergunta no catálogo e monta uma resposta pronta. Serve para trabalhar na
-// tela do chat sem gastar nada. Ligado com TREZE_ASSISTANT=demo.
-
 import { randomUUID } from "node:crypto";
 import {
   MESSAGE_MAX_LENGTH,

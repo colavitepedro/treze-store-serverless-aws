@@ -6,8 +6,7 @@ import { validateCatalog } from "../src/serverless/catalog-store.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const outdir = path.join(root, "dist/lambda");
-// O catálogo não entra no pacote: ele vai para a tabela Products pelo seed do
-// deploy. A validação aqui só falha cedo, antes de sintetizar a stack.
+
 validateCatalog(
   JSON.parse(await readFile(path.join(root, "public/products.json"), "utf8")),
 );
@@ -31,7 +30,7 @@ const result = await build({
   metafile: true,
   minify: true,
   legalComments: "none",
-  // O runtime Node.js 22 da Lambda já traz o AWS SDK v3.
+
   external: ["@aws-sdk/*"],
   banner: {
     js: "import { createRequire as __createRequire } from 'node:module'; const require = __createRequire(import.meta.url);",

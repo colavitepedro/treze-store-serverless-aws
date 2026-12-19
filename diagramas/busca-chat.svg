@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="612" viewBox="0 0 1400 612" role="img" aria-labelledby="bt bd">
 <title id="bt">Busca e atendimento da Trezê Store</title>
-<desc id="bd">O navegador fala com a API, que chama o Bedrock a partir da Lambda Commerce. A base de conhecimento do Bedrock guarda os vetores no S3 Vectors, o Nova Lite gera a resposta e o guardrail filtra conteúdo e dado pessoal. No deploy, o recurso Sync roda a Lambda KnowledgeSync, que grava os documentos do catálogo no S3 e pede a ingestão. Sem Bedrock, a busca cai para o filtro por texto e o botão de atendimento não aparece.</desc>
+<desc id="bd">O navegador fala com a API, que chama o Bedrock a partir da Lambda Commerce. A base de conhecimento do Bedrock guarda os vetores no S3 Vectors, o Nova Lite gera a resposta e o guardrail filtra conteúdo e dado pessoal. No deploy, o recurso Sync roda a Lambda KnowledgeSync, que grava os documentos do catálogo no S3, pede a ingestão e espera ela terminar. Sem Bedrock, a busca cai para o filtro por texto e o botão de atendimento não aparece.</desc>
 <defs>
 <marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#00636e"/></marker>
 <marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5146a1"/></marker>
@@ -80,7 +80,7 @@
 <g id="n-sync"><rect x="900" y="430" width="220" height="84" rx="9" fill="#ffffff" stroke="#39556e" stroke-width="1.6"/>
 <text x="911" y="456" font-size="14.5" fill="#39556e" font-weight="700" text-anchor="start">Lambda KnowledgeSync</text>
 <text x="911" y="478" font-size="15" fill="#243441" font-weight="400" text-anchor="start">grava os documentos</text>
-<text x="911" y="498" font-size="15" fill="#243441" font-weight="400" text-anchor="start">e apaga os antigos</text>
+<text x="911" y="498" font-size="15" fill="#243441" font-weight="400" text-anchor="start">e espera a ingestão</text>
 </g>
 <g id="n-docs"><rect x="1155" y="430" width="175" height="84" rx="9" fill="#ffffff" stroke="#39556e" stroke-width="1.6"/>
 <text x="1166" y="456" font-size="16.5" fill="#39556e" font-weight="700" text-anchor="start">S3 · documentos</text>

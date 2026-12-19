@@ -21,10 +21,10 @@ const state = {
   category: "",
   price: "",
   sort: "relevance",
-  // Resultado da busca por sentido para o texto atual: { key, ids }.
+
   semantic: null,
 };
-// Uma consulta por texto digitado. Repetir a busca não chama a API de novo.
+
 const semanticCache = new Map();
 let semanticTimer;
 const grid = document.querySelector("[data-product-grid]");
@@ -71,8 +71,6 @@ function visibleProducts() {
   return sortProducts(filterByPrice(found, state.price), state.sort);
 }
 
-// Busca por sentido: espera o cliente parar de digitar e pergunta ao Bedrock.
-// Se a API falhar ou não tiver Bedrock, fica valendo a busca por texto.
 function scheduleSemanticSearch() {
   clearTimeout(semanticTimer);
   const key = searchKey(state.search);
@@ -95,9 +93,7 @@ function scheduleSemanticSearch() {
       if (searchKey(state.search) !== key) return;
       state.semantic = { key, ids };
       renderProducts();
-    } catch {
-      // Sem resposta: a lista por texto já está na tela.
-    }
+    } catch {}
   }, SEMANTIC_DELAY_MS);
 }
 

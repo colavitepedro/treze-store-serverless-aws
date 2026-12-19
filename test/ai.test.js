@@ -372,6 +372,7 @@ test("sincronização grava os documentos, apaga os velhos e pede ingestão", as
     ListObjectsV2Command: command("list"),
     DeleteObjectsCommand: command("delete"),
     StartIngestionJobCommand: command("ingest"),
+    GetIngestionJobCommand: command("status"),
   };
   const s3 = {
     async send(cmd) {
@@ -386,11 +387,23 @@ test("sincronização grava os documentos, apaga os velhos e pede ingestão", as
       return {};
     },
   };
+  const status = ["IN_PROGRESS", "COMPLETE"];
   const bedrock = {
     async send(cmd) {
       sent.push(cmd);
+      if (cmd.name === "status")
+        return {
+          ingestionJob: {
+            status: status.shift() ?? "COMPLETE",
+            statistics: { numberOfNewDocumentsIndexed: 2 },
+          },
+        };
       return { ingestionJob: { ingestionJobId: "JOB1" } };
     },
+  };
+  let pauses = 0;
+  const sleep = async () => {
+    pauses += 1;
   };
   const small = catalog.slice(0, 2);
   const event = {
@@ -403,7 +416,7 @@ test("sincronização grava os documentos, apaga os velhos e pede ingestão", as
       Origin: ORIGIN,
     },
   };
-  const result = await onEvent(event, { s3, bedrock, commands });
+  const result = await onEvent(event, { s3, bedrock, commands, sleep });
   assert.equal(result.Data.IngestionJobId, "JOB1");
   assert.match(result.PhysicalResourceId, /^conhecimento-[a-f0-9]{16}$/);
   const puts = sent.filter((c) => c.name === "put");
@@ -412,16 +425,69 @@ test("sincronização grava os documentos, apaga os velhos e pede ingestão", as
   assert.deepEqual(removed.input.Delete.Objects, [
     { Key: "produtos/saiu-do-catalogo.md" },
   ]);
-  assert.deepEqual(sent.at(-1).input, {
+  assert.deepEqual(sent.find((c) => c.name === "ingest").input, {
     knowledgeBaseId: "KB1",
     dataSourceId: "DS1",
   });
+  assert.deepEqual(sent.at(-1).input, {
+    knowledgeBaseId: "KB1",
+    dataSourceId: "DS1",
+    ingestionJobId: "JOB1",
+  });
+  assert.equal(pauses, 1);
 
-  const again = await onEvent(event, { s3, bedrock, commands });
+  const again = await onEvent(event, { s3, bedrock, commands, sleep });
   assert.equal(again.PhysicalResourceId, result.PhysicalResourceId);
   const deleted = await onEvent(
     { RequestType: "Delete", PhysicalResourceId: "x", ResourceProperties: {} },
     { s3, bedrock, commands },
   );
   assert.equal(deleted.PhysicalResourceId, "x");
+});
+
+test("deploy falha quando a ingestão da base falha", async () => {
+  const { onEvent } = await import("../src/ai/sync-knowledge.js");
+  const command = (name) =>
+    class {
+      constructor(input) {
+        this.name = name;
+        this.input = input;
+      }
+    };
+  const commands = {
+    PutObjectCommand: command("put"),
+    ListObjectsV2Command: command("list"),
+    DeleteObjectsCommand: command("delete"),
+    StartIngestionJobCommand: command("ingest"),
+    GetIngestionJobCommand: command("status"),
+  };
+  const s3 = { send: async () => ({}) };
+  const bedrock = {
+    async send(cmd) {
+      if (cmd.name === "status")
+        return {
+          ingestionJob: {
+            status: "FAILED",
+            failureReasons: ["modelo sem acesso"],
+          },
+        };
+      return { ingestionJob: { ingestionJobId: "JOB2" } };
+    },
+  };
+  await assert.rejects(
+    onEvent(
+      {
+        RequestType: "Update",
+        ResourceProperties: {
+          BucketName: "base",
+          KnowledgeBaseId: "KB1",
+          DataSourceId: "DS1",
+          Catalog: JSON.stringify(catalog.slice(0, 1)),
+          Origin: ORIGIN,
+        },
+      },
+      { s3, bedrock, commands, sleep: async () => {} },
+    ),
+    /JOB2 terminou como FAILED: modelo sem acesso/,
+  );
 });

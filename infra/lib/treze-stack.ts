@@ -8,6 +8,7 @@ import {
   Stack,
   StackProps,
   aws_apigatewayv2 as apigateway,
+  aws_budgets as budgets,
   aws_apigatewayv2_integrations as integrations,
   aws_cloudfront as cloudfront,
   aws_cloudfront_origins as origins,
@@ -36,12 +37,8 @@ import { StoreAssistant, SYNC_TIMEOUT } from "./store-assistant";
 
 export interface TrezeCommerceStackProps extends StackProps {
   lambdaAssetPath?: string;
-
   catalogPath?: string;
-
   siteAssetPath?: string;
-
-  /** Liga a busca semântica e o chat com o Bedrock. Padrão: ligado. */
   assistant?: boolean;
 }
 
@@ -216,7 +213,7 @@ export class TrezeCommerceStack extends Stack {
         CATALOG_CACHE_TTL_SECONDS: "60",
         ALLOWED_ORIGINS: storeUrl,
       },
-      // O chat espera o Bedrock responder. O API Gateway corta em 30 s.
+
       Duration.seconds(29),
     );
     commerce.addToRolePolicy(
@@ -256,7 +253,7 @@ export class TrezeCommerceStack extends Stack {
       }).serviceToken,
       properties: { TableName: products.tableName, Catalog: catalog },
     });
-    // A API só passa a responder depois do catálogo gravado.
+
     commerce.node.addDependency(catalogSeed);
     if (props.assistant ?? true) {
       const assistant = new StoreAssistant(this, "Assistant", {
@@ -333,7 +330,7 @@ export class TrezeCommerceStack extends Stack {
       methods: [apigateway.HttpMethod.POST],
       integration,
     });
-    // Rotas que chamam o Bedrock ganham limite próprio: cada chamada custa.
+
     const [searchRoute] = api.addRoutes({
       path: "/api/search",
       methods: [apigateway.HttpMethod.GET],
@@ -380,6 +377,23 @@ export class TrezeCommerceStack extends Stack {
       operations.addSubscription(
         new subscriptions.EmailSubscription(alertEmail),
       );
+      const limit = Number(this.node.tryGetContext("budgetUsd") ?? 10);
+      new budgets.CfnBudget(this, "MonthlyBudget", {
+        budget: {
+          budgetType: "COST",
+          timeUnit: "MONTHLY",
+          budgetLimit: { amount: limit, unit: "USD" },
+        },
+        notificationsWithSubscribers: [50, 100].map((threshold) => ({
+          notification: {
+            notificationType: "ACTUAL",
+            comparisonOperator: "GREATER_THAN",
+            threshold,
+            thresholdType: "PERCENTAGE",
+          },
+          subscribers: [{ subscriptionType: "EMAIL", address: alertEmail }],
+        })),
+      });
     }
     operations.addToResourcePolicy(
       new iam.PolicyStatement({

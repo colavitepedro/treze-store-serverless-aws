@@ -1,9 +1,3 @@
-// Janela de atendimento. O site.js só carrega este arquivo quando o cliente
-// clica no botão, então quem não usa o chat não baixa nada daqui.
-//
-// A conversa fica no sessionStorage: sobrevive à troca de página e some quando
-// a aba fecha. O id da conversa vem do Bedrock na primeira resposta.
-
 import { apiRequest } from "./api.js";
 import { productPath } from "./product-jsonld.js";
 import { formatCurrency } from "./site.js";
@@ -23,9 +17,7 @@ function readState(storage) {
   try {
     const saved = JSON.parse(storage?.getItem(STORAGE_KEY) ?? "null");
     if (saved && Array.isArray(saved.messages)) return saved;
-  } catch {
-    // Armazenamento bloqueado ou corrompido: começa do zero.
-  }
+  } catch {}
   return { sessionId: undefined, messages: [] };
 }
 
@@ -38,9 +30,7 @@ function saveState(storage, state) {
         messages: state.messages.slice(-MAX_MESSAGES),
       }),
     );
-  } catch {
-    // Sem armazenamento a conversa só vale até trocar de página.
-  }
+  } catch {}
 }
 
 function productLinks(products) {

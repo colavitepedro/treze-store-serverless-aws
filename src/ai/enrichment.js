@@ -1,10 +1,3 @@
-// Enriquecimento do catálogo com o Amazon Bedrock.
-//
-// O modelo recebe só o que a loja já sabe de cada produto e devolve texto
-// complementar: descrição detalhada, usos, palavras-chave e perguntas
-// frequentes. A validação abaixo recusa respostas fora do formato ou com
-// números que não existem no produto, para não publicar medida inventada.
-
 export const ENRICHED_FIELDS = ["details", "uses", "tags", "faq"];
 
 export const ENRICHMENT_SYSTEM_PROMPT = `Você escreve textos de catálogo para a Trezê, uma loja brasileira de peças impressas em 3D.
@@ -54,7 +47,6 @@ function list(value, min, max, check) {
   );
 }
 
-// Números aceitos: os que já aparecem no produto e o prazo de produção.
 function allowedNumbers(product) {
   const source = [product.name, product.description, product.category].join(
     " ",
@@ -114,11 +106,6 @@ export function isEnriched(product) {
   return ENRICHED_FIELDS.every((field) => product[field] !== undefined);
 }
 
-/**
- * Enriquece um produto. `converse` recebe { system, prompt } e devolve o texto
- * do modelo. Uma resposta inválida ganha mais uma tentativa; depois disso o
- * erro sobe e o produto fica como estava.
- */
 export async function enrichProduct(product, converse, attempts = 2) {
   let lastError;
   for (let attempt = 1; attempt <= attempts; attempt += 1) {

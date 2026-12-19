@@ -14,35 +14,19 @@ import {
 } from "aws-cdk-lib";
 import { Construct } from "constructs";
 
-// Modelos usados. Os dois estão entre os mais baratos do Bedrock e dão conta
-// do trabalho: Titan V2 para os vetores e Nova Lite para responder no chat.
 export const EMBEDDING_MODEL = "amazon.titan-embed-text-v2:0";
 export const EMBEDDING_DIMENSIONS = 512;
 export const CHAT_MODEL = "amazon.nova-lite-v1:0";
 
 export interface StoreAssistantProps {
-  /** Catálogo em JSON, o mesmo que vai para a tabela Products. */
   catalog: string;
-  /** Endereço da loja, usado nos links dos documentos. */
   storeUrl: string;
-  /** Lambda que grava os documentos e pede a ingestão. */
   syncFunction: lambda.Function;
 }
 
 const shortHash = (...parts: string[]) =>
   createHash("sha256").update(parts.join("|")).digest("hex").slice(0, 10);
 
-/**
- * Base de conhecimento e guardrail da loja.
- *
- * Fluxo: o catálogo vira documentos num bucket S3, o Bedrock gera os vetores
- * com o Titan e guarda no S3 Vectors. A busca da loja consulta essa base com
- * o Retrieve. O chat usa o RetrieveAndGenerate, que busca na mesma base,
- * responde com o Nova Lite e passa pelo guardrail.
- *
- * O chat não usa o Bedrock Agents (Agents Classic, fechado para contas novas
- * desde 30/07/2026); a loja não precisa de ferramentas além da busca na base.
- */
 export class StoreAssistant extends Construct {
   readonly knowledgeBaseId: string;
   readonly knowledgeBaseArn: string;
@@ -76,8 +60,7 @@ export class StoreAssistant extends Construct {
       dataType: "float32",
       dimension: EMBEDDING_DIMENSIONS,
       distanceMetric: "cosine",
-      // O texto do trecho fica guardado, mas não entra no filtro. Sem isso o
-      // limite de metadados filtráveis do S3 Vectors estoura.
+
       metadataConfiguration: {
         nonFilterableMetadataKeys: [
           "AMAZON_BEDROCK_TEXT",
@@ -132,7 +115,7 @@ export class StoreAssistant extends Construct {
         s3VectorsConfiguration: { indexArn: index.attrIndexArn },
       },
     });
-    // A base só pode nascer depois que o papel já tem as permissões.
+
     knowledgeBase.node.addDependency(knowledgeRole);
 
     const dataSource = new bedrock.CfnDataSource(this, "Catalog", {
@@ -143,19 +126,18 @@ export class StoreAssistant extends Construct {
         type: "S3",
         s3Configuration: { bucketArn: documents.bucketArn },
       },
-      // Cada documento é curto: um produto inteiro vira um trecho só.
+
       vectorIngestionConfiguration: {
         chunkingConfiguration: { chunkingStrategy: "NONE" },
       },
     });
 
-    // Grava os documentos e pede a ingestão a cada mudança no catálogo.
     const sync = props.syncFunction;
     documents.grantReadWrite(sync);
     documents.grantDelete(sync);
     sync.addToRolePolicy(
       new iam.PolicyStatement({
-        actions: ["bedrock:StartIngestionJob"],
+        actions: ["bedrock:StartIngestionJob", "bedrock:GetIngestionJob"],
         resources: [knowledgeBase.attrKnowledgeBaseArn],
       }),
     );
@@ -188,7 +170,7 @@ export class StoreAssistant extends Construct {
           ...["SEXUAL", "VIOLENCE", "HATE", "INSULTS", "MISCONDUCT"].map(
             (type) => ({ type, inputStrength: "HIGH", outputStrength: "HIGH" }),
           ),
-          // Tentativa de mudar as regras do agente. Só vale para a entrada.
+
           {
             type: "PROMPT_ATTACK",
             inputStrength: "HIGH",
@@ -220,8 +202,7 @@ export class StoreAssistant extends Construct {
       "Guardrail",
       guardrailProps,
     );
-    // O id da versão muda junto com o guardrail. Assim cada mudança nos
-    // filtros publica uma versão nova e o agente passa a usar essa.
+
     const guardrailVersion = new bedrock.CfnGuardrailVersion(
       this,
       `GuardrailVersion${shortHash(JSON.stringify(guardrailProps))}`,
@@ -236,7 +217,6 @@ export class StoreAssistant extends Construct {
     this.guardrailVersion = guardrailVersion.attrVersion;
   }
 
-  /** Dá à Lambda da API acesso à busca e ao chat, nada além disso. */
   grantUse(fn: lambda.Function) {
     fn.addToRolePolicy(
       new iam.PolicyStatement({
@@ -244,9 +224,7 @@ export class StoreAssistant extends Construct {
         resources: [this.knowledgeBaseArn],
       }),
     );
-    // O RetrieveAndGenerate não tem tipo de recurso no IAM, por isso o
-    // curinga. Ele não faz nada sozinho: a busca, o modelo e o guardrail
-    // são conferidos pelas três permissões em volta, todas com recurso fixo.
+
     fn.addToRolePolicy(
       new iam.PolicyStatement({
         actions: ["bedrock:RetrieveAndGenerate"],
@@ -272,4 +250,4 @@ export class StoreAssistant extends Construct {
   }
 }
 
-export const SYNC_TIMEOUT = Duration.minutes(2);
+export const SYNC_TIMEOUT = Duration.minutes(10);

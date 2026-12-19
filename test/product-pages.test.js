@@ -74,7 +74,7 @@ test("JSON-LD da página bate com o catálogo: Product + Offer completos e só a
       data.additionalProperty.map((p) => p.name),
       ["Fabricação", "Produção", "Prazo de produção"],
     );
-    assert.equal(data.aggregateRating, undefined); // sem avaliações reais, sem nota
+    assert.equal(data.aggregateRating, undefined);
   }
 });
 

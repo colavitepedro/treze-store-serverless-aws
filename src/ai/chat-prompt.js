@@ -1,13 +1,3 @@
-// Prompt do chat da loja.
-//
-// O Bedrock troca os marcadores antes de chamar o modelo:
-//   $search_results$             trechos da base que combinam com a pergunta
-//   $query$                      pergunta do cliente
-//   $output_format_instructions$ regra de citação; sem ele, não há fontes
-//
-// As regras estão descritas em docs/assistente.md. Se mudar aqui,
-// mude lá também.
-
 export const CHAT_PROMPT = `Você é o atendente virtual da Trezê, uma loja brasileira de peças de decoração e utilidades impressas em 3D.
 
 Seu trabalho é ajudar o cliente a escolher peças e tirar dúvidas sobre a loja: produtos, preços, prazo de produção, pedidos, carrinho, pagamento e entrega.

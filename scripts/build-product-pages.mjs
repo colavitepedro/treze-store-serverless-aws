@@ -1,10 +1,3 @@
-// Gera, a partir de public/products.json:
-//   public/produto-<id>.html  página de cada produto com conteúdo e JSON-LD no HTML
-//   public/sitemap.xml        lista da loja e das páginas de produto
-//   public/llms.txt           resumo da loja para assistentes de IA
-//   public/llms-full.txt      o mesmo, com todos os detalhes de cada produto
-// Rodar depois de mudar o catálogo:  npm run build:pages
-// O teste test/product-pages.test.js falha se os arquivos estiverem desatualizados.
 import { readFile, writeFile, readdir, unlink } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
@@ -16,7 +9,6 @@ import {
 import { productDetailHtml } from "../public/assets/js/product-view.js";
 import { escapeHtml } from "../public/assets/js/sanitize.js";
 
-/** Domínio publicado da loja (CloudFront). JSON-LD e sitemap usam URL absoluta. */
 export const SITE_ORIGIN = "https://d348vo2cthi5m5.cloudfront.net";
 
 const publicDir = new URL("../public/", import.meta.url);
@@ -25,12 +17,10 @@ function absoluteUrl(origin, path) {
   return new URL(path, origin).href;
 }
 
-/** JSON dentro de <script>: impede que "</script>" no texto feche o bloco. */
 function scriptJson(data) {
   return JSON.stringify(data, null, 2).replace(/</g, "\\u003c");
 }
 
-/** Metatags de prévia do produto (WhatsApp, X, LinkedIn, Facebook). Imagem JPG 1200x630. */
 export function productOgTags(product, origin = SITE_ORIGIN) {
   const url = absoluteUrl(origin, productPath(product));
   const img = absoluteUrl(
@@ -121,8 +111,6 @@ ${urls.map((u) => `  <url><loc>${escapeHtml(u)}</loc></url>`).join("\n")}
 
 const money = (value) => Number(value).toFixed(2).replace(".", ",");
 
-// llms.txt: resumo da loja em Markdown para assistentes de IA (llmstxt.org).
-// llms-full.txt: o mesmo, com todos os produtos descritos por completo.
 export function llmsTxt(products, origin = SITE_ORIGIN, full = false) {
   const byCategory = new Map();
   for (const product of products) {
@@ -184,7 +172,7 @@ export async function expectedFiles() {
 
 async function main() {
   const files = await expectedFiles();
-  // remove páginas de produtos que saíram do catálogo
+
   for (const name of await readdir(publicDir)) {
     if (/^produto-[a-z0-9-]+\.html$/.test(name) && !files.has(name))
       await unlink(new URL(name, publicDir));

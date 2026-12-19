@@ -1,13 +1,3 @@
-// Documentos da base de conhecimento do Bedrock.
-//
-// Cada produto vira um arquivo Markdown curto e cada arquivo tem um
-// ".metadata.json" ao lado. O Bedrock usa esses metadados para devolver o id
-// do produto junto com o trecho encontrado, e é por esse id que a busca e o
-// chat montam os links da loja.
-//
-// As regras da loja saem do que o site já diz nas páginas de carrinho,
-// checkout e pedidos. Se uma regra mudar no site, mude aqui também.
-
 import {
   PRODUCTION,
   productPath,
@@ -73,7 +63,6 @@ function metadata(attributes) {
   return JSON.stringify({ metadataAttributes: attributes }) + "\n";
 }
 
-/** Mapa nome do arquivo -> conteúdo, pronto para subir no bucket. */
 export function knowledgeFiles(catalog, origin) {
   const files = new Map();
   for (const product of catalog) {

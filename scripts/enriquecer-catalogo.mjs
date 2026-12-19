@@ -1,13 +1,3 @@
-// Enriquece o public/products.json com o Amazon Bedrock (Converse API).
-//
-// Uso:
-//   npm run enrich                 só os produtos ainda sem enriquecimento
-//   npm run enrich -- --todos      refaz todos
-//   npm run enrich -- --id apito   só um produto
-//
-// O arquivo é regravado no fim. Revise o diff antes do commit: é ele que
-// vai para a tabela Products e para a base de conhecimento no deploy.
-
 import { readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";

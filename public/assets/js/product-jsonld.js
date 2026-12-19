@@ -1,8 +1,5 @@
 const BRAND = "Trezê";
 
-// Ficha técnica comum a todo o catálogo. Vem do que a loja já afirma na página
-// de produto: peça impressa em 3D, produzida sob demanda, com prazo de 5 a 7 dias
-// úteis. Nada aqui é estimado; atributo novo só entra quando estiver no catálogo.
 export const PRODUCTION = {
   process: "Impressão 3D",
   leadTimeMinDays: 5,
@@ -13,7 +10,6 @@ function absoluteUrl(origin, path) {
   return new URL(path, origin).href;
 }
 
-/** Endereço da página estática do produto (HTML pronto, sem depender de JavaScript). */
 export function productPath(product) {
   return `/produto-${encodeURIComponent(product.id)}.html`;
 }
@@ -60,7 +56,7 @@ export function productJsonLd(product, origin) {
       url,
       price: Number(product.price).toFixed(2),
       priceCurrency: "BRL",
-      // a peça é feita depois do pedido: não há estoque de prateleira
+
       availability: "https://schema.org/MadeToOrder",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@type": "Organization", name: BRAND },
@@ -68,7 +64,6 @@ export function productJsonLd(product, origin) {
   };
 }
 
-/** Trilha Início > categoria > produto, para buscadores e assistentes. */
 export function breadcrumbJsonLd(product, origin) {
   const items = [
     { name: "Início", url: absoluteUrl(origin, "/") },
@@ -90,7 +85,6 @@ export function breadcrumbJsonLd(product, origin) {
   };
 }
 
-/** Perguntas frequentes do produto. Só existe depois do enriquecimento. */
 export function faqJsonLd(product) {
   if (!product.faq?.length) return null;
   return {

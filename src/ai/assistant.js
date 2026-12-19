@@ -1,18 +1,9 @@
-// Busca semântica e chat da loja, os dois sobre a mesma base de conhecimento
-// do Amazon Bedrock.
-//
-// - search: chama o Retrieve da base e devolve os produtos na ordem de
-//   proximidade. Se o Bedrock falhar, usa a busca por palavra-chave.
-// - chat: chama o RetrieveAndGenerate. O Bedrock busca os trechos na base,
-//   gera a resposta com o modelo, aplica o guardrail e guarda a conversa.
-//   Os produtos citados na resposta voltam para o site montar os links.
-
 import { filterProducts } from "../services/product.service.js";
 import { CHAT_PROMPT } from "./chat-prompt.js";
 
 export const SEARCH_LIMIT = 8;
 export const MESSAGE_MAX_LENGTH = 500;
-// Trechos da base que o modelo lê por pergunta. Menos trechos, menos tokens.
+
 export const CHAT_RESULTS = 5;
 export const CHAT_MAX_TOKENS = 400;
 const QUERY_MAX_LENGTH = 120;
@@ -39,8 +30,6 @@ export function cleanText(value, max) {
   return text;
 }
 
-// O Bedrock cria o id da conversa na primeira resposta. O site guarda e
-// devolve nas próximas mensagens. Aqui só conferimos o formato.
 export function chatSessionId(value) {
   if (value === undefined || value === null || value === "") return undefined;
   if (typeof value !== "string" || !/^[A-Za-z0-9-]{8,100}$/.test(value))
@@ -48,7 +37,6 @@ export function chatSessionId(value) {
   return value;
 }
 
-// Tira o id do produto dos metadados ou, se faltar, do nome do arquivo.
 export function productIdFrom(reference) {
   const fromMetadata = reference?.metadata?.productId;
   if (typeof fromMetadata === "string") return fromMetadata;
@@ -70,10 +58,6 @@ export function keywordSearch(products, query) {
   return filterProducts(products, { search: query }).slice(0, SEARCH_LIMIT);
 }
 
-/**
- * Cria o assistente ligado ao Bedrock. Os comandos vêm por parâmetro para os
- * testes trocarem o cliente por um falso.
- */
 export function createBedrockAssistant({
   client,
   commands: { RetrieveCommand, RetrieveAndGenerateCommand },
@@ -152,7 +136,6 @@ export function createBedrockAssistant({
         try {
           result = await send(sessionId);
         } catch (error) {
-          // Conversa vencida no Bedrock: começa outra em vez de dar erro.
           const expired =
             error.name === "ValidationException" ||
             error.name === "ResourceNotFoundException";
@@ -180,10 +163,8 @@ export function createBedrockAssistant({
   };
 }
 
-/** Assistente sem Bedrock, usado no modo local e quando a stack não tem IA. */
 export function createOfflineAssistant() {
   return {
-    // O site usa isso para não mostrar o botão de atendimento sem Bedrock.
     chatEnabled: false,
     async search(products, rawQuery) {
       const query = cleanText(rawQuery, QUERY_MAX_LENGTH);

@@ -63,18 +63,13 @@ export function updateActiveNavigation() {
 
 const CHAT_FLAG = "treze:chat-disponivel";
 
-// Botão do atendimento. O chat só é baixado no primeiro clique.
-// A loja pergunta uma vez por aba se o chat está ligado; sem Bedrock
-// (modo local ou deploy com assistant=false) o botão não aparece.
 export function setupChatButton() {
   if (document.querySelector("[data-chat-open]")) return;
   if (!document.body || document.body.dataset.chat === "off") return;
   let known = null;
   try {
     known = globalThis.sessionStorage?.getItem(CHAT_FLAG) ?? null;
-  } catch {
-    // Sem sessionStorage: pergunta de novo.
-  }
+  } catch {}
   if (known === "off") return;
   if (known === "on") return addChatButton();
   publicApiRequest("/api/health")
@@ -84,9 +79,7 @@ export function setupChatButton() {
           CHAT_FLAG,
           health.chat ? "on" : "off",
         );
-      } catch {
-        // Sem sessionStorage: só não guarda a resposta.
-      }
+      } catch {}
       if (health.chat) addChatButton();
     })
     .catch(() => {});
@@ -99,7 +92,7 @@ function addChatButton() {
   button.className = "chat-open";
   button.dataset.chatOpen = "";
   button.setAttribute("aria-haspopup", "dialog");
-  // No celular o rótulo some pelo CSS, mas o nome acessível continua aqui.
+
   button.setAttribute("aria-label", "Tirar dúvida");
   button.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v9H8l-4 3v-3H3z"></path></svg><span>Tirar dúvida</span>`;
   const open = async () => {
@@ -113,7 +106,7 @@ function addChatButton() {
   };
   button.addEventListener("click", open);
   document.body.append(button);
-  // Atalhos da página, como o "Falar sobre uma peça" da home, só aparecem com o chat ligado.
+
   document.querySelectorAll("[data-chat-link]").forEach((link) => {
     link.hidden = false;
     link.addEventListener("click", open);

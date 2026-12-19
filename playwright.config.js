@@ -24,7 +24,7 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 20000,
     },
-    // Segunda instância só para o chat: respostas prontas, sem Bedrock.
+
     {
       command: "node scripts/dev-aws.mjs",
       url: "http://127.0.0.1:43102/api/health",

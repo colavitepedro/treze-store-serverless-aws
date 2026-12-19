@@ -29,7 +29,6 @@ export function validateProduct(product, index = 0) {
 
 const isText = (value) => typeof value === "string" && value.trim() !== "";
 
-// Campos opcionais preenchidos pelo enriquecimento (scripts/enriquecer-catalogo.mjs).
 function validateEnrichedFields(product) {
   const valid =
     (product.details === undefined || isText(product.details)) &&

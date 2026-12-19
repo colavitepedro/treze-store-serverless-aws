@@ -118,8 +118,6 @@ export function createHttpHandler({
           ),
         });
       if (method === "POST" && path === "/api/chat") {
-        // O chat exige a sessão da loja, como o carrinho. Isso segura robôs
-        // que chamariam o Bedrock sem passar pelo site.
         getOwnerId(event, { secure });
         return response(200, {
           data: await assistant.chat(products, {
@@ -259,7 +257,7 @@ export function createCatalogRuntime({
       current = await pending;
     } catch (error) {
       if (!current) throw error;
-      // Mantém o último catálogo válido e tenta de novo no próximo intervalo.
+
       current = { ...current, loadedAt: now() };
       logger.error?.({ code: "CATALOG_REFRESH_FAILED", error: error.name });
     }
