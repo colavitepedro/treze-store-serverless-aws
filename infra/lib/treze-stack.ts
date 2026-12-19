@@ -8,6 +8,7 @@ import {
   Stack,
   StackProps,
   aws_apigatewayv2 as apigateway,
+  aws_budgets as budgets,
   aws_apigatewayv2_integrations as integrations,
   aws_cloudfront as cloudfront,
   aws_cloudfront_origins as origins,
@@ -32,13 +33,13 @@ import { readFileSync } from "node:fs";
 import { Construct } from "constructs";
 import { StreamFailureDestination } from "./stream-failure-destination";
 import { staticNotFound, siteExcludes } from "./static-not-found";
+import { StoreAssistant, SYNC_TIMEOUT } from "./store-assistant";
 
 export interface TrezeCommerceStackProps extends StackProps {
   lambdaAssetPath?: string;
-
   catalogPath?: string;
-
   siteAssetPath?: string;
+  assistant?: boolean;
 }
 
 export class TrezeCommerceStack extends Stack {
@@ -106,9 +107,8 @@ export class TrezeCommerceStack extends Stack {
       removalPolicy: RemovalPolicy.RETAIN,
     });
 
-    const code = lambda.Code.fromAsset(
-      path.resolve(props.lambdaAssetPath ?? "../dist/lambda"),
-    );
+    const lambdaDir = path.resolve(props.lambdaAssetPath ?? "../dist/lambda");
+    const code = lambda.Code.fromAsset(lambdaDir);
     const api = new apigateway.HttpApi(this, "HttpApi", {
       createDefaultStage: true,
     });
@@ -212,7 +212,8 @@ export class TrezeCommerceStack extends Stack {
         CATALOG_CACHE_TTL_SECONDS: "60",
         ALLOWED_ORIGINS: storeUrl,
       },
-      Duration.seconds(15),
+
+      Duration.seconds(29),
     );
     commerce.addToRolePolicy(
       new iam.PolicyStatement({
@@ -251,8 +252,30 @@ export class TrezeCommerceStack extends Stack {
       }).serviceToken,
       properties: { TableName: products.tableName, Catalog: catalog },
     });
-    // A API só passa a responder depois do catálogo gravado.
+
     commerce.node.addDependency(catalogSeed);
+    if (props.assistant ?? true) {
+      const assistant = new StoreAssistant(this, "Assistant", {
+        catalog,
+        storeUrl,
+        syncCode: readFileSync(
+          path.join(lambdaDir, "sync-knowledge.js"),
+          "utf8",
+        ),
+        syncFunction: this.businessFunction(
+          "KnowledgeSync",
+          "sync-knowledge.handler",
+          code,
+          { NODE_ENV: "production" },
+          SYNC_TIMEOUT,
+        ),
+      });
+      assistant.grantUse(commerce);
+      new CfnOutput(this, "KnowledgeBaseId", {
+        value: assistant.knowledgeBaseId,
+      });
+      new CfnOutput(this, "GuardrailId", { value: assistant.guardrailId });
+    }
     commerce.addToRolePolicy(
       new iam.PolicyStatement({
         actions: [
@@ -310,19 +333,39 @@ export class TrezeCommerceStack extends Stack {
       methods: [apigateway.HttpMethod.POST],
       integration,
     });
+
+    const [searchRoute] = api.addRoutes({
+      path: "/api/search",
+      methods: [apigateway.HttpMethod.GET],
+      integration,
+    });
+    const [chatRoute] = api.addRoutes({
+      path: "/api/chat",
+      methods: [apigateway.HttpMethod.POST],
+      integration,
+    });
     const stage = api.defaultStage!.node.defaultChild as apigateway.CfnStage;
     stage.defaultRouteSettings = {
       throttlingBurstLimit: 50,
       throttlingRateLimit: 25,
     };
 
-    stage.addResourceDependency(
-      lookupRoute.node.defaultChild as apigateway.CfnRoute,
-    );
+    for (const route of [lookupRoute, searchRoute, chatRoute])
+      stage.addResourceDependency(
+        route.node.defaultChild as apigateway.CfnRoute,
+      );
     stage.routeSettings = {
       [`POST ${lookupPath}`]: {
         ThrottlingBurstLimit: 5,
         ThrottlingRateLimit: 2,
+      },
+      "GET /api/search": {
+        ThrottlingBurstLimit: 10,
+        ThrottlingRateLimit: 5,
+      },
+      "POST /api/chat": {
+        ThrottlingBurstLimit: 4,
+        ThrottlingRateLimit: 1,
       },
     };
 
@@ -337,6 +380,23 @@ export class TrezeCommerceStack extends Stack {
       operations.addSubscription(
         new subscriptions.EmailSubscription(alertEmail),
       );
+      const limit = Number(this.node.tryGetContext("budgetUsd") ?? 10);
+      new budgets.CfnBudget(this, "MonthlyBudget", {
+        budget: {
+          budgetType: "COST",
+          timeUnit: "MONTHLY",
+          budgetLimit: { amount: limit, unit: "USD" },
+        },
+        notificationsWithSubscribers: [50, 100].map((threshold) => ({
+          notification: {
+            notificationType: "ACTUAL",
+            comparisonOperator: "GREATER_THAN",
+            threshold,
+            thresholdType: "PERCENTAGE",
+          },
+          subscribers: [{ subscriptionType: "EMAIL", address: alertEmail }],
+        })),
+      });
     }
     operations.addToResourcePolicy(
       new iam.PolicyStatement({

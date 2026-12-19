@@ -19,8 +19,6 @@ function publishedFiles(root: string, prefix = ""): string[] {
   );
 }
 
-// Cada produto tem cinco arquivos com o mesmo id. A lista guarda só o id do
-// produto para a função não passar do limite de 10 KB do CloudFront.
 export const productFamilies = [
   (id: string) => `/produto-${id}.html`,
   (id: string) => `/assets/images/og/${id}.jpg`,

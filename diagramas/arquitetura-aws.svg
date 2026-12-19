@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1060" viewBox="0 0 1480 1060" role="img" aria-labelledby="t d">
+<svg xmlns="http://www.w3.org/2000/svg" width="1480" height="1280" viewBox="0 0 1480 1280" role="img" aria-labelledby="t d">
 <title id="t">Arquitetura da Trezê Store</title>
-<desc id="d">A borda global serve arquivos do S3 e encaminha a API para a região. A Lambda Commerce lê o catálogo em Products e usa Carts, Reviews e Orders. Pedidos gravados em Orders seguem pelo Stream, Lambda publicadora, EventBridge, SQS e Lambda processadora. Há destinos de falha distintos e alertas em SNS. A publicação envia arquivos ao S3 e invalida o cache do CloudFront.</desc>
+<desc id="d">A borda global serve arquivos do S3 e encaminha a API para a região. A Lambda Commerce lê o catálogo em Products e usa Carts, Reviews e Orders. Pedidos gravados em Orders seguem pelo Stream, Lambda publicadora, EventBridge, SQS e Lambda processadora. Há destinos de falha distintos, alertas em SNS e um orçamento mensal com aviso por e-mail. A publicação envia arquivos ao S3 e invalida o cache do CloudFront. A Lambda Commerce consulta a base de conhecimento do Bedrock na busca e no chat, que passa pelo guardrail. No deploy, a Lambda KnowledgeSync grava os documentos do catálogo no S3 e pede a ingestão.</desc>
 <defs>
 <marker id="a-front" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#00636e"/></marker>
 <marker id="a-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5146a1"/></marker>
@@ -9,14 +9,19 @@
 <marker id="a-ops" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#39556e"/></marker>
 <marker id="a-alert" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#315c43"/></marker>
 </defs>
-<rect width="1480" height="1060" fill="#edf1f4"/>
+<rect width="1480" height="1280" fill="#edf1f4"/>
 <rect width="1480" height="62" fill="#142c3d"/>
 <g font-family="system-ui,Segoe UI,Arial,sans-serif">
 <text x="24" y="42" font-size="32" fill="#ffffff" font-weight="700" text-anchor="start">Arquitetura da Trezê Store</text>
 <rect x="24" y="242" width="256" height="181" rx="14" fill="#edf7f7" stroke="#c4dbdf" stroke-width="2"/>
 <text x="90" y="266" font-size="17" fill="#344b5c" font-weight="700" text-anchor="start">Borda global</text>
-<rect x="313" y="78" width="1135" height="951" rx="14" fill="#f7f9fb" stroke="#c9d3dc" stroke-width="2"/>
+<rect x="313" y="78" width="1135" height="1172" rx="14" fill="#f7f9fb" stroke="#c9d3dc" stroke-width="2"/>
 <text x="1431" y="102" font-size="17" fill="#344b5c" font-weight="700" text-anchor="end">Região AWS · us-east-1</text>
+<polyline id="edge-ia" points="840,396 840,410 326,410 326,1072 995,1072 995,1120" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-data)"/>
+<polyline id="edge-write" points="562,1163 592,1163" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-data)"/>
+<polyline id="edge-ingest" points="777,1163 807,1163" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-data)"/>
+<polyline id="edge-guard" points="1182,1163 1222,1163" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-data)"/>
+<text x="337" y="1104" font-size="16" fill="#5146a1" font-weight="700" text-anchor="start">05  IA</text>
 <polyline id="edge-0" points="64,175 64,280" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-front)"/>
 <polyline id="edge-1" points="258,302 451,302 451,264 549,264" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-front)"/>
 <polyline id="edge-2" points="258,362 549,362" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-front)"/>
@@ -130,10 +135,31 @@
 <g id="n-cw"><rect x="801" y="899" width="190" height="86" rx="9" fill="#ffffff" stroke="#315c43" stroke-width="1.6"/>
 <text x="812" y="925" font-size="16.5" fill="#315c43" font-weight="700" text-anchor="start">CloudWatch</text>
 <text x="812" y="947" font-size="15" fill="#243441" font-weight="400" text-anchor="start">7 alarmes na stack</text>
+<text x="812" y="966" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Orçamento mensal</text>
 </g>
 <g id="n-sns"><rect x="1055" y="899" width="235" height="86" rx="9" fill="#ffffff" stroke="#315c43" stroke-width="1.6"/>
 <text x="1066" y="925" font-size="16.5" fill="#315c43" font-weight="700" text-anchor="start">SNS · alertas</text>
 <text x="1066" y="947" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Alarmes do CloudWatch</text>
 <text x="1066" y="966" font-size="15" fill="#243441" font-weight="400" text-anchor="start">S3: criação de objeto</text>
+</g>
+<g id="n-kbsync"><rect x="337" y="1120" width="225" height="86" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
+<text x="348" y="1146" font-size="15" fill="#5146a1" font-weight="700" text-anchor="start">Lambda KnowledgeSync</text>
+<text x="348" y="1168" font-size="15" fill="#243441" font-weight="400" text-anchor="start">quando o catálogo muda</text>
+<text x="348" y="1188" font-size="15" fill="#243441" font-weight="400" text-anchor="start">grava e espera a ingestão</text>
+</g>
+<g id="n-kbdocs"><rect x="592" y="1120" width="185" height="86" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
+<text x="603" y="1146" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">S3 · documentos</text>
+<text x="603" y="1168" font-size="15" fill="#243441" font-weight="400" text-anchor="start">um .md por produto</text>
+<text x="603" y="1188" font-size="15" fill="#243441" font-weight="400" text-anchor="start">e as regras da loja</text>
+</g>
+<g id="n-kb"><rect x="807" y="1120" width="375" height="86" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
+<text x="818" y="1146" font-size="15" fill="#5146a1" font-weight="700" text-anchor="start">Amazon Bedrock · base de conhecimento</text>
+<text x="818" y="1168" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Retrieve · RetrieveAndGenerate</text>
+<text x="818" y="1188" font-size="15" fill="#243441" font-weight="400" text-anchor="start">S3 Vectors · resposta no Nova Lite</text>
+</g>
+<g id="n-guard"><rect x="1222" y="1120" width="200" height="86" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
+<text x="1233" y="1146" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">Bedrock · guardrail</text>
+<text x="1233" y="1168" font-size="15" fill="#243441" font-weight="400" text-anchor="start">conteúdo · dado pessoal</text>
+<text x="1233" y="1188" font-size="15" fill="#243441" font-weight="400" text-anchor="start">bloqueia e mascara</text>
 </g>
 </g></svg>

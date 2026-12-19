@@ -1,18 +1,28 @@
-# Infraestrutura CDK da Trezê
+# Infraestrutura
 
-`bin/treze.ts` resolve ambiente e assets. `lib/treze-stack.ts` declara os recursos e integrações. `test/` valida o template. Execute a partir da raiz: `npm run build:lambda`, `npm --prefix infra run build`, `npm --prefix infra test`, `npm --prefix infra run synth -- --quiet`.
+A stack é escrita em CDK. Rode os comandos a partir da raiz do projeto:
 
-Veja os [comandos de implantação](../README.md#implantação-e-custos). O CDK injeta a URL HTTPS do CloudFront (`StoreUrl`) na lista de origens permitidas para escritas; não há parâmetro manual. A HTTP API atende `/api` e `/api/*` com cache desabilitado e encaminhamento dos dados do visitante, exceto `Host`. O S3 privado atende os arquivos via OAC. O `BucketDeployment` copia a vitrine e aguarda a invalidação. Os testes conferem o template e os pacotes; não provisionam a distribuição nem verificam permissões da conta.
+```bash
+npm --prefix infra ci
+npm --prefix infra test
+npm run prepare:aws
+```
 
-## Cache e erros
+O `npm --prefix infra test` compila o TypeScript e confere o template gerado, sem acessar a AWS. Para publicar, veja [Implantação e custos](../README.md#implantação-e-custos).
 
-A [CloudFront Function de viewer request](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/function-code-choose-purpose.html) roda só no comportamento estático. Para caminhos ausentes do pacote, `GET` devolve o HTML de `404.html` com status 404 e `Cache-Control: no-store`; `HEAD` devolve o mesmo status sem corpo. Para caminhos conhecidos, a requisição segue para o cache e, se necessário, para o S3. O manifesto é gerado a partir da árvore publicada e não transforma falhas de leitura de objetos conhecidos em 404. A síntese verifica o [limite de 10 KB](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html#limits-functions) da função.
+## Arquivos
 
-Não há troca global de status ou corpo: as [configurações de erro da distribuição](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/HTTPStatusCodes.html) só ajustam o TTL mínimo. Mesmo configurado em zero, o [mínimo efetivo para erros vindos do S3 é um segundo](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/custom-error-pages-expiration.html). A API preserva suas respostas; a origem direta `execute-api` continua acessível e a checagem de `Origin` não substitui a autorização por sessão.
+- `bin/treze.ts`: lê conta, região e as opções de contexto (`assistant`, `alertEmail`, `budgetUsd`) e cria a stack.
+- `lib/treze-stack.ts`: CloudFront, S3, API Gateway, Lambdas, DynamoDB, eventos, alarmes e orçamento.
+- `lib/store-assistant.ts`: base de conhecimento, S3 Vectors, guardrail e permissões do Bedrock.
+- `lib/static-not-found.ts`: CloudFront Function que devolve a página 404 para arquivo que não existe.
+- `lib/stream-failure-destination.ts`: bucket que guarda o que o Stream de pedidos não conseguiu processar.
+- `test/`: testes do template.
 
-## Permissões e destinos
+## Decisões
 
-- As Lambdas de negócio têm papéis separados. A Commerce usa operações de item nas tabelas e `Query` nos índices de pedidos. As permissões de [transação do DynamoDB](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis-iam.html) são as das operações componentes (`PutItem` e `UpdateItem` neste caso).
-- O publicador lê o Stream de Orders, filtra `INSERT` de `Order` e escreve no barramento da loja. Se o lote for descartado, o [destino S3](https://docs.aws.amazon.com/lambda/latest/dg/services-dynamodb-errors.html) recebe o registro completo. A role só lista o bucket e grava nele, com `s3:ResourceAccount`. O SNS recebe a notificação da chegada do objeto, não o registro. O alarme `DestinationDeliveryFailures` cobre a falha ao gravar no S3, não a chegada de um objeto.
-- A [DLQ da regra](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html) recebe falhas de entrega ao destino, enquanto a DLQ de processamento recebe mensagens que excedem as tentativas da fila de trabalho. As políticas SQS limitam `SendMessage` do EventBridge à regra e conta esperadas. As ações SNS não entregam e-mail sem inscrição confirmada.
-- O [guia do EventBridge](https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-monitoring.html#eb-metrics) associa `RuleName` sozinho ao barramento padrão e `EventBusName` mais `RuleName` a barramentos customizados clássicos, mas a linha de `InvocationsFailedToBeSentToDlq` lista só `RuleName`. O template mantém as duas dimensões para a regra customizada. O teste local verifica a configuração, não a série publicada. Confirme a combinação em ambiente isolado com uma falha controlada; a métrica só é publicada quando não é zero, então ausência em operação normal não prova que o alarme funciona.
+- O site fica num bucket privado e só o CloudFront lê, pela OAC. `/api` e `/api/*` passam sem cache para a HTTP API.
+- Cada Lambda tem seu papel no IAM, com acesso só às tabelas e ações que usa.
+- O pedido sai da tabela pelo Stream, vai ao EventBridge e chega à fila de processamento. Falha de entrega e falha de processamento caem em filas diferentes, cada uma com alarme.
+- As tabelas têm recuperação point-in-time de 35 dias e cobrança sob demanda.
+- Sem Bedrock na conta, `-c assistant=false` sobe a loja sem nenhum recurso de IA.

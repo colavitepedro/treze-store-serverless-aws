@@ -2,11 +2,16 @@ import { productPath } from "./product-jsonld.js";
 import { attachImageFallback, fetchCatalog, filterCatalog } from "./catalog.js";
 import {
   PRICE_BANDS,
+  SEMANTIC_DELAY_MS,
+  SEMANTIC_MIN_LENGTH,
   SORT_OPTIONS,
   activeFilters,
   filterByPrice,
+  mergeSearchResults,
+  searchKey,
   sortProducts,
 } from "./catalog-view.js";
+import { publicApiRequest } from "./api.js";
 import { escapeHtml } from "./sanitize.js";
 import { formatCurrency } from "./site.js";
 
@@ -16,7 +21,12 @@ const state = {
   category: "",
   price: "",
   sort: "relevance",
+
+  semantic: null,
 };
+
+const semanticCache = new Map();
+let semanticTimer;
 const grid = document.querySelector("[data-product-grid]");
 const count = document.querySelector("[data-result-count]");
 const searchInput = document.querySelector("[data-search]");
@@ -51,16 +61,47 @@ function createProductCard(product) {
 }
 
 function visibleProducts() {
-  return sortProducts(
-    filterByPrice(filterCatalog(state.products, state), state.price),
-    state.sort,
-  );
+  let found = filterCatalog(state.products, state);
+  if (state.semantic && state.semantic.key === searchKey(state.search)) {
+    const inCategory = filterCatalog(state.products, {
+      category: state.category,
+    });
+    found = mergeSearchResults(found, state.semantic.ids, inCategory);
+  }
+  return sortProducts(filterByPrice(found, state.price), state.sort);
+}
+
+function scheduleSemanticSearch() {
+  clearTimeout(semanticTimer);
+  const key = searchKey(state.search);
+  if (key.length < SEMANTIC_MIN_LENGTH) {
+    state.semantic = null;
+    return;
+  }
+  if (semanticCache.has(key)) {
+    state.semantic = { key, ids: semanticCache.get(key) };
+    return;
+  }
+  semanticTimer = setTimeout(async () => {
+    try {
+      const result = await publicApiRequest(
+        `/api/search?q=${encodeURIComponent(key)}`,
+      );
+      const ids =
+        result.mode === "semantica" ? result.products.map((p) => p.id) : [];
+      semanticCache.set(key, ids);
+      if (searchKey(state.search) !== key) return;
+      state.semantic = { key, ids };
+      renderProducts();
+    } catch {}
+  }, SEMANTIC_DELAY_MS);
 }
 
 function clearFilter(key) {
   let control;
   if (key === "search") {
     state.search = "";
+    state.semantic = null;
     control = searchInput;
   }
   if (key === "category") {
@@ -200,6 +241,7 @@ async function init() {
 
 searchInput.addEventListener("input", (event) => {
   state.search = event.target.value;
+  scheduleSemanticSearch();
   renderProducts();
 });
 

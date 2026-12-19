@@ -34,7 +34,9 @@ test("expõe health check para monitoramento da aplicação", async () => {
   const body = await response.json();
 
   assert.equal(response.status, 200);
-  assert.deepEqual(body, { data: { status: "ok", mode: "serverless-local" } });
+  assert.deepEqual(body, {
+    data: { status: "ok", mode: "serverless-local", chat: false },
+  });
 });
 
 test("publica uma Content-Security-Policy restritiva", async () => {

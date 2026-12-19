@@ -8,11 +8,23 @@ export function formatPrice(value) {
   }).format(value);
 }
 
-/**
- * Miolo da página de produto. O mesmo HTML sai no navegador (product.js) e na
- * página estática gerada por scripts/build-product-pages.mjs, para que preço,
- * disponibilidade e ficha técnica estejam no HTML mesmo sem JavaScript.
- */
+function enrichedHtml(product) {
+  const parts = [];
+  if (product.details)
+    parts.push(
+      `<p class="product-detail__more">${escapeHtml(product.details)}</p>`,
+    );
+  if (product.uses?.length)
+    parts.push(
+      `<h2 class="product-detail__subtitle">Bom para</h2><ul class="product-detail__uses">${product.uses.map((use) => `<li>${escapeHtml(use)}</li>`).join("")}</ul>`,
+    );
+  if (product.faq?.length)
+    parts.push(
+      `<h2 class="product-detail__subtitle">Perguntas frequentes</h2><dl class="product-detail__faq">${product.faq.map((item) => `<div><dt>${escapeHtml(item.question)}</dt><dd>${escapeHtml(item.answer)}</dd></div>`).join("")}</dl>`,
+    );
+  return parts.join("\n      ");
+}
+
 export function productDetailHtml(product) {
   const prazo = `${PRODUCTION.leadTimeMinDays} a ${PRODUCTION.leadTimeMaxDays} dias úteis`;
   return `
@@ -40,5 +52,6 @@ export function productDetailHtml(product) {
         <li>Material selecionado para maior durabilidade</li>
         <li>Embalagem com menos desperdício</li>
       </ul>
+      ${enrichedHtml(product)}
     </div>`;
 }

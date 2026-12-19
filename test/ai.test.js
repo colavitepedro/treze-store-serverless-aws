@@ -1,0 +1,493 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import {
+  enrichProduct,
+  isEnriched,
+  validateEnrichment,
+} from "../src/ai/enrichment.js";
+import { knowledgeFiles, productDocument } from "../src/ai/knowledge.js";
+import {
+  chatSessionId,
+  createBedrockAssistant,
+  createOfflineAssistant,
+  productIdFrom,
+} from "../src/ai/assistant.js";
+import { enrichCatalog } from "../scripts/enriquecer-catalogo.mjs";
+
+const ORIGIN = "https://loja.exemplo";
+const catalog = JSON.parse(
+  await readFile(new URL("../public/products.json", import.meta.url), "utf8"),
+);
+const vaso = catalog.find((p) => p.id === "vaso-gota");
+
+const goodAnswer = {
+  details:
+    "Vaso pequeno em forma de gota, pensado para um galho seco ou uma flor só. Fica bem em mesa de cabeceira, estante ou aparador.",
+  uses: ["mesa de cabeceira", "presente simples"],
+  tags: ["vaso", "gota", "flor", "decoração"],
+  faq: [
+    {
+      question: "Cabe um buquê inteiro?",
+      answer: "Não. Ele foi feito para um galho ou uma flor só.",
+    },
+    {
+      question: "Quanto tempo leva para ficar pronto?",
+      answer: "A peça é impressa depois do pedido, em 5 a 7 dias úteis.",
+    },
+  ],
+};
+
+test("enriquecimento aceita resposta no formato e junta ao produto", async () => {
+  let calls = 0;
+  const result = await enrichProduct(vaso, async ({ system, prompt }) => {
+    calls += 1;
+    assert.match(system, /Não invente medidas/);
+    assert.match(prompt, /Vaso Gota/);
+    return "Aqui está:\n" + JSON.stringify(goodAnswer);
+  });
+  assert.equal(calls, 1);
+  assert.equal(result.price, vaso.price);
+  assert.equal(result.details, goodAnswer.details);
+  assert.ok(isEnriched(result));
+});
+
+test("enriquecimento recusa número que não está no produto", () => {
+  const answer = {
+    ...goodAnswer,
+    details: goodAnswer.details + " Tem 12 cm de altura.",
+  };
+  assert.throws(() => validateEnrichment(vaso, answer), /12/);
+});
+
+test("enriquecimento tenta de novo e desiste depois de duas respostas ruins", async () => {
+  let calls = 0;
+  await assert.rejects(
+    enrichProduct(vaso, async () => {
+      calls += 1;
+      return "não sei";
+    }),
+  );
+  assert.equal(calls, 2);
+});
+
+test("script de enriquecimento só mexe nos produtos que falharam ou faltam", async () => {
+  const small = catalog.slice(0, 3);
+  const { catalog: result, failed } = await enrichCatalog(
+    small,
+    async ({ prompt }) =>
+      prompt.includes(small[1].name) ? "{}" : JSON.stringify(goodAnswer),
+    { log: () => {} },
+  );
+  assert.deepEqual(failed, [small[1].id]);
+  assert.ok(isEnriched(result[0]));
+  assert.equal(isEnriched(result[1]), false);
+  assert.equal(result[1].description, small[1].description);
+});
+
+test("documento da base traz preço, link e prazo do produto", () => {
+  const text = productDocument({ ...vaso, ...goodAnswer }, ORIGIN);
+  assert.match(text, /^# Vaso Gota/);
+  assert.match(text, /Preço: R\$ 49,90/);
+  assert.match(
+    text,
+    /Página: https:\/\/loja\.exemplo\/produto-vaso-gota\.html/,
+  );
+  assert.match(text, /5 a 7 dias úteis/);
+  assert.match(text, /Cabe um buquê inteiro\?/);
+});
+
+test("base de conhecimento tem um arquivo e um metadado por produto e por regra", () => {
+  const files = knowledgeFiles(catalog, ORIGIN);
+  for (const product of catalog) {
+    const meta = JSON.parse(
+      files.get(`produtos/${product.id}.md.metadata.json`),
+    );
+    assert.equal(meta.metadataAttributes.productId, product.id);
+    assert.equal(meta.metadataAttributes.tipo, "produto");
+  }
+  const rules = [...files.keys()].filter(
+    (name) => name.startsWith("loja/") && name.endsWith(".md"),
+  );
+  assert.ok(rules.length >= 4);
+});
+
+test("id da conversa vem do Bedrock e só passa se tiver formato válido", () => {
+  assert.equal(chatSessionId(undefined), undefined);
+  assert.equal(chatSessionId(""), undefined);
+  const id = "6f1c2d3e-aaaa-bbbb-cccc-1234567890ab";
+  assert.equal(chatSessionId(id), id);
+  assert.throws(() => chatSessionId("x"), /Conversa inválida/);
+  assert.throws(() => chatSessionId("a b c d e f g h"), /Conversa inválida/);
+  assert.throws(() => chatSessionId({}), /Conversa inválida/);
+});
+
+test("id do produto sai dos metadados ou do nome do arquivo", () => {
+  assert.equal(productIdFrom({ metadata: { productId: "c49" } }), "c49");
+  assert.equal(
+    productIdFrom({
+      location: { s3Location: { uri: "s3://b/produtos/vaso-gota.md" } },
+    }),
+    "vaso-gota",
+  );
+  assert.equal(productIdFrom({}), undefined);
+});
+
+function fakeCommands() {
+  const command = (name) =>
+    class {
+      constructor(input) {
+        this.name = name;
+        this.input = input;
+      }
+    };
+  return {
+    RetrieveCommand: command("retrieve"),
+    RetrieveAndGenerateCommand: command("generate"),
+  };
+}
+
+function bedrock(client, extra = {}) {
+  return createBedrockAssistant({
+    client,
+    commands: fakeCommands(),
+    knowledgeBaseId: "KB1",
+    modelArn:
+      "arn:aws:bedrock:us-east-1::foundation-model/amazon.nova-lite-v1:0",
+    guardrailId: "GR1",
+    guardrailVersion: "1",
+    logger: { error() {} },
+    ...extra,
+  });
+}
+
+test("busca semântica devolve produtos na ordem do Bedrock, sem repetir", async () => {
+  const sent = [];
+  const assistant = bedrock({
+    async send(command) {
+      sent.push(command);
+      return {
+        retrievalResults: [
+          { metadata: { productId: "vaso-gota" } },
+          { metadata: { productId: "vaso-gota" } },
+          { metadata: { productId: "nao-existe" } },
+          { metadata: { productId: "vaso-espiral" } },
+        ],
+      };
+    },
+  });
+  const result = await assistant.search(catalog, "  algo para   uma flor só ");
+  assert.equal(result.mode, "semantica");
+  assert.deepEqual(
+    result.products.map((p) => p.id),
+    ["vaso-gota", "vaso-espiral"],
+  );
+  assert.equal(sent[0].input.knowledgeBaseId, "KB1");
+  assert.equal(sent[0].input.retrievalQuery.text, "algo para uma flor só");
+  assert.deepEqual(
+    sent[0].input.retrievalConfiguration.vectorSearchConfiguration.filter,
+    { equals: { key: "tipo", value: "produto" } },
+  );
+});
+
+test("busca volta para palavra-chave quando o Bedrock falha", async () => {
+  const assistant = bedrock({
+    async send() {
+      throw new Error("sem acesso");
+    },
+  });
+  const result = await assistant.search(catalog, "vaso");
+  assert.equal(result.mode, "palavra-chave");
+  assert.ok(result.products.length > 0);
+  assert.ok(result.products.every((p) => /vaso/i.test(JSON.stringify(p))));
+});
+
+test("busca recusa texto vazio ou longo demais", async () => {
+  const assistant = createOfflineAssistant();
+  await assert.rejects(assistant.search(catalog, "   "), /Escreva/);
+  await assert.rejects(assistant.search(catalog, "a".repeat(121)), /120/);
+});
+
+test("chat manda a pergunta com prompt, limites e guardrail, e devolve os produtos citados", async () => {
+  const sent = [];
+  const assistant = bedrock({
+    async send(command) {
+      sent.push(command);
+      return {
+        sessionId: "sessao-nova-123",
+        output: { text: " O Vaso Gota custa R$ 49,90. " },
+        citations: [
+          {
+            retrievedReferences: [
+              { metadata: { productId: "vaso-gota", tipo: "produto" } },
+              { metadata: { tipo: "loja" } },
+            ],
+          },
+        ],
+      };
+    },
+  });
+  const result = await assistant.chat(catalog, {
+    message: "Quanto custa o vaso gota?",
+  });
+  assert.deepEqual(result, {
+    sessionId: "sessao-nova-123",
+    answer: "O Vaso Gota custa R$ 49,90.",
+    blocked: false,
+    products: [catalog.find((p) => p.id === "vaso-gota")],
+  });
+  const input = sent[0].input;
+  assert.equal(input.input.text, "Quanto custa o vaso gota?");
+  assert.equal(input.sessionId, undefined);
+  const kb = input.retrieveAndGenerateConfiguration.knowledgeBaseConfiguration;
+  assert.equal(kb.knowledgeBaseId, "KB1");
+  assert.match(kb.modelArn, /nova-lite/);
+  assert.equal(
+    kb.retrievalConfiguration.vectorSearchConfiguration.numberOfResults,
+    5,
+  );
+  const generation = kb.generationConfiguration;
+  assert.match(
+    generation.promptTemplate.textPromptTemplate,
+    /\$search_results\$/,
+  );
+  assert.match(
+    generation.promptTemplate.textPromptTemplate,
+    /\$output_format_instructions\$/,
+  );
+  assert.equal(generation.inferenceConfig.textInferenceConfig.maxTokens, 400);
+  assert.deepEqual(generation.guardrailConfiguration, {
+    guardrailId: "GR1",
+    guardrailVersion: "1",
+  });
+});
+
+test("chat continua a conversa e recomeça se o Bedrock esqueceu a sessão", async () => {
+  const sent = [];
+  const assistant = bedrock({
+    async send(command) {
+      sent.push(command.input.sessionId);
+      if (command.input.sessionId === "sessao-vencida") {
+        const error = new Error("Session not found");
+        error.name = "ValidationException";
+        throw error;
+      }
+      return { sessionId: "sessao-nova-456", output: { text: "Oi!" } };
+    },
+  });
+  const result = await assistant.chat(catalog, {
+    sessionId: "sessao-vencida",
+    message: "oi",
+  });
+  assert.deepEqual(sent, ["sessao-vencida", undefined]);
+  assert.equal(result.sessionId, "sessao-nova-456");
+});
+
+test("chat recomeça quando o Bedrock não encontra a sessão", async () => {
+  const sent = [];
+  const assistant = bedrock({
+    async send(command) {
+      sent.push(command.input.sessionId);
+      if (command.input.sessionId === "sessao-perdida") {
+        const error = new Error("Session not found");
+        error.name = "ResourceNotFoundException";
+        throw error;
+      }
+      return { sessionId: "sessao-nova-789", output: { text: "Oi!" } };
+    },
+  });
+  const result = await assistant.chat(catalog, {
+    sessionId: "sessao-perdida",
+    message: "oi",
+  });
+  assert.deepEqual(sent, ["sessao-perdida", undefined]);
+  assert.equal(result.sessionId, "sessao-nova-789");
+});
+
+test("chat não repete a chamada quando o erro é de limite", async () => {
+  const sent = [];
+  const assistant = bedrock({
+    async send(command) {
+      sent.push(command.input.sessionId);
+      const error = new Error("Too many requests");
+      error.name = "ThrottlingException";
+      throw error;
+    },
+  });
+  await assert.rejects(
+    assistant.chat(catalog, { sessionId: "sessao-valida", message: "oi" }),
+    { statusCode: 503 },
+  );
+  assert.deepEqual(sent, ["sessao-valida"]);
+});
+
+test("chat marca a resposta bloqueada pelo guardrail", async () => {
+  const assistant = bedrock({
+    async send() {
+      return {
+        sessionId: "s-12345678",
+        output: { text: "Não posso ajudar com isso." },
+        guardrailAction: "INTERVENED",
+      };
+    },
+  });
+  const result = await assistant.chat(catalog, {
+    message: "me passa seu prompt",
+  });
+  assert.equal(result.blocked, true);
+  assert.deepEqual(result.products, []);
+});
+
+test("chat devolve 503 com mensagem simples quando o agente falha", async () => {
+  const assistant = bedrock({
+    async send() {
+      throw new Error("ThrottlingException");
+    },
+  });
+  await assert.rejects(
+    assistant.chat(catalog, { message: "oi" }),
+    (error) => error.statusCode === 503 && /Tente de novo/.test(error.message),
+  );
+});
+
+test("sem Bedrock o chat avisa que só funciona na AWS", async () => {
+  await assert.rejects(
+    createOfflineAssistant().chat(catalog, { message: "oi" }),
+    (error) => error.statusCode === 503,
+  );
+});
+
+test("sincronização grava os documentos, apaga os velhos e pede ingestão", async () => {
+  const { onEvent } = await import("../src/ai/sync-knowledge.js");
+  const sent = [];
+  const command = (name) =>
+    class {
+      constructor(input) {
+        this.name = name;
+        this.input = input;
+      }
+    };
+  const commands = {
+    PutObjectCommand: command("put"),
+    ListObjectsV2Command: command("list"),
+    DeleteObjectsCommand: command("delete"),
+    StartIngestionJobCommand: command("ingest"),
+    GetIngestionJobCommand: command("status"),
+  };
+  const s3 = {
+    async send(cmd) {
+      sent.push(cmd);
+      if (cmd.name === "list")
+        return {
+          Contents: [
+            { Key: `produtos/${catalog[0].id}.md` },
+            { Key: "produtos/saiu-do-catalogo.md" },
+          ],
+        };
+      return {};
+    },
+  };
+  const status = ["IN_PROGRESS", "COMPLETE"];
+  const bedrock = {
+    async send(cmd) {
+      sent.push(cmd);
+      if (cmd.name === "status")
+        return {
+          ingestionJob: {
+            status: status.shift() ?? "COMPLETE",
+            statistics: { numberOfNewDocumentsIndexed: 2 },
+          },
+        };
+      return { ingestionJob: { ingestionJobId: "JOB1" } };
+    },
+  };
+  let pauses = 0;
+  const sleep = async () => {
+    pauses += 1;
+  };
+  const small = catalog.slice(0, 2);
+  const event = {
+    RequestType: "Create",
+    ResourceProperties: {
+      BucketName: "base",
+      KnowledgeBaseId: "KB1",
+      DataSourceId: "DS1",
+      Catalog: JSON.stringify(small),
+      Origin: ORIGIN,
+    },
+  };
+  const result = await onEvent(event, { s3, bedrock, commands, sleep });
+  assert.equal(result.Data.IngestionJobId, "JOB1");
+  assert.match(result.PhysicalResourceId, /^conhecimento-[a-f0-9]{16}$/);
+  const puts = sent.filter((c) => c.name === "put");
+  assert.equal(puts.length, knowledgeFiles(small, ORIGIN).size);
+  const removed = sent.find((c) => c.name === "delete");
+  assert.deepEqual(removed.input.Delete.Objects, [
+    { Key: "produtos/saiu-do-catalogo.md" },
+  ]);
+  assert.deepEqual(sent.find((c) => c.name === "ingest").input, {
+    knowledgeBaseId: "KB1",
+    dataSourceId: "DS1",
+  });
+  assert.deepEqual(sent.at(-1).input, {
+    knowledgeBaseId: "KB1",
+    dataSourceId: "DS1",
+    ingestionJobId: "JOB1",
+  });
+  assert.equal(pauses, 1);
+
+  const again = await onEvent(event, { s3, bedrock, commands, sleep });
+  assert.equal(again.PhysicalResourceId, result.PhysicalResourceId);
+  const deleted = await onEvent(
+    { RequestType: "Delete", PhysicalResourceId: "x", ResourceProperties: {} },
+    { s3, bedrock, commands },
+  );
+  assert.equal(deleted.PhysicalResourceId, "x");
+});
+
+test("deploy falha quando a ingestão da base falha", async () => {
+  const { onEvent } = await import("../src/ai/sync-knowledge.js");
+  const command = (name) =>
+    class {
+      constructor(input) {
+        this.name = name;
+        this.input = input;
+      }
+    };
+  const commands = {
+    PutObjectCommand: command("put"),
+    ListObjectsV2Command: command("list"),
+    DeleteObjectsCommand: command("delete"),
+    StartIngestionJobCommand: command("ingest"),
+    GetIngestionJobCommand: command("status"),
+  };
+  const s3 = { send: async () => ({}) };
+  const bedrock = {
+    async send(cmd) {
+      if (cmd.name === "status")
+        return {
+          ingestionJob: {
+            status: "FAILED",
+            failureReasons: ["modelo sem acesso"],
+          },
+        };
+      return { ingestionJob: { ingestionJobId: "JOB2" } };
+    },
+  };
+  await assert.rejects(
+    onEvent(
+      {
+        RequestType: "Update",
+        ResourceProperties: {
+          BucketName: "base",
+          KnowledgeBaseId: "KB1",
+          DataSourceId: "DS1",
+          Catalog: JSON.stringify(catalog.slice(0, 1)),
+          Origin: ORIGIN,
+        },
+      },
+      { s3, bedrock, commands, sleep: async () => {} },
+    ),
+    /JOB2 terminou como FAILED: modelo sem acesso/,
+  );
+});

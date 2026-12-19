@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="612" viewBox="0 0 1400 612" role="img" aria-labelledby="bt bd">
+<title id="bt">Busca e atendimento da Trezê Store</title>
+<desc id="bd">O navegador fala com a API, que chama o Bedrock a partir da Lambda Commerce. A base de conhecimento do Bedrock guarda os vetores no S3 Vectors, o Nova Lite gera a resposta e o guardrail filtra conteúdo e dado pessoal. No deploy, o recurso Sync roda a Lambda KnowledgeSync, que grava os documentos do catálogo no S3, pede a ingestão e espera ela terminar. Sem Bedrock, a busca cai para o filtro por texto e o botão de atendimento não aparece.</desc>
+<defs>
+<marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#00636e"/></marker>
+<marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5146a1"/></marker>
+<marker id="a-slate" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#39556e"/></marker>
+</defs>
+<rect width="1400" height="612" fill="#edf1f4"/>
+<rect width="1400" height="62" fill="#142c3d"/>
+<g font-family="system-ui,Segoe UI,Arial,sans-serif">
+<text x="24" y="42" font-size="30" fill="#ffffff" font-weight="700" text-anchor="start">Busca e atendimento da Trezê Store</text>
+<rect x="313" y="78" width="1063" height="492" rx="14" fill="#f7f9fb" stroke="#c9d3dc" stroke-width="2"/>
+<text x="1362" y="102" font-size="17" fill="#344b5c" font-weight="700" text-anchor="end">Região AWS · us-east-1</text>
+<polyline id="edge-browser" points="258,149 350,149" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-teal)"/>
+<polyline id="edge-api" points="530,149 580,149" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-teal)"/>
+<polyline id="edge-ask" points="860,149 910,149" fill="none" stroke="#00636e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-teal)"/>
+<polyline id="edge-guard" points="1010,192 1010,250" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-violet)"/>
+<polyline id="edge-model" points="1235,192 1235,250" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-violet)"/>
+<polyline id="edge-answer" points="910,292 885,292 885,176 860,176" fill="none" stroke="#5146a1" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-violet)"/>
+<polyline id="edge-text" points="720,192 720,270" fill="none" stroke="#39556e" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="7 5" marker-end="url(#a-slate)"/>
+<polyline id="edge-catalog" points="530,472 580,472" fill="none" stroke="#39556e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-slate)"/>
+<polyline id="edge-sync" points="860,472 900,472" fill="none" stroke="#39556e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-slate)"/>
+<polyline id="edge-docs" points="1120,472 1155,472" fill="none" stroke="#39556e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-slate)"/>
+<polyline id="edge-ingest" points="1330,472 1352,472 1352,149 1330,149" fill="none" stroke="#39556e" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#a-slate)"/>
+<text x="730" y="232" font-size="13" fill="#39556e" font-weight="400" text-anchor="start">falha ou desligado</text>
+<text x="894" y="230" font-size="13" fill="#5146a1" font-weight="400" text-anchor="start">resposta</text>
+<text x="1364" y="330" font-size="13" fill="#39556e" font-weight="400" text-anchor="middle" transform="rotate(-90 1364 330)">ingestão</text>
+<g id="n-browser"><rect x="46" y="106" width="212" height="86" rx="9" fill="#ffffff" stroke="#00636e" stroke-width="1.6"/>
+<text x="57" y="132" font-size="16.5" fill="#00636e" font-weight="700" text-anchor="start">Navegador</text>
+<text x="57" y="154" font-size="15" fill="#243441" font-weight="400" text-anchor="start">busca por sentido</text>
+<text x="57" y="174" font-size="15" fill="#243441" font-weight="400" text-anchor="start">e botão de atendimento</text>
+</g>
+<g id="note-off"><rect x="46" y="300" width="212" height="148" rx="9" fill="#ffffff" stroke="#c9d3dc" stroke-width="1.6"/>
+<text x="57" y="328" font-size="16.5" fill="#344b5c" font-weight="700" text-anchor="start">Sem Bedrock</text>
+<text x="57" y="352" font-size="14" fill="#243441" font-weight="400" text-anchor="start">A busca cai para texto</text>
+<text x="57" y="372" font-size="14" fill="#243441" font-weight="400" text-anchor="start">e o botão do chat não</text>
+<text x="57" y="392" font-size="14" fill="#243441" font-weight="400" text-anchor="start">aparece. Desligue no</text>
+<text x="57" y="412" font-size="14" fill="#243441" font-weight="400" text-anchor="start">deploy com a opção</text>
+<text x="57" y="432" font-size="14" fill="#243441" font-weight="400" text-anchor="start">assistant=false.</text>
+</g>
+<g id="n-api"><rect x="350" y="106" width="180" height="86" rx="9" fill="#ffffff" stroke="#00636e" stroke-width="1.6"/>
+<text x="361" y="132" font-size="16.5" fill="#00636e" font-weight="700" text-anchor="start">API Gateway</text>
+<text x="361" y="154" font-size="15" fill="#243441" font-weight="400" text-anchor="start">/api/search</text>
+<text x="361" y="174" font-size="15" fill="#243441" font-weight="400" text-anchor="start">/api/chat</text>
+</g>
+<g id="n-commerce"><rect x="580" y="106" width="280" height="86" rx="9" fill="#ffffff" stroke="#00636e" stroke-width="1.6"/>
+<text x="591" y="132" font-size="16.5" fill="#00636e" font-weight="700" text-anchor="start">Lambda Commerce</text>
+<text x="591" y="154" font-size="15" fill="#243441" font-weight="400" text-anchor="start">busca por sentido e chat</text>
+<text x="591" y="174" font-size="15" fill="#243441" font-weight="400" text-anchor="start">sem Bedrock: chat responde 503</text>
+</g>
+<g id="n-kb"><rect x="910" y="106" width="420" height="86" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
+<text x="921" y="132" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">Amazon Bedrock · base de conhecimento</text>
+<text x="921" y="154" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Retrieve e RetrieveAndGenerate</text>
+<text x="921" y="174" font-size="15" fill="#243441" font-weight="400" text-anchor="start">S3 Vectors · 512 dimensões</text>
+</g>
+<g id="n-guard"><rect x="910" y="250" width="200" height="84" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
+<text x="921" y="276" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">Guardrail</text>
+<text x="921" y="298" font-size="15" fill="#243441" font-weight="400" text-anchor="start">conteúdo · dado pessoal</text>
+<text x="921" y="318" font-size="15" fill="#243441" font-weight="400" text-anchor="start">bloqueia e mascara</text>
+</g>
+<g id="n-model"><rect x="1140" y="250" width="190" height="84" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
+<text x="1151" y="276" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">Amazon Nova Lite</text>
+<text x="1151" y="298" font-size="15" fill="#243441" font-weight="400" text-anchor="start">geração da resposta</text>
+<text x="1151" y="318" font-size="15" fill="#243441" font-weight="400" text-anchor="start">até 400 tokens</text>
+</g>
+<g id="n-text"><rect x="580" y="270" width="280" height="84" rx="9" fill="#ffffff" stroke="#39556e" stroke-width="1.6"/>
+<text x="591" y="296" font-size="16.5" fill="#39556e" font-weight="700" text-anchor="start">Busca por texto</text>
+<text x="591" y="318" font-size="15" fill="#243441" font-weight="400" text-anchor="start">filtro do catálogo</text>
+<text x="591" y="338" font-size="15" fill="#243441" font-weight="400" text-anchor="start">quando o Bedrock falha</text>
+</g>
+<g id="n-seed"><rect x="350" y="430" width="180" height="84" rx="9" fill="#ffffff" stroke="#39556e" stroke-width="1.6"/>
+<text x="361" y="456" font-size="16.5" fill="#39556e" font-weight="700" text-anchor="start">products.json</text>
+<text x="361" y="478" font-size="15" fill="#243441" font-weight="400" text-anchor="start">catálogo do deploy</text>
+</g>
+<g id="n-deploy"><rect x="580" y="430" width="280" height="84" rx="9" fill="#ffffff" stroke="#39556e" stroke-width="1.6"/>
+<text x="591" y="456" font-size="16.5" fill="#39556e" font-weight="700" text-anchor="start">Recurso Sync</text>
+<text x="591" y="478" font-size="15" fill="#243441" font-weight="400" text-anchor="start">roda quando o catálogo</text>
+<text x="591" y="498" font-size="15" fill="#243441" font-weight="400" text-anchor="start">ou o código mudam</text>
+</g>
+<g id="n-sync"><rect x="900" y="430" width="220" height="84" rx="9" fill="#ffffff" stroke="#39556e" stroke-width="1.6"/>
+<text x="911" y="456" font-size="14.5" fill="#39556e" font-weight="700" text-anchor="start">Lambda KnowledgeSync</text>
+<text x="911" y="478" font-size="15" fill="#243441" font-weight="400" text-anchor="start">grava os documentos</text>
+<text x="911" y="498" font-size="15" fill="#243441" font-weight="400" text-anchor="start">e espera a ingestão</text>
+</g>
+<g id="n-docs"><rect x="1155" y="430" width="175" height="84" rx="9" fill="#ffffff" stroke="#39556e" stroke-width="1.6"/>
+<text x="1166" y="456" font-size="16.5" fill="#39556e" font-weight="700" text-anchor="start">S3 · documentos</text>
+<text x="1166" y="478" font-size="15" fill="#243441" font-weight="400" text-anchor="start">um .md por produto</text>
+</g>
+</g></svg>

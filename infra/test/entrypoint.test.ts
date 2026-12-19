@@ -7,7 +7,7 @@ import path from "node:path";
 import vm from "node:vm";
 const exec = promisify(execFile);
 
-test("the real entrypoint synthesizes bundles and assets without inventing an AWS account", async () => {
+test("o ponto de entrada real gera pacotes e assets sem inventar conta AWS", async () => {
   const outdir = await mkdtemp(path.resolve(".test-assets-entry-"));
   try {
     await exec(process.execPath, ["build/bin/treze.js"], {
@@ -40,7 +40,13 @@ test("the real entrypoint synthesizes bundles and assets without inventing an AW
         .filter((r) => r.Type === "AWS::ApiGatewayV2::Route")
         .map((r) => r.Properties.RouteKey)
         .sort(),
-      ["ANY /api", "ANY /api/{proxy+}", "POST /api/orders/lookup"],
+      [
+        "ANY /api",
+        "ANY /api/{proxy+}",
+        "GET /api/search",
+        "POST /api/chat",
+        "POST /api/orders/lookup",
+      ],
     );
     const assets = JSON.parse(
       await readFile(

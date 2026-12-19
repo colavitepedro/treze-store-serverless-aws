@@ -1,0 +1,84 @@
+# Trezê
+
+> Loja brasileira de peças de decoração e utilidades impressas em 3D. Toda peça é feita sob encomenda, com prazo de produção de 5 a 7 dias úteis. Preços em reais.
+
+Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado no site.
+
+## Vasos e Plantas
+
+- [Vasos Esculturais](https://d348vo2cthi5m5.cloudfront.net/produto-vasos-esculturais.html): R$ 89,90. Vaso de paredes onduladas em espiral que desenham sombras finas com a luz da janela. Fica bem sozinho ou ao lado de outras peças da série.
+- [Vaso Espiral](https://d348vo2cthi5m5.cloudfront.net/produto-vaso-espiral.html): R$ 69,90. Vaso de corpo bojudo com gomos que giram da base até a boca. A torção muda de aspecto conforme o ângulo.
+- [Vaso Gota](https://d348vo2cthi5m5.cloudfront.net/produto-vaso-gota.html): R$ 49,90. Vaso pequeno em forma de gota, feito para um galho seco ou uma flor só.
+- [Cachepô em Relevo](https://d348vo2cthi5m5.cloudfront.net/produto-cachepo-relevo.html): R$ 59,90. Copo-cachepô com macaquinhos em relevo por toda a volta. Bom para ervas de cozinha ou cactos pequenos.
+
+## Decoração
+
+- [Escultura Nó Trifólio](https://d348vo2cthi5m5.cloudfront.net/produto-escultura-no-trifolio.html): R$ 79,90. O nó trifólio, figura clássica da matemática, em um laço contínuo e translúcido.
+- [Esfera Voronoi](https://d348vo2cthi5m5.cloudfront.net/produto-esfera-voronoi.html): R$ 64,90. Esfera vazada em células irregulares, que projeta uma rede de sombras quando iluminada de lado.
+- [Árvore Esqueleto](https://d348vo2cthi5m5.cloudfront.net/produto-arvore-esqueleto.html): R$ 49,90. Árvore de galhos retorcidos e sem folhas, em escala de mesa.
+- [Escultura Nó Oito](https://d348vo2cthi5m5.cloudfront.net/produto-escultura-no-oito.html): R$ 119,90. Modelo matemático do complemento do nó em oito: o espaço que sobra em volta do nó vira uma esfera de lâminas curvas.
+- [Arandela Geodésica](https://d348vo2cthi5m5.cloudfront.net/produto-arandela-geodesica.html): R$ 159,90. Cúpula geodésica de malha fina para lâmpada, que espalha a luz em raios pela parede.
+
+## Natal
+
+- [Casa de Gengibre](https://d348vo2cthi5m5.cloudfront.net/produto-casa-de-gengibre.html): R$ 89,90. Casinha de biscoito de gengibre com telhado nevado e confeitos coloridos na fachada.
+- [Papai Noel](https://d348vo2cthi5m5.cloudfront.net/produto-papai-noel.html): R$ 54,90. Papai Noel de braços abertos sobre uma base redonda, pintado em vermelho e branco.
+- [Trenó do Papai Noel](https://d348vo2cthi5m5.cloudfront.net/produto-treno-do-papai-noel.html): R$ 74,90. Trenó vermelho com esquis curvos e acabamento prateado, para enfeitar a mesa da ceia.
+- [Boneco de Neve](https://d348vo2cthi5m5.cloudfront.net/produto-boneco-de-neve.html): R$ 44,90. Boneco de neve de cartola preta e braços de galho.
+- [Lanterna Bolhas](https://d348vo2cthi5m5.cloudfront.net/produto-lanterna-bolhas.html): R$ 69,90. Lanterna de superfície em bolhas para vela de réchaud, com luz difusa.
+- [Floco de Neve](https://d348vo2cthi5m5.cloudfront.net/produto-floco-de-neve.html): R$ 19,90. Floco de neve vazado de seis pontas para pendurar na árvore ou na janela.
+
+## Cozinha
+
+- [Tigela Ondulada](https://d348vo2cthi5m5.cloudfront.net/produto-tigela-ondulada.html): R$ 64,90. Tigela de borda ondulada para frutas secas, chaves ou miudezas.
+- [Cortador Coração](https://d348vo2cthi5m5.cloudfront.net/produto-cortador-coracao.html): R$ 19,90. Cortador de biscoito em forma de coração.
+- [Cortador Porquinho](https://d348vo2cthi5m5.cloudfront.net/produto-cortador-porquinho.html): R$ 19,90. Cortador de biscoito em forma de porquinho, com focinho e rabinho.
+- [Cortador Árvore de Natal](https://d348vo2cthi5m5.cloudfront.net/produto-cortador-arvore.html): R$ 19,90. Cortador de biscoito em forma de pinheiro para a fornada de fim de ano.
+
+## Bichos
+
+- [Gato se Espreguiçando](https://d348vo2cthi5m5.cloudfront.net/produto-gato-espreguicando.html): R$ 39,90. Gato esticado no meio da espreguiçada, com o rabo para cima.
+- [Axolote Articulado](https://d348vo2cthi5m5.cloudfront.net/produto-axolote-articulado.html): R$ 49,90. Axolote de corpo segmentado que se dobra e balança na mão.
+- [Elefante](https://d348vo2cthi5m5.cloudfront.net/produto-elefante.html): R$ 44,90. Elefante de tromba longa e orelhas grandes, para mesa ou estante.
+- [Polvo](https://d348vo2cthi5m5.cloudfront.net/produto-polvo.html): R$ 39,90. Polvo de tentáculos enrolados nas pontas.
+- [Urso Treliça](https://d348vo2cthi5m5.cloudfront.net/produto-urso-trelica.html): R$ 59,90. Ursinho sentado com o corpo todo em malha vazada.
+- [Gato Sentado](https://d348vo2cthi5m5.cloudfront.net/produto-gato-sentado.html): R$ 44,90. Gato sentado de orelhas em pé, para a estante ou a mesa de trabalho.
+
+## Brinquedos
+
+- [Barco Pop-Pop](https://d348vo2cthi5m5.cloudfront.net/produto-barco-pop-pop.html): R$ 34,90. Barquinho de casco aberto no formato dos antigos barcos pop-pop.
+- [Caminhão Caçamba](https://d348vo2cthi5m5.cloudfront.net/produto-caminhao-cacamba.html): R$ 59,90. Caminhão de caçamba basculante com rodas grandes.
+- [Apito](https://d348vo2cthi5m5.cloudfront.net/produto-apito.html): R$ 14,90. Apito de bolso com argola para cordão.
+- [Rolamento Arco-Íris](https://d348vo2cthi5m5.cloudfront.net/produto-rolamento-arco-iris.html): R$ 29,90. Rolamento de esferas que gira solto na mão, em degradê de cores.
+- [Triquetras Duplas](https://d348vo2cthi5m5.cloudfront.net/produto-triquetras-duplas.html): R$ 34,90. Três triquetras duplas, o nó celta de três laços, em cores diferentes.
+
+## Jogos e Quebra-cabeças
+
+- [Labirinto 10x10](https://d348vo2cthi5m5.cloudfront.net/produto-labirinto-10x10.html): R$ 34,90. Labirinto quadrado de dez por dez casas para percorrer com o dedo ou uma bolinha.
+- [Labirinto 8x8](https://d348vo2cthi5m5.cloudfront.net/produto-labirinto-8x8.html): R$ 29,90. Labirinto quadrado de oito por oito casas, mais rápido de resolver.
+- [Quebra-Cabeça Tartaruga](https://d348vo2cthi5m5.cloudfront.net/produto-quebra-cabeca-tartaruga.html): R$ 39,90. Peças recortadas em forma de tartaruga que se encaixam sem deixar vão.
+- [Bola Quebra-Cabeça](https://d348vo2cthi5m5.cloudfront.net/produto-bola-quebra-cabeca.html): R$ 54,90. Esfera montada com peças que se travam umas nas outras.
+- [Esqueleto de Dinossauro](https://d348vo2cthi5m5.cloudfront.net/produto-esqueleto-dinossauro.html): R$ 69,90. Esqueleto de dinossauro de montar, com as peças encaixadas uma a uma.
+
+## Colecionáveis
+
+- [Mini Barco Benchy](https://d348vo2cthi5m5.cloudfront.net/produto-mini-barco-benchy.html): R$ 29,90. O Benchy, barquinho usado para testar impressoras 3D, em versão de coleção.
+- [Dragão](https://d348vo2cthi5m5.cloudfront.net/produto-dragao.html): R$ 79,90. Dragão de asas abertas sobre uma base redonda.
+- [Canhão do Czar](https://d348vo2cthi5m5.cloudfront.net/produto-canhao-do-czar.html): R$ 69,90. Réplica tátil em miniatura do Canhão do Czar, de Moscou, com as balas ao lado.
+- [Pirâmide Maia](https://d348vo2cthi5m5.cloudfront.net/produto-piramide-maia.html): R$ 59,90. Miniatura da pirâmide de Chichén Itzá, em degraus, com a escadaria central.
+- [Bules de Utah](https://d348vo2cthi5m5.cloudfront.net/produto-bules-de-utah.html): R$ 49,90. Dupla do bule de Utah, modelo clássico da computação gráfica, em cores mescladas.
+
+## Maquetes
+
+- [Celeiro](https://d348vo2cthi5m5.cloudfront.net/produto-celeiro.html): R$ 89,90. Celeiro vermelho de telhado cinza em escala de maquete ferroviária.
+- [Casa de Dois Andares](https://d348vo2cthi5m5.cloudfront.net/produto-casa-de-dois-andares.html): R$ 129,90. Maquete de casa de dois andares com janelas e telhado detalhados.
+- [Mesa e Cadeiras em Miniatura](https://d348vo2cthi5m5.cloudfront.net/produto-mesa-e-cadeiras.html): R$ 49,90. Mesa com duas cadeiras de espaldar em miniatura, para casinha de boneca ou diorama.
+- [Cabine de Sinalização](https://d348vo2cthi5m5.cloudfront.net/produto-cabine-de-sinalizacao.html): R$ 74,90. Cabine de sinalização ferroviária de tijolinho com escada externa, em escala OO.
+- [Fachadas Urbanas](https://d348vo2cthi5m5.cloudfront.net/produto-fachadas-urbanas.html): R$ 99,90. Dois prédios de cidade em miniatura, com janelas e fachadas recortadas.
+
+## Organização
+
+- [Porta-Canetas Vazado](https://d348vo2cthi5m5.cloudfront.net/produto-porta-canetas-vazado.html): R$ 34,90. Porta-canetas em malha cruzada que também serve para pincéis ou escovas.
+- [Cofrinho Porquinho](https://d348vo2cthi5m5.cloudfront.net/produto-cofrinho-porquinho.html): R$ 39,90. Porquinho com fenda nas costas para guardar moedas.
+- [Puxador Engrenagem](https://d348vo2cthi5m5.cloudfront.net/produto-puxador-engrenagem.html): R$ 14,90. Puxador em forma de engrenagem para gaveta, porta de armário ou botão de ajuste.
+- [Caixa Presente](https://d348vo2cthi5m5.cloudfront.net/produto-caixa-presente.html): R$ 44,90. Caixinha com laço que imita um pacote de presente, para guardar mimos.
