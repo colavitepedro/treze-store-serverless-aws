@@ -302,29 +302,6 @@ button,
   width: 100%;
   height: auto;
 }
-.hero__stamp {
-  position: absolute;
-  top: 20px;
-  left: 20px;
-  padding: 9px 13px;
-  border: 1px solid rgba(29, 40, 43, 0.45);
-  border-radius: 8px;
-  background: var(--cream);
-  box-shadow: 0 12px 24px -14px rgba(90, 40, 10, 0.55);
-  font: 500 10.5px var(--mono);
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  transform: rotate(-5deg);
-}
-.hero__art figcaption {
-  position: absolute;
-  right: 20px;
-  bottom: 20px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: #fffaf0;
-  font: 500 12px var(--mono);
-}
 .ribbon {
   margin-block: 0;
   padding: 16px 0;
