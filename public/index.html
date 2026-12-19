@@ -46,7 +46,7 @@
       href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
-    <link rel="preload" as="image" href="/assets/images/castical-orbita.svg" />
+    <link rel="preload" as="image" href="/assets/images/vaso-camadas.svg" />
     <script type="module" src="/assets/js/site.js"></script>
     <script type="module" src="/assets/js/home.js" defer></script>
   </head>
@@ -80,8 +80,10 @@
         </nav>
         <div class="header-actions">
           <a class="header-action" href="#colecao" aria-label="Buscar produtos"
-            >⌕</a
-          >
+            ><svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.7" cy="10.7" r="6.3" />
+              <path d="M15.4 15.4 20 20" /></svg
+          ></a>
           <a
             class="header-action header-action--cart"
             href="/carrinho.html"
@@ -90,7 +92,6 @@
               <path
                 d="M3 4.5h2l1.9 8.7a2 2 0 0 0 2 1.6h7.2a2 2 0 0 0 1.9-1.5L20 7H6"
               />
-              <path d="M8 10h10M8.7 13h9" />
               <circle cx="10" cy="19.5" r="1.2" />
               <circle cx="17" cy="19.5" r="1.2" /></svg
             ><span class="cart-count" data-cart-count hidden>0</span></a
@@ -102,26 +103,54 @@
     <main id="conteudo">
       <section class="hero container">
         <div class="hero__copy">
-          <span class="eyebrow eyebrow--light">Objetos para morar melhor</span>
-          <h1>O que você imagina, a gente dá forma!</h1>
+          <span class="eyebrow eyebrow--dot">Objetos para morar melhor</span>
+          <h1>O que você imagina, a gente dá <em>forma!</em></h1>
           <p>
             Peças autorais impressas em 3D, feitas para ocupar espaços com
             personalidade.
           </p>
-          <a class="button button--light" href="#colecao"
-            >Explorar coleção <span aria-hidden="true">↘</span></a
-          >
+          <div class="hero__actions">
+            <span class="hero__cta">
+              <img
+                class="hero__fio"
+                src="/assets/images/fio.svg"
+                alt=""
+                width="280"
+                height="320"
+              />
+              <a class="button button--dark" href="#colecao"
+                >Explorar coleção
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M4.5 12h14M13 6.6 18.4 12 13 17.4" /></svg
+              ></a>
+            </span>
+            <button class="hero__link" type="button" data-chat-link hidden>
+              Falar sobre uma peça
+            </button>
+          </div>
+          <ul class="hero__notes">
+            <li>Impressão 3D sob encomenda</li>
+            <li>Envio para todo o Brasil</li>
+          </ul>
         </div>
-        <div class="hero__art">
+        <a class="hero__art" href="/produto-vasos-esculturais.html">
+          <span class="hero__stamp">Impresso em camadas</span>
           <img
-            src="/assets/images/castical-orbita.svg"
-            alt="Castiçal Órbita, peça em destaque da Trezê"
+            src="/assets/images/vaso-camadas.svg"
+            alt="Vasos Esculturais, peça em destaque da Trezê"
             width="640"
             height="640"
             fetchpriority="high"
           />
-        </div>
+          <span class="hero__caption"
+            ><strong>Vasos Esculturais</strong><span>R$ 89,90</span></span
+          >
+        </a>
       </section>
+      <p class="ribbon container" aria-hidden="true">
+        Peças autorais<i></i>Impressão 3D<i></i>Sob encomenda<i></i>Envio para
+        todo o Brasil
+      </p>
 
       <section class="intro container" aria-labelledby="intro-title">
         <div>

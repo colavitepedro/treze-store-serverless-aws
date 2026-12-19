@@ -102,7 +102,7 @@ function addChatButton() {
   // No celular o rótulo some pelo CSS, mas o nome acessível continua aqui.
   button.setAttribute("aria-label", "Tirar dúvida");
   button.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v9H8l-4 3v-3H3z"></path></svg><span>Tirar dúvida</span>`;
-  button.addEventListener("click", async () => {
+  const open = async () => {
     button.disabled = true;
     try {
       const { openChat } = await import("./chat.js");
@@ -110,8 +110,14 @@ function addChatButton() {
     } finally {
       button.disabled = false;
     }
-  });
+  };
+  button.addEventListener("click", open);
   document.body.append(button);
+  // Atalhos da página, como o "Falar sobre uma peça" da home, só aparecem com o chat ligado.
+  document.querySelectorAll("[data-chat-link]").forEach((link) => {
+    link.hidden = false;
+    link.addEventListener("click", open);
+  });
 }
 
 updateActiveNavigation();
