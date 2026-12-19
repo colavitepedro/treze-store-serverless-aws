@@ -12,7 +12,7 @@ As duas leem a mesma base de conhecimento: os produtos do catálogo, um document
 ## O caminho de uma pergunta
 
 1. O `npm run deploy` grava `public/products.json` na tabela `Products` e chama o recurso `Sync`.
-2. O recurso `Sync` roda a Lambda `KnowledgeSync`. Ela transforma o catálogo em arquivos (`produtos/<id>.md`, `loja.md` e `catalogo.json`), grava no bucket de documentos, apaga os arquivos de produtos que saíram do catálogo e pede uma ingestão nova ao Bedrock.
+2. O recurso `Sync` roda a Lambda `KnowledgeSync`. Ela transforma o catálogo em um arquivo por produto (`produtos/<id>.md`, com o `tipo` e o id nos metadados ao lado) e um por regra da loja (`loja/<regra>.md`), grava no bucket de documentos, apaga o que saiu do catálogo e pede uma ingestão nova ao Bedrock.
 3. O Bedrock lê os arquivos, gera os vetores com o Titan V2 (512 dimensões) e guarda no S3 Vectors.
 4. Na busca, a API chama o `Retrieve` da base. Na conversa, chama o `RetrieveAndGenerate`, que faz a busca, passa os trechos e a pergunta para o Nova Lite, aplica o guardrail e guarda a conversa.
 
@@ -38,9 +38,9 @@ O recurso `Sync` só roda de novo quando o catálogo ou o endereço da loja muda
 ## Limites do chat
 
 - A pergunta vai até 500 caracteres e a resposta até 400 tokens. Pedido longo, como uma lista de compras inteira, é recusado com uma mensagem clara.
-- A conversa continua por até 10 minutos parada; depois disso o Bedrock esquece a sessão e a próxima mensagem começa outra, sem erro para o cliente. Se o Bedrock recusar um id vencido, a API também começa outra.
-- O chat exige a sessão da loja, como o carrinho. Sem isso a API responde 403.
-- Relógio de limite: 1 mensagem por segundo, com pico de 4, no API Gateway. Acima disso, a API responde 429 e o site pede para esperar.
+- A conversa é guardada pelo Bedrock, não pela loja. Quando o id vencido é recusado, a API abre outra conversa e responde sem erro para o cliente.
+- O chat exige a sessão da loja, como o carrinho: chamada direta sem o cookie recebe 401, e o site cria a sessão antes de enviar.
+- Limite de uso: 1 mensagem por segundo, com pico de 4, no API Gateway. Acima disso, a API responde 429 e o site pede para esperar.
 - O guardrail bloqueia conteúdo ofensivo, tentativa de mudar as regras e dados de cartão e senha. E-mail, telefone, endereço e CPF saem mascarados da pergunta antes de chegar ao modelo.
 - O chat não registra pedido, não consulta pedido e não altera carrinho. Ele só responde. Pedido é assunto do checkout, e a consulta fica na página de pedidos.
 
@@ -58,4 +58,4 @@ O modo local (`npm run dev:aws`) também não tem Bedrock; ele usa a busca por t
 
 ## Custos
 
-A conta está em [docs/custos/README.md](custos/README.md). Em resumo: a base é cobrada por chamada e por GB de documento, os vetores por uso, e o modelo por token. O guardrail cobra por mil caracteres avaliados e costuma pesar mais que o modelo em perguntas curtas. A opção `-c assistant=false` desliga tudo isso de uma vez.
+A conta está em [docs/custos/README.md](custos/README.md). Na prática: a base é cobrada por chamada e por GB de documento, os vetores por uso, e o modelo por token. O guardrail cobra por mil caracteres avaliados e costuma pesar mais que o modelo em perguntas curtas. A opção `-c assistant=false` desliga tudo isso de uma vez.

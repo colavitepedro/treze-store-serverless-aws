@@ -153,7 +153,10 @@ export function createBedrockAssistant({
           result = await send(sessionId);
         } catch (error) {
           // Conversa vencida no Bedrock: começa outra em vez de dar erro.
-          if (!sessionId || error.name !== "ValidationException") throw error;
+          const expired =
+            error.name === "ValidationException" ||
+            error.name === "ResourceNotFoundException";
+          if (!sessionId || !expired) throw error;
           result = await send(undefined);
         }
       } catch (error) {

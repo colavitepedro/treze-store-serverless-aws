@@ -1,6 +1,6 @@
 # Trezê Store
 
-Vitrine de peças impressas em 3D, feita para o Desafio 1 do bootcamp. Dá para buscar produtos, montar um carrinho e acompanhar um pedido de demonstração. A loja não cobra, calcula frete nem reserva estoque.
+Vitrine de peças impressas em 3D, feita para o Desafio 1 do bootcamp; o Desafio 2 trouxe a busca por sentido e o atendimento com o Amazon Bedrock. Dá para buscar produtos, montar um carrinho e acompanhar um pedido de demonstração. A loja não cobra, calcula frete nem reserva estoque.
 
 [Loja publicada](https://d348vo2cthi5m5.cloudfront.net/) · [Enunciado original (PDF)](docs/enunciado-desafio-1.pdf)
 
@@ -71,7 +71,7 @@ npm --prefix infra test
 npm run test:e2e
 ```
 
-O Playwright usa o Google Chrome instalado. Em Linux, pode usar `npx playwright install chromium` e `PW_CHANNEL=chromium npm run test:e2e`. Para usar o Edge, rode `$env:PW_CHANNEL = 'msedge'` no PowerShell ou `export PW_CHANNEL=msedge` no Bash antes de `npm run test:e2e`. A suíte de aplicação cobre regras, contratos HTTP, JSON-LD, páginas de produto, `sitemap.xml` e `robots.txt`; a de infraestrutura lê o template e o pacote do site; a do navegador percorre checkout, histórico e avaliações.
+O Playwright usa o Google Chrome instalado. Em Linux, pode usar `npx playwright install chromium` e `PW_CHANNEL=chromium npm run test:e2e`. Para usar o Edge, rode `$env:PW_CHANNEL = 'msedge'` no PowerShell ou `export PW_CHANNEL=msedge` no Bash antes de `npm run test:e2e`. A suíte de aplicação cobre regras, contratos HTTP, JSON-LD, páginas de produto, `sitemap.xml` e `robots.txt`; a de infraestrutura lê o template e o pacote do site; a do navegador percorre checkout, histórico, avaliações e o atendimento no modo de demonstração.
 
 ## Implantação e custos
 

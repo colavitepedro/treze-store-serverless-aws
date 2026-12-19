@@ -283,6 +283,44 @@ test("chat continua a conversa e recomeça se o Bedrock esqueceu a sessão", asy
   assert.equal(result.sessionId, "sessao-nova-456");
 });
 
+test("chat recomeça quando o Bedrock não encontra a sessão", async () => {
+  const sent = [];
+  const assistant = bedrock({
+    async send(command) {
+      sent.push(command.input.sessionId);
+      if (command.input.sessionId === "sessao-perdida") {
+        const error = new Error("Session not found");
+        error.name = "ResourceNotFoundException";
+        throw error;
+      }
+      return { sessionId: "sessao-nova-789", output: { text: "Oi!" } };
+    },
+  });
+  const result = await assistant.chat(catalog, {
+    sessionId: "sessao-perdida",
+    message: "oi",
+  });
+  assert.deepEqual(sent, ["sessao-perdida", undefined]);
+  assert.equal(result.sessionId, "sessao-nova-789");
+});
+
+test("chat não repete a chamada quando o erro é de limite", async () => {
+  const sent = [];
+  const assistant = bedrock({
+    async send(command) {
+      sent.push(command.input.sessionId);
+      const error = new Error("Too many requests");
+      error.name = "ThrottlingException";
+      throw error;
+    },
+  });
+  await assert.rejects(
+    assistant.chat(catalog, { sessionId: "sessao-valida", message: "oi" }),
+    { statusCode: 503 },
+  );
+  assert.deepEqual(sent, ["sessao-valida"]);
+});
+
 test("chat marca a resposta bloqueada pelo guardrail", async () => {
   const assistant = bedrock({
     async send() {
