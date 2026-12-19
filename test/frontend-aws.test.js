@@ -224,7 +224,7 @@ function checkoutBrowser(t, options = {}) {
   return env;
 }
 
-test("cart remains usable when browser storage is blocked", async (t) => {
+test("o carrinho continua funcionando quando o navegador bloqueia o armazenamento", async (t) => {
   const env = browser(t, { blocked: true });
   globalThis.fetch = async (path) =>
     path === "/api/session" ? reply({}) : reply(cart());
@@ -233,7 +233,7 @@ test("cart remains usable when browser storage is blocked", async (t) => {
   assert.equal(module.getCartSummary().id, "cart-1");
 });
 
-test("private cart requests bootstrap one cookie session and retain structured errors", async (t) => {
+test("o carrinho abre uma sessão por cookie e devolve os erros estruturados", async (t) => {
   const env = browser(t);
   const calls = [];
   globalThis.fetch = async (path, options) => {
@@ -255,7 +255,7 @@ test("private cart requests bootstrap one cookie session and retain structured e
   assert.ok(calls.every((call) => call.credentials === "same-origin"));
 });
 
-test("concurrent cart mutations create one remote cart and never replay presentation cache", async (t) => {
+test("alterações simultâneas criam um só carrinho remoto e não reaproveitam o cache da tela", async (t) => {
   const env = browser(t, {
     initial: {
       "treze-cart-cache": JSON.stringify(cart({ id: "stale-owner" })),
@@ -289,7 +289,7 @@ test("concurrent cart mutations create one remote cart and never replay presenta
   assert.equal(module.getCartSummary().id, "new-cart");
 });
 
-test("cart ownership failure clears stale items and cancels queued mutations", async (t) => {
+test("carrinho de outra sessão limpa os itens antigos e cancela as alterações na fila", async (t) => {
   const env = browser(t, { initial: { "treze-cart-id": "cart-1" } });
   let writes = 0;
   globalThis.fetch = async (path, options = {}) => {
@@ -310,7 +310,7 @@ test("cart ownership failure clears stale items and cancels queued mutations", a
   assert.equal(env.local.getItem("treze-cart-id"), null);
 });
 
-test("missing cart is discarded without restoring cached owner items", async (t) => {
+test("carrinho inexistente é descartado sem restaurar os itens do cache", async (t) => {
   const env = browser(t, {
     initial: {
       "treze-cart-id": "lost",
@@ -430,7 +430,7 @@ test("catálogo indisponível mostra erro e recarrega sem duplicar categorias", 
   assert.equal(env.elements["[data-product-grid]"].children.length, 2);
 });
 
-test("cart conflict refreshes authoritative state but never retries the mutation", async (t) => {
+test("conflito no carrinho recarrega o estado do servidor sem repetir a alteração", async (t) => {
   const env = browser(t, { initial: { "treze-cart-id": "cart-1" } });
   let reads = 0;
   let writes = 0;
@@ -449,7 +449,7 @@ test("cart conflict refreshes authoritative state but never retries the mutation
   assert.equal(writes, 1);
 });
 
-test("checkout preserves confirmed order before an auxiliary cart refresh fails", async (t) => {
+test("o checkout mantém o pedido confirmado mesmo se a atualização do carrinho falhar", async (t) => {
   const env = checkoutBrowser(t);
   let reads = 0;
   globalThis.fetch = async (path) => {
@@ -474,7 +474,7 @@ test("checkout preserves confirmed order before an auxiliary cart refresh fails"
   assert.match(env.elements["[data-order-link]"].href, /order-123456/);
 });
 
-test("checkout blocks duplicate submits and reuses Idempotency-Key after timeout without persisting PII", async (t) => {
+test("o checkout bloqueia envio duplicado e reusa a Idempotency-Key após timeout sem guardar dado pessoal", async (t) => {
   const env = checkoutBrowser(t);
   const attempts = [];
   globalThis.fetch = async (path, options = {}) => {
@@ -521,7 +521,7 @@ const orderSelectors = [
   "[data-order-retry]",
 ];
 
-test("order page shows processing until polling returns received", async (t) => {
+test("a página do pedido mostra processando até a consulta voltar recebido", async (t) => {
   const env = browser(t, {
     selectors: orderSelectors,
     search: "?id=order-123456",
@@ -553,7 +553,7 @@ test("order page shows processing until polling returns received", async (t) => 
   assert.equal(env.timers.size, 0);
 });
 
-test("order polling is bounded, can be retried, and cleans up on pagehide", async (t) => {
+test("a consulta do pedido tem limite, pode ser repetida e para ao sair da página", async (t) => {
   const env = browser(t, {
     selectors: orderSelectors,
     search: "?id=order-123456",
@@ -613,7 +613,7 @@ test("history preserves IDs after 500 and allows a manual retry", async (t) => {
   assert.equal(env.elements["[data-orders-list]"].children.length, 1);
 });
 
-test("history renders real processing status and polls until received without duplicate cards", async (t) => {
+test("o histórico mostra o status real e consulta até recebido sem duplicar cartões", async (t) => {
   const env = browser(t, {
     initial: {
       "treze-order-history": JSON.stringify([
@@ -807,7 +807,7 @@ for (const failure of [401, "timeout"]) {
   });
 }
 
-test("session bootstrap tolerates only the legacy 404 and retries other failures", async (t) => {
+test("a abertura da sessão aceita só o 404 antigo e repete as outras falhas", async (t) => {
   const env = browser(t);
   let bootstrapStatus = 500;
   let privateCalls = 0;
