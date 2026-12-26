@@ -16,11 +16,21 @@ export default defineConfig({
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
-  webServer: {
-    command: "node scripts/dev-aws.mjs",
-    url: "http://127.0.0.1:43101/api/health",
-    env: { PORT: "43101" },
-    reuseExistingServer: false,
-    timeout: 20000,
-  },
+  webServer: [
+    {
+      command: "node scripts/dev-aws.mjs",
+      url: "http://127.0.0.1:43101/api/health",
+      env: { PORT: "43101" },
+      reuseExistingServer: false,
+      timeout: 20000,
+    },
+
+    {
+      command: "node scripts/dev-aws.mjs",
+      url: "http://127.0.0.1:43102/api/health",
+      env: { PORT: "43102", TREZE_ASSISTANT: "demo" },
+      reuseExistingServer: false,
+      timeout: 20000,
+    },
+  ],
 });

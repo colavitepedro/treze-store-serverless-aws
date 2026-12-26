@@ -82,7 +82,7 @@ function memoryStore(initial = snapshot()) {
   };
 }
 
-test("rejects malformed SQS bodies and invalid OrderCreated contracts before reading the store", async (t) => {
+test("recusa mensagem SQS malformada e OrderCreated inválido antes de ler a tabela", async (t) => {
   const { createProcessor } = await import(moduleUrl);
   const invalidBodies = [
     "{",
@@ -136,7 +136,7 @@ test("rejects malformed SQS bodies and invalid OrderCreated contracts before rea
   }
 });
 
-test("retries absent or inconsistent stored orders without completing them", async (t) => {
+test("repete pedido ausente ou inconsistente sem concluí-lo", async (t) => {
   const { createProcessor } = await import(moduleUrl);
   const invalid = [
     ["missing", null],
@@ -210,7 +210,7 @@ test("retries absent or inconsistent stored orders without completing them", asy
   }
 });
 
-test("acknowledges replays without invoking completion or the clock again", async () => {
+test("confirma mensagem repetida sem concluir de novo nem ler o relógio", async () => {
   const { createProcessor } = await import(moduleUrl);
   const store = memoryStore();
   let clocks = 0;
@@ -234,7 +234,7 @@ test("acknowledges replays without invoking completion or the clock again", asyn
   assert.equal(clocks, 1);
 });
 
-test("retries incompatible states without asking the store to complete them", async () => {
+test("repete estados incompatíveis sem pedir conclusão à tabela", async () => {
   const { createProcessor } = await import(moduleUrl);
   for (const changes of [
     { status: "cancelled" },
@@ -262,7 +262,7 @@ test("retries incompatible states without asking the store to complete them", as
   }
 });
 
-test("uses an ISO timestamp clock by default", async () => {
+test("usa relógio em ISO por padrão", async () => {
   const { createProcessor } = await import(moduleUrl);
   const store = memoryStore();
   const before = Date.now();
@@ -277,7 +277,7 @@ test("uses an ISO timestamp clock by default", async () => {
   );
 });
 
-test("rejects impossible calendar dates instead of silently normalizing them", async () => {
+test("recusa data impossível em vez de corrigi-la em silêncio", async () => {
   const { createProcessor } = await import(moduleUrl);
   const store = memoryStore();
   const event = envelope({
@@ -373,7 +373,7 @@ test("serializes an injected Date clock as an ISO timestamp for the store", asyn
   assert.equal(store.calls.completes[0][2], processedAt);
 });
 
-test("retries an invalid clock instead of persisting an invalid processedAt", async () => {
+test("repete quando o relógio é inválido em vez de gravar processedAt errado", async () => {
   const { createProcessor } = await import(moduleUrl);
   const store = memoryStore();
   const handler = createProcessor({

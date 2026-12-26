@@ -27,7 +27,7 @@ const published = () => ({
   Entries: [{ EventId: "aws-id" }],
 });
 
-test("filters updates, deletes and non-Order inserts without publishing loops", async () => {
+test("ignora atualização, exclusão e inserção que não é pedido, sem publicar em laço", async () => {
   const { createPublisher } = await import(moduleUrl);
   const commands = [];
   const handler = createPublisher({
@@ -58,7 +58,7 @@ test("filters updates, deletes and non-Order inserts without publishing loops", 
   assert.equal(commands.length, 1);
 });
 
-test("retries only failed stream sequences for rejected, empty and malformed PutEvents results", async (t) => {
+test("repete só as sequências do stream que falharam no PutEvents", async (t) => {
   const { createPublisher } = await import(moduleUrl);
   const failures = [
     undefined,
@@ -116,7 +116,7 @@ test("retries only failed stream sequences for rejected, empty and malformed Put
   }
 });
 
-test("requires an explicit event bus instead of silently using the default", async () => {
+test("exige o barramento de eventos explícito em vez de usar o padrão", async () => {
   const { createPublisher } = await import(moduleUrl);
   for (const eventBusName of [undefined, null, "", "  ", 42]) {
     assert.throws(
@@ -126,7 +126,7 @@ test("requires an explicit event bus instead of silently using the default", asy
   }
 });
 
-test("retries malformed scalar Order attributes without sending an invalid event", async () => {
+test("repete pedido com atributo malformado sem enviar evento inválido", async () => {
   const { createPublisher } = await import(moduleUrl);
   const records = [];
   for (const field of ["id", "eventId", "createdAt", "correlationId"]) {

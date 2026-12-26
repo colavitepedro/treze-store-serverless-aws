@@ -46,7 +46,7 @@ export function attachImageFallback(image, fallbackImage) {
     image.removeAttribute("sizes");
     image.src = fallbackImage;
   };
-  // imagem que veio no HTML pode ter falhado antes deste script carregar
+
   if (image.complete && image.naturalWidth === 0 && image.currentSrc) {
     useFallback();
     return;

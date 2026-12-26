@@ -1,4 +1,5 @@
 import { getCartCount, initializeCart } from "./cart.js";
+import { publicApiRequest } from "./api.js";
 
 export function formatCurrency(value) {
   return new Intl.NumberFormat("pt-BR", {
@@ -60,8 +61,61 @@ export function updateActiveNavigation() {
   });
 }
 
+const CHAT_FLAG = "treze:chat-disponivel";
+
+export function setupChatButton() {
+  if (document.querySelector("[data-chat-open]")) return;
+  if (!document.body || document.body.dataset.chat === "off") return;
+  let known = null;
+  try {
+    known = globalThis.sessionStorage?.getItem(CHAT_FLAG) ?? null;
+  } catch {}
+  if (known === "off") return;
+  if (known === "on") return addChatButton();
+  publicApiRequest("/api/health")
+    .then((health) => {
+      try {
+        globalThis.sessionStorage?.setItem(
+          CHAT_FLAG,
+          health.chat ? "on" : "off",
+        );
+      } catch {}
+      if (health.chat) addChatButton();
+    })
+    .catch(() => {});
+}
+
+function addChatButton() {
+  if (document.querySelector("[data-chat-open]")) return;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "chat-open";
+  button.dataset.chatOpen = "";
+  button.setAttribute("aria-haspopup", "dialog");
+
+  button.setAttribute("aria-label", "Tirar dúvida");
+  button.innerHTML = `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4h14v9H8l-4 3v-3H3z"></path></svg><span>Tirar dúvida</span>`;
+  const open = async () => {
+    button.disabled = true;
+    try {
+      const { openChat } = await import("./chat.js");
+      openChat();
+    } finally {
+      button.disabled = false;
+    }
+  };
+  button.addEventListener("click", open);
+  document.body.append(button);
+
+  document.querySelectorAll("[data-chat-link]").forEach((link) => {
+    link.hidden = false;
+    link.addEventListener("click", open);
+  });
+}
+
 updateActiveNavigation();
 window.addEventListener("hashchange", updateActiveNavigation);
+setupChatButton();
 updateCartIndicators();
 window.addEventListener("cart:updated", updateCartIndicators);
 setupMenu();

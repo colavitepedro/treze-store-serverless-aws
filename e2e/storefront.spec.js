@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { porCategoria, primeiraSugerida, total } from "./catalogo.js";
+import { porCategoria, primeiraSugerida, produtos, total } from "./catalogo.js";
 
 for (const width of [390, 1440]) {
   test(`busca pelo teclado, recupera filtros incompatíveis e carrega a imagem em ${width}px`, async ({
@@ -112,4 +112,38 @@ test("imagem responsiva indisponível é substituída na vitrine e no produto", 
       .toBe("/assets/images/produto-fallback.svg");
     await expect(image).not.toHaveAttribute("srcset", /.+/);
   }
+});
+
+test("resultado da busca que chega depois não tira o foco do teclado", async ({
+  page,
+}) => {
+  let release;
+  const waiting = new Promise((resolve) => (release = resolve));
+  await page.route("**/api/search*", async (route) => {
+    await waiting;
+    await route.fulfill({
+      json: {
+        data: {
+          mode: "semantica",
+          products: produtos.filter((p) => p.id === "arandela-geodesica"),
+        },
+      },
+    });
+  });
+  await page.goto("/");
+  const cards = page.locator("[data-product-grid] .product-card");
+  await expect(cards).toHaveCount(total);
+  const search = page.getByRole("searchbox", { name: "Buscar" });
+  const requested = page.waitForRequest("**/api/search*");
+  await search.fill("xyzabc");
+  await expect(cards).toHaveCount(0);
+  await page
+    .locator("[data-catalog-suggestions]")
+    .getByRole("button")
+    .first()
+    .focus();
+  await requested;
+  release();
+  await expect(cards).toHaveCount(1);
+  await expect(search).toBeFocused();
 });

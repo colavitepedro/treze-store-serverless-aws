@@ -12,7 +12,12 @@ const siteAssetPath = path.join(fixtures, "public");
 mkdirSync(lambdaAssetPath);
 mkdirSync(siteAssetPath);
 
-for (const handler of ["http", "publish-order-created", "process-order"]) {
+for (const handler of [
+  "http",
+  "publish-order-created",
+  "process-order",
+  "sync-knowledge",
+]) {
   writeFileSync(
     path.join(lambdaAssetPath, `${handler}.js`),
     "export const handler = async () => {};\n",
@@ -58,7 +63,7 @@ function resource(
   };
 }
 
-test("checkout uses only the public CloudFront origin", () => {
+test("o checkout aceita só a origem pública do CloudFront", () => {
   const template = synth();
   const commerce = resource(
     template,
@@ -82,7 +87,7 @@ test("checkout uses only the public CloudFront origin", () => {
   });
 });
 
-test("site deployment uses the real asset, edge caching with invalidation with secret-free outputs", () => {
+test("a vitrine sobe com o asset real, cache na borda, invalidação e saídas sem segredo", () => {
   const template = synth();
   const deployment = resource(template, "Custom::CDKBucketDeployment");
   assert.deepEqual(deployment.Properties.DistributionPaths, ["/*"]);
@@ -90,7 +95,7 @@ test("site deployment uses the real asset, edge caching with invalidation with s
   assert.equal(
     deployment.Properties.Prune,
     false,
-    "Do not delete separately managed media",
+    "não apaga as imagens mantidas fora do deploy",
   );
   assert.match(
     deployment.Properties.SystemMetadata["cache-control"],
@@ -128,7 +133,7 @@ test("site deployment uses the real asset, edge caching with invalidation with s
   );
 });
 
-test("keeps seven standard alarms for essential signals and both DLQs", () => {
+test("mantém sete alarmes padrão para os sinais essenciais e as duas DLQs", () => {
   const template = synth();
   const alarms = Object.values(
     template.findResources("AWS::CloudWatch::Alarm"),
@@ -256,7 +261,7 @@ test("avisa quando um registro chega ao S3 de falhas do Stream", () => {
   });
 });
 
-test("EventBridge delivers to a standard queue with independent delivery and processing DLQs", () => {
+test("o EventBridge entrega numa fila padrão com DLQs separadas para entrega e processamento", () => {
   const template = synth();
   template.resourceCountIs("AWS::SQS::Queue", 3);
   const queue = resource(
@@ -347,7 +352,7 @@ test("EventBridge delivers to a standard queue with independent delivery and pro
   }
 });
 
-test("publisher reads only order inserts, retries finitely, and retains full failures in private S3", () => {
+test("o publicador lê só pedidos novos, tenta um número limitado de vezes e guarda falhas no S3 privado", () => {
   const template = synth();
   const publisher = resource(
     template,
@@ -437,14 +442,15 @@ test("publisher reads only order inserts, retries finitely, and retains full fai
   );
 });
 
-test("CloudFront routes private static files and forwards uncached API traffic", () => {
+test("o CloudFront serve os arquivos privados e repassa a API sem cache", () => {
   const template = synth();
   const distribution = resource(template, "AWS::CloudFront::Distribution");
   const config = distribution.Properties.DistributionConfig;
   const bucket = resource(
     template,
     "AWS::S3::Bucket",
-    (p) => !p.LifecycleConfiguration,
+
+    (p) => !p.LifecycleConfiguration && Boolean(p.OwnershipControls),
   );
   const oac = resource(template, "AWS::CloudFront::OriginAccessControl");
   const staticOrigin = config.Origins.find(
@@ -535,10 +541,10 @@ test("CloudFront routes private static files and forwards uncached API traffic",
       ),
     );
   }
-  template.resourceCountIs("AWS::ApiGatewayV2::Route", 3);
+  template.resourceCountIs("AWS::ApiGatewayV2::Route", 5);
 });
 
-test("HTTP API catches API routes on the default stage and grants only item-level access", () => {
+test("a HTTP API atende as rotas no stage padrão e só tem acesso por item", () => {
   const template = synth();
   template.hasResourceProperties("AWS::ApiGatewayV2::Route", {
     RouteKey: "ANY /api/{proxy+}",
@@ -552,6 +558,8 @@ test("HTTP API catches API routes on the default stage and grants only item-leve
         ThrottlingBurstLimit: 5,
         ThrottlingRateLimit: 2,
       },
+      "GET /api/search": { ThrottlingBurstLimit: 10, ThrottlingRateLimit: 5 },
+      "POST /api/chat": { ThrottlingBurstLimit: 4, ThrottlingRateLimit: 1 },
     },
   });
   template.hasResourceProperties("AWS::ApiGatewayV2::Integration", {
@@ -568,6 +576,10 @@ test("HTTP API catches API routes on the default stage and grants only item-leve
     "ALLOWED_ORIGINS",
     "CARTS_TABLE",
     "CATALOG_CACHE_TTL_SECONDS",
+    "CHAT_MODEL_ARN",
+    "GUARDRAIL_ID",
+    "GUARDRAIL_VERSION",
+    "KNOWLEDGE_BASE_ID",
     "NODE_ENV",
     "ORDERS_TABLE",
     "PRODUCTS_TABLE",
@@ -583,7 +595,10 @@ test("HTTP API catches API routes on the default stage and grants only item-leve
   const statements = policy.Properties.PolicyDocument.Statement.filter(
     (s: any) => s.Effect === "Allow",
   );
-  for (const s of statements) assert.notEqual(s.Resource, "*");
+
+  for (const s of statements)
+    if (s.Action !== "bedrock:RetrieveAndGenerate")
+      assert.notEqual(s.Resource, "*");
   const actions = statements
     .flatMap((s: any) => [s.Action].flat())
     .filter((a: string) => a.startsWith("dynamodb:"))
@@ -624,7 +639,7 @@ test("HTTP API catches API routes on the default stage and grants only item-leve
   template.hasResourceProperties("AWS::Logs::LogGroup", { RetentionInDays: 7 });
 });
 
-test("carts expire and orders retain their insertion stream with on-demand billing", () => {
+test("carrinhos expiram e pedidos mantêm o stream de inserção, com cobrança sob demanda", () => {
   const template = synth();
   template.resourceCountIs("AWS::DynamoDB::Table", 4);
   template.hasResourceProperties("AWS::DynamoDB::Table", {
@@ -661,7 +676,7 @@ test("carts expire and orders retain their insertion stream with on-demand billi
   });
 });
 
-test("reviews retain a product and review composite key without a stream", () => {
+test("avaliações usam chave composta de produto e avaliação, sem stream", () => {
   const template = synth();
   template.hasResource("AWS::DynamoDB::Table", {
     DeletionPolicy: "Retain",
@@ -676,7 +691,7 @@ test("reviews retain a product and review composite key without a stream", () =>
   });
 });
 
-test("all four tables allow point-in-time recovery so a bad write is recoverable", () => {
+test("as quatro tabelas têm recuperação point-in-time para desfazer gravação errada", () => {
   const template = synth();
   const tables = Object.values(template.findResources("AWS::DynamoDB::Table"));
   assert.equal(tables.length, 4);
@@ -690,19 +705,26 @@ test("all four tables allow point-in-time recovery so a bad write is recoverable
     assert.equal(
       pitr.RecoveryPeriodInDays,
       35,
-      "Recovery window must be explicit, not left to the service default",
+      "a janela de recuperação precisa ser explícita",
     );
   }
 });
 
-test("o tópico de alertas só ganha inscrição quando o e-mail é informado", () => {
+test("o e-mail de alerta liga a inscrição no tópico e o orçamento mensal", () => {
   const semEmail = synth();
   semEmail.resourceCountIs("AWS::SNS::Subscription", 0);
+  semEmail.resourceCountIs("AWS::Budgets::Budget", 0);
 
   const comEmail = synth({ alertEmail: "operacao@example.test" });
   comEmail.hasResourceProperties("AWS::SNS::Subscription", {
     Protocol: "email",
     Endpoint: "operacao@example.test",
+  });
+  comEmail.hasResourceProperties("AWS::Budgets::Budget", {
+    Budget: Match.objectLike({
+      BudgetLimit: { Amount: 10, Unit: "USD" },
+      TimeUnit: "MONTHLY",
+    }),
   });
 
   const invalido = synth({ alertEmail: "sem-arroba" });
@@ -779,4 +801,116 @@ test("mantém a opção mais barata de borda e de processador", () => {
   assert.ok(functions.length >= 4);
   for (const fn of functions)
     assert.deepEqual(fn.Properties.Architectures, ["arm64"]);
+});
+
+test("assistente usa S3 Vectors, Titan V2 e guardrail, sem Bedrock Agents", () => {
+  const template = synth();
+  template.resourceCountIs("AWS::S3Vectors::VectorBucket", 1);
+  template.hasResourceProperties("AWS::S3Vectors::Index", {
+    DataType: "float32",
+    Dimension: 512,
+    DistanceMetric: "cosine",
+  });
+  const kb = resource(template, "AWS::Bedrock::KnowledgeBase");
+  const vector =
+    kb.Properties.KnowledgeBaseConfiguration.VectorKnowledgeBaseConfiguration;
+  assert.match(
+    JSON.stringify(vector.EmbeddingModelArn),
+    /amazon\.titan-embed-text-v2:0/,
+  );
+  assert.equal(kb.Properties.StorageConfiguration.Type, "S3_VECTORS");
+
+  template.resourceCountIs("AWS::OpenSearchServerless::Collection", 0);
+  template.resourceCountIs("AWS::Bedrock::Agent", 0);
+  template.hasResourceProperties("AWS::Bedrock::DataSource", {
+    VectorIngestionConfiguration: {
+      ChunkingConfiguration: { ChunkingStrategy: "NONE" },
+    },
+  });
+
+  const guardrail = resource(template, "AWS::Bedrock::Guardrail");
+  const filters = guardrail.Properties.ContentPolicyConfig.FiltersConfig.map(
+    (f: any) => f.Type,
+  );
+  assert.ok(filters.includes("PROMPT_ATTACK"));
+  const pii = guardrail.Properties.SensitiveInformationPolicyConfig;
+  assert.ok(
+    pii.PiiEntitiesConfig.some(
+      (e: any) => e.Type === "CREDIT_DEBIT_CARD_NUMBER" && e.Action === "BLOCK",
+    ),
+  );
+  assert.equal(pii.RegexesConfig[0].Name, "cpf");
+  template.resourceCountIs("AWS::Bedrock::GuardrailVersion", 1);
+
+  const sync = resource(template, "AWS::CloudFormation::CustomResource", (p) =>
+    Boolean(p.DataSourceId),
+  );
+  const seed = resource(template, "AWS::CloudFormation::CustomResource", (p) =>
+    Boolean(p.TableName),
+  );
+  assert.equal(sync.Properties.Catalog, seed.Properties.Catalog);
+  assert.match(sync.Properties.Version, /^[0-9a-f]{10}$/);
+  assert.match(pii.RegexesConfig[0].Pattern, /^\\b.*\\b$/);
+});
+
+test("API chama o Bedrock só com as permissões do chat e da busca", () => {
+  const template = synth();
+  const api = resource(
+    template,
+    "AWS::Lambda::Function",
+    (p) => p.Handler === "http.handler",
+  );
+  assert.equal(api.Properties.Timeout, 29);
+  assert.match(
+    JSON.stringify(api.Properties.Environment.Variables.CHAT_MODEL_ARN),
+    /amazon\.nova-lite-v1:0/,
+  );
+  const roleId = api.Properties.Role["Fn::GetAtt"][0];
+  const policy = resource(template, "AWS::IAM::Policy", (p) =>
+    p.Roles?.some((r: any) => r.Ref === roleId),
+  );
+  const bedrockStatements = policy.Properties.PolicyDocument.Statement.filter(
+    (s: any) => [s.Action].flat().some((a: string) => a.startsWith("bedrock:")),
+  );
+  assert.deepEqual(
+    bedrockStatements.map((s: any) => s.Action),
+    [
+      "bedrock:Retrieve",
+      "bedrock:RetrieveAndGenerate",
+      "bedrock:InvokeModel",
+      "bedrock:ApplyGuardrail",
+    ],
+  );
+
+  for (const s of bedrockStatements)
+    if (s.Action !== "bedrock:RetrieveAndGenerate")
+      assert.notEqual(s.Resource, "*");
+});
+
+test("sem assistente a stack não cria nada do Bedrock", () => {
+  const app = new App({
+    outdir: mkdtempSync(path.join(fixtures, "cdk.out-")),
+  });
+  const stack = new TrezeCommerceStack(app, "TrezeCommerceStack", {
+    env: { account: "111111111111", region: "us-east-1" },
+    lambdaAssetPath,
+    siteAssetPath,
+    assistant: false,
+  });
+  const template = Template.fromStack(stack);
+  for (const type of [
+    "AWS::Bedrock::KnowledgeBase",
+    "AWS::Bedrock::Guardrail",
+    "AWS::S3Vectors::VectorBucket",
+  ])
+    template.resourceCountIs(type, 0);
+  const api = resource(
+    template,
+    "AWS::Lambda::Function",
+    (p) => p.Handler === "http.handler",
+  );
+  assert.equal(
+    api.Properties.Environment.Variables.KNOWLEDGE_BASE_ID,
+    undefined,
+  );
 });

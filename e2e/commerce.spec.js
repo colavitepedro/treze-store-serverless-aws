@@ -328,7 +328,10 @@ test("consulta por número e e-mail abre o pedido em outro navegador e permite r
     (r) => r.url().endsWith("/api/orders") && r.request().method() === "POST",
   );
   await confirmOrder(page);
-  const order = (await (await post).json()).data;
+  await (await post).finished();
+  const confirmation = page.locator("[data-order-id]");
+  await expect(confirmation).toHaveText(/^#[A-F0-9]{8}$/);
+  const number = await confirmation.textContent();
   await page.locator("[data-order-link]").click();
   await expect(page.locator(".order-timeline__step.is-done")).toHaveCount(2, {
     timeout: 12000,
@@ -338,9 +341,7 @@ test("consulta por número e e-mail abre o pedido em outro navegador e permite r
   await other.route("https://**/*", (route) => route.abort());
   const guest = await other.newPage();
   await guest.goto("/pedidos.html");
-  await guest
-    .locator('[data-lookup-form] [name="number"]')
-    .fill(`#${order.id.replace(/^ord_/, "").slice(0, 8).toUpperCase()}`);
+  await guest.locator('[data-lookup-form] [name="number"]').fill(number);
   await guest
     .locator('[data-lookup-form] [name="email"]')
     .fill("cliente@example.test");

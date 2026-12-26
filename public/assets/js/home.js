@@ -2,11 +2,16 @@ import { productPath } from "./product-jsonld.js";
 import { attachImageFallback, fetchCatalog, filterCatalog } from "./catalog.js";
 import {
   PRICE_BANDS,
+  SEMANTIC_DELAY_MS,
+  SEMANTIC_MIN_LENGTH,
   SORT_OPTIONS,
   activeFilters,
   filterByPrice,
+  mergeSearchResults,
+  searchKey,
   sortProducts,
 } from "./catalog-view.js";
+import { publicApiRequest } from "./api.js";
 import { escapeHtml } from "./sanitize.js";
 import { formatCurrency } from "./site.js";
 
@@ -16,7 +21,12 @@ const state = {
   category: "",
   price: "",
   sort: "relevance",
+
+  semantic: null,
 };
+
+const semanticCache = new Map();
+let semanticTimer;
 const grid = document.querySelector("[data-product-grid]");
 const count = document.querySelector("[data-result-count]");
 const searchInput = document.querySelector("[data-search]");
@@ -51,16 +61,47 @@ function createProductCard(product) {
 }
 
 function visibleProducts() {
-  return sortProducts(
-    filterByPrice(filterCatalog(state.products, state), state.price),
-    state.sort,
-  );
+  let found = filterCatalog(state.products, state);
+  if (state.semantic && state.semantic.key === searchKey(state.search)) {
+    const inCategory = filterCatalog(state.products, {
+      category: state.category,
+    });
+    found = mergeSearchResults(found, state.semantic.ids, inCategory);
+  }
+  return sortProducts(filterByPrice(found, state.price), state.sort);
+}
+
+function scheduleSemanticSearch() {
+  clearTimeout(semanticTimer);
+  const key = searchKey(state.search);
+  if (key.length < SEMANTIC_MIN_LENGTH) {
+    state.semantic = null;
+    return;
+  }
+  if (semanticCache.has(key)) {
+    state.semantic = { key, ids: semanticCache.get(key) };
+    return;
+  }
+  semanticTimer = setTimeout(async () => {
+    try {
+      const result = await publicApiRequest(
+        `/api/search?q=${encodeURIComponent(key)}`,
+      );
+      const ids =
+        result.mode === "semantica" ? result.products.map((p) => p.id) : [];
+      semanticCache.set(key, ids);
+      if (searchKey(state.search) !== key) return;
+      state.semantic = { key, ids };
+      renderKeepingFocus();
+    } catch {}
+  }, SEMANTIC_DELAY_MS);
 }
 
 function clearFilter(key) {
   let control;
   if (key === "search") {
     state.search = "";
+    state.semantic = null;
     control = searchInput;
   }
   if (key === "category") {
@@ -95,7 +136,10 @@ function renderChips() {
 
 function renderSuggestions() {
   if (!suggestions) return;
-  suggestions.replaceChildren();
+  if (suggestions.childElementCount) {
+    suggestions.hidden = false;
+    return;
+  }
   const categorias = [...new Set(state.products.map((p) => p.category))]
     .sort((a, b) => a.localeCompare(b, "pt-BR"))
     .slice(0, 6);
@@ -142,6 +186,23 @@ function renderProducts() {
     if (suggestions) suggestions.hidden = true;
   } else {
     renderSuggestions();
+  }
+}
+
+function renderKeepingFocus() {
+  const active = document.activeElement;
+  const filter = chips?.contains(active) ? active.dataset.filter : "";
+  const href = grid.contains(active) ? active.getAttribute("href") : "";
+  const inSuggestions = suggestions?.contains(active);
+  renderProducts();
+  if (filter) {
+    chips.querySelector(`[data-filter="${filter}"]`)?.focus();
+  } else if (href) {
+    const links = [...grid.querySelectorAll("a")];
+    const same = links.find((link) => link.getAttribute("href") === href);
+    (same ?? searchInput).focus();
+  } else if (inSuggestions && suggestions.hidden) {
+    searchInput.focus();
   }
 }
 
@@ -200,6 +261,7 @@ async function init() {
 
 searchInput.addEventListener("input", (event) => {
   state.search = event.target.value;
+  scheduleSemanticSearch();
   renderProducts();
 });
 

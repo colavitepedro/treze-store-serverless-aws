@@ -1,5 +1,5 @@
 import { apiRequest } from "./api.js";
-import { orderStatusLabel } from "./order-status.js";
+import { orderNumber, orderStatusLabel } from "./order-status.js";
 import { escapeHtml } from "./sanitize.js";
 import { initializeCart, refreshCart } from "./cart.js";
 import { formatCurrency } from "./site.js";
@@ -220,7 +220,7 @@ async function createOrder(event) {
     confirmed = true;
     rememberOrder(order.id);
     clearAttempt();
-    orderId.textContent = `#${order.id.slice(0, 8).toUpperCase()}`;
+    orderId.textContent = orderNumber(order.id);
     orderLink.href = `/pedido.html?id=${encodeURIComponent(order.id)}`;
     content.hidden = true;
     success.hidden = false;

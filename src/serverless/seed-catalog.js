@@ -61,7 +61,7 @@ export async function syncCatalog({
 export async function onEvent(event, deps) {
   const { TableName, Catalog } = event.ResourceProperties;
   const PhysicalResourceId = `catalog-${catalogDigest(Catalog)}`;
-  // A tabela é RETAIN: apagar o recurso de seed não apaga o catálogo.
+
   if (event.RequestType === "Delete")
     return { PhysicalResourceId: event.PhysicalResourceId };
   const { client, commands } = deps ?? (await defaultDeps());

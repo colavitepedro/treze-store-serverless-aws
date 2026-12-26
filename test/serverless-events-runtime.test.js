@@ -17,7 +17,7 @@ function runIsolated(script) {
   return JSON.parse(result.stdout.trim().split(/\r?\n/).at(-1));
 }
 
-test("processor runtime imports and constructs its Dynamo store only on first invocation", () => {
+test("o processador só carrega o acesso ao DynamoDB na primeira chamada", () => {
   const url = new URL(
     "../src/serverless/events/process-order.js",
     import.meta.url,
@@ -57,7 +57,7 @@ test("processor runtime imports and constructs its Dynamo store only on first in
   );
 });
 
-test("publisher runtime is lazy, uses EVENT_BUS_NAME and reuses its SDK transport", () => {
+test("o publicador carrega sob demanda, usa EVENT_BUS_NAME e reaproveita o cliente do SDK", () => {
   const url = new URL(
     "../src/serverless/events/publish-order-created.js",
     import.meta.url,

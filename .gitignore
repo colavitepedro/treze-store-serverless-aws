@@ -19,6 +19,3 @@ playwright-report/
 cdk-outputs*.json
 treze-outputs*.json
 __pycache__/
-
-# Intermediário para impressão do guia
-/docs/guia-aws.html

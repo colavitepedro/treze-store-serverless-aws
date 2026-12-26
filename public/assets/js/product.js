@@ -7,12 +7,12 @@ import { productDetailHtml } from "./product-view.js";
 const content = document.querySelector("[data-product-content]");
 const status = document.querySelector("[data-product-status]");
 const params = new URLSearchParams(window.location.search);
-// página estática (/produto-<id>.html) traz o id no body; a antiga usa ?id=
+
 const productId = params.get("id") ?? document.body.dataset.productId;
 
 function renderProduct(product) {
   document.title = `${product.name} | Trezê`;
-  // a página estática já vem com o produto no HTML: só liga o botão
+
   if (content.dataset.prerendered !== product.id)
     content.innerHTML = productDetailHtml(product);
 
