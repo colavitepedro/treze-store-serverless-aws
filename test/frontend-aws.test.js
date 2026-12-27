@@ -535,13 +535,11 @@ test("a página do pedido mostra processando até a consulta voltar recebido", a
   };
   await env.load("order.js");
   await waitFor(() =>
-    /processamento em andamento/i.test(
-      env.elements["[data-order-status]"].textContent,
-    ),
+    /em conferência/i.test(env.elements["[data-order-status]"].textContent),
   );
   assert.match(
     env.elements["[data-order-status]"].textContent,
-    /processamento em andamento/i,
+    /em conferência/i,
   );
   assert.equal(calls[0].path, "/api/session");
   assert.equal(env.elements["[data-order-id]"].href, undefined);
@@ -638,7 +636,7 @@ test("o histórico mostra o status real e consulta até recebido sem duplicar ca
   assert.equal(env.elements["[data-orders-list]"].children.length, 1);
   assert.match(
     env.elements["[data-orders-list]"].children[0].innerHTML,
-    /processamento em andamento/,
+    /em conferência/,
   );
   await env.tick();
   assert.equal(env.elements["[data-orders-list]"].children.length, 1);
@@ -748,7 +746,7 @@ test("order polling preserves the confirmed snapshot on a transient refresh fail
   assert.equal(env.elements["[data-order-content]"].hidden, false);
   assert.match(
     env.elements["[data-order-status]"].textContent,
-    /processamento/,
+    /em conferência/,
   );
   assert.equal(env.elements["[data-order-feedback]"].hidden, false);
   assert.equal(env.elements["[data-order-empty]"].hidden, true);
@@ -768,13 +766,13 @@ test("checkout confirmation accurately labels a processing order", async (t) => 
   );
   env.confirm();
   await waitFor(() =>
-    /processamento em andamento/.test(
+    /em conferência/.test(
       env.elements["[data-checkout-order-status]"].textContent,
     ),
   );
   assert.match(
     env.elements["[data-checkout-order-status]"].textContent,
-    /processamento em andamento/,
+    /em conferência/,
   );
   assert.equal(document.title, "Pedido registrado | Trezê");
 });

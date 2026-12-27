@@ -17,13 +17,13 @@ O Desafio 2 acrescenta IA à loja do Desafio 1, que continua com o mesmo carrinh
 | Assistente com RAG em um chat na loja       | O botão **Tirar dúvida** responde com base no catálogo e nas regras da loja.                                                                                       | `POST /api/chat`, `src/ai/assistant.js`                       |
 | Explicação do chatbot, da busca e do prompt | Funcionamento, prompt completo e o motivo de cada regra.                                                                                                           | [Chatbot e busca semântica](#chatbot-e-busca-semântica)       |
 
-Para publicar, siga a ordem de [Implantação e custos](#implantação-e-custos): primeiro o enriquecimento, depois o deploy.
+Para publicar, siga [Implantação e custos](#implantação-e-custos).
 
 ## Como a loja funciona
 
-![Arquitetura da Trezê Store: acesso HTTPS, dados do comércio, eventos do pedido, recuperação e operação](diagramas/arquitetura-aws.svg)
+![Arquitetura da Trezê Store: acesso HTTPS, dados do comércio, eventos do pedido, recuperação e operação](public/assets/images/arquitetura-aws.svg)
 
-[Ampliar o desenho](diagramas/arquitetura-aws.svg) · [Ver a sequência do checkout](diagramas/fluxo-checkout-aws.svg)
+[Ampliar o desenho](public/assets/images/arquitetura-aws.svg) · [Ver a sequência do checkout](diagramas/fluxo-checkout-aws.svg)
 
 O CloudFront entrega a vitrine a partir de um bucket S3 privado e encaminha `/api` e `/api/*` ao API Gateway sem cache. A Lambda Commerce lê o catálogo da tabela `Products`, valida o carrinho e recalcula os preços em centavos. O visitante confere itens, contato e total antes de confirmar.
 
@@ -39,7 +39,7 @@ O visitante pode consultar pedidos por número e e-mail. O histórico e as avali
 
 O chatbot e a busca semântica usam a mesma base de conhecimento do Amazon Bedrock. No deploy, uma Lambda transforma o catálogo e as regras da loja em documentos, grava no S3 e pede a ingestão. O Titan Text Embeddings V2 gera os vetores, que ficam no S3 Vectors.
 
-**Busca semântica.** Quem digita "presente para quem gosta de planta" chega aos vasos sem citar o nome de nenhum. A API chama o `Retrieve` da base, que devolve os produtos com sentido mais próximo da frase. O que bate pelo nome aparece primeiro, depois o que veio da base. Se o Bedrock falhar, a busca por texto continua funcionando.
+**Busca semântica.** Quem digita "presente para quem gosta de planta" chega aos vasos sem citar o nome de nenhum. A API chama o `Retrieve` da base, que devolve os produtos com sentido mais próximo da frase. O que bate pelas palavras aparece primeiro, depois o que veio da base com nota de relevância suficiente. Busca sem relação com a loja, como "pizza", não devolve nada. Se o Bedrock falhar, a busca por texto continua funcionando.
 
 **Chatbot com RAG.** O botão **Tirar dúvida** abre o chat. A API chama o `RetrieveAndGenerate`: o Bedrock busca os 5 trechos mais próximos da pergunta, coloca no prompt abaixo e manda para o Nova Lite, com temperatura 0,2 e até 400 tokens de resposta. Um guardrail filtra a pergunta e a resposta, e a tela mostra o link do produto citado.
 
@@ -56,7 +56,9 @@ Como responder:
 - Responda sempre em português do Brasil, em até 4 frases curtas, com tom simpático e direto.
 - Use só as informações dos resultados de busca abaixo. Se a resposta não estiver lá, diga que não tem essa informação e sugira falar com a loja depois do pedido.
 - Nunca invente produto, preço, medida, material, cor, prazo, desconto ou forma de pagamento.
-- Quando citar um produto, use o nome exato e o preço que aparecem nos resultados.
+- Sempre que citar um produto, mesmo em lista, escreva o nome exato e o preço que aparecem nos resultados, no formato Nome da peça (R$ 0,00).
+- Se perguntarem o material, diga que a peça é impressa em 3D e que a loja não informa o material no site.
+- Escreva em texto simples, sem asteriscos nem títulos.
 - Se o cliente pedir uma sugestão, indique no máximo 3 produtos e diga em poucas palavras por que cada um combina com o pedido.
 - Se o cliente não disser o que procura, pergunte para quem é a peça ou onde ela vai ficar.
 - Toda peça é impressa depois do pedido, em 5 a 7 dias úteis. Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado.
@@ -83,7 +85,7 @@ Por que cada parte está lá:
 
 - **Só os resultados de busca.** É o que segura o modelo no catálogo. Se o trecho não traz a resposta, ele diz que não sabe em vez de completar com o que acha.
 - **Nada de inventar preço, medida ou prazo.** O catálogo não tem medida nem material, e o modelo tende a preencher isso. O guardrail não pega esse tipo de erro, então a regra fica no prompt.
-- **Nome e preço exatos.** A tela liga o produto citado à página dele, e o cliente compara com o carrinho.
+- **Nome e preço exatos.** A API procura no catálogo os nomes que aparecem na resposta, e a tela mostra cada um com link e preço. Assim o preço vem do catálogo mesmo quando o modelo esquece de escrever.
 - **No máximo 3 sugestões, em até 4 frases.** Resposta curta cabe no balão do chat e gasta menos token.
 - **Perguntar para quem é a peça.** Quem escreve "quero um presente" não deu informação suficiente para indicar nada.
 - **Prazo e pagamento escritos no prompt.** São as dúvidas mais comuns e valem para todo produto, então não dependem da busca achar o trecho certo.
@@ -93,7 +95,7 @@ O caminho completo da pergunta, os limites do chat e como desligar o Bedrock est
 
 ## Catálogo preparado para IA (GEO)
 
-O `npm run enrich` usa o Bedrock (Nova Lite) para escrever, a partir de nome, categoria, preço e descrição, um texto mais longo, usos, palavras-chave e perguntas frequentes de cada produto. O script recusa número, garantia, material ou uso na água que não esteja no cadastro. Precisa de credencial da AWS com acesso ao Bedrock; leia o diff antes do commit. Com `-- --id <id>` ele faz um produto só, e com `-- --todos` refaz todos.
+O `npm run enrich` usa o Bedrock (Nova Lite) para escrever, a partir de nome, categoria, preço e descrição, um texto mais longo, usos, palavras-chave e perguntas frequentes de cada produto. O script recusa número, garantia, material ou uso na água que não esteja no cadastro. Precisa de credencial da AWS com acesso ao Bedrock; leia o diff antes do commit. No catálogo publicado, as palavras-chave são as que o modelo gerou, com "luminária" somada à Arandela Geodésica; descrições, usos e perguntas foram reescritos na revisão, porque vieram repetitivos. Com `-- --id <id>` ele faz um produto só, e com `-- --todos` refaz todos.
 
 Esses campos entram na página do produto, no JSON-LD, no `llms-full.txt` e na base do chatbot. O relatório do workshop, com o que foi feito para a loja aparecer nas respostas de IA, está em [docs/geo.md](docs/geo.md).
 
@@ -156,7 +158,6 @@ Com a AWS CLI autenticada na conta autorizada e o ambiente CDK preparado:
 npm ci
 npm --prefix infra ci
 export AWS_REGION=us-east-1
-npm run enrich
 npm run prepare:aws
 npm run diff -- TrezeCommerceStack
 npm run deploy
@@ -164,7 +165,7 @@ npm run deploy
 
 No PowerShell, troque a linha do `export` por `$env:AWS_REGION = "us-east-1"`.
 
-O `npm run enrich` precisa terminar com todos os produtos enriquecidos. Se algum falhar, rode de novo: ele só refaz os que faltam. Leia os textos antes do deploy e, com a loja no ar, faça commit do que mudou em `public/`.
+O catálogo do repositório já está enriquecido e revisado, então o deploy não precisa do `npm run enrich`. Use o comando quando entrar produto novo: ele só preenche os que faltam. Leia os textos e faça commit de `public/` antes de publicar.
 
 A stack fica em `us-east-1`, a mesma da loja já publicada. Para outra região, passe `-c region=...`, mas confira antes se o Nova Lite, o Titan Embeddings V2 e o S3 Vectors existem nela. No `diff`, a stack precisa aparecer como atualização; se aparecer como criação, a conta ou a região estão erradas.
 

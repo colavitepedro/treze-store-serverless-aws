@@ -6,7 +6,10 @@ import {
   productJsonLd,
   productPath,
 } from "../public/assets/js/product-jsonld.js";
-import { productDetailHtml } from "../public/assets/js/product-view.js";
+import {
+  productDetailHtml,
+  relatedHtml,
+} from "../public/assets/js/product-view.js";
 import { escapeHtml } from "../public/assets/js/sanitize.js";
 
 export const SITE_ORIGIN = "https://d348vo2cthi5m5.cloudfront.net";
@@ -50,7 +53,13 @@ export function productOgTags(product, origin = SITE_ORIGIN) {
   return `<!-- og:inicio -->\n    ${tags.join("\n    ")}\n    <!-- og:fim -->`;
 }
 
-export function productPageHtml(template, product, origin = SITE_ORIGIN) {
+export function productPageHtml(
+  template,
+  product,
+  products,
+  origin = SITE_ORIGIN,
+) {
+  const related = relatedHtml(product, products);
   const url = new URL(productPath(product), origin).href;
   const title = `${product.name} | Trezê`;
   const head = [
@@ -84,12 +93,18 @@ export function productPageHtml(template, product, origin = SITE_ORIGIN) {
       /<section class="product-detail" data-product-content><\/section>/,
       `<section class="product-detail" data-product-content data-prerendered="${escapeHtml(product.id)}">${productDetailHtml(product)}\n      </section>`,
     );
+  if (related)
+    html = html.replace(
+      /(<section\s+class="related"[^>]*?)\s+hidden\s*>\s*<\/section>/,
+      (_, open) => `${open}>${related}\n      </section>`,
+    );
   for (const marker of [
     `data-product-id="`,
     "application/ld+json",
     "product-detail__price",
     'property="og:site_name" content="Trezê"',
     "<!-- og:fim -->",
+    ...(related ? ['id="related-title"'] : []),
   ]) {
     if (!html.includes(marker))
       throw new Error(`Modelo de produto.html mudou: falta ${marker}`);
@@ -162,7 +177,10 @@ export async function expectedFiles() {
   for (const product of products) {
     if (!/^[a-z0-9-]+$/.test(product.id))
       throw new Error(`id inválido para página: ${product.id}`);
-    files.set(`produto-${product.id}.html`, productPageHtml(template, product));
+    files.set(
+      `produto-${product.id}.html`,
+      productPageHtml(template, product, products),
+    );
   }
   files.set("sitemap.xml", sitemapXml(products));
   files.set("llms.txt", llmsTxt(products));

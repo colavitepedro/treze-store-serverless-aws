@@ -1,18 +1,13 @@
 import { getCartCount, initializeCart } from "./cart.js";
 import { publicApiRequest } from "./api.js";
 
-export function formatCurrency(value) {
-  return new Intl.NumberFormat("pt-BR", {
-    style: "currency",
-    currency: "BRL",
-  }).format(value);
-}
-
 export function updateCartIndicators() {
   const count = getCartCount();
+  const label = `Carrinho de compras: ${count} ${count === 1 ? "item" : "itens"}`;
   document.querySelectorAll("[data-cart-count]").forEach((element) => {
     element.textContent = count;
     element.hidden = count === 0;
+    element.closest("a")?.setAttribute("aria-label", label);
   });
 }
 

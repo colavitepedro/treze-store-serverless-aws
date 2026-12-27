@@ -118,7 +118,9 @@ test("o ponto de entrada real gera pacotes e assets sem inventar conta AWS", asy
     assert.deepEqual(deployment.Properties.SourceObjectKeys, [
       `${path.basename(siteAsset).replace(/^asset\./, "")}.zip`,
     ]);
-    const diagram = await readFile("../diagramas/arquitetura-aws.svg");
+    const diagram = await readFile(
+      "../public/assets/images/arquitetura-aws.svg",
+    );
     assert.match(diagram.toString("utf8"), /CloudFront/);
     assert.deepEqual(
       await readFile(path.join(siteAsset, "assets/images/arquitetura-aws.svg")),

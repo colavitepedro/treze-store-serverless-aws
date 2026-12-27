@@ -10,25 +10,21 @@
     "imageSmall": "/assets/images/products/vasos-esculturais-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Vaso branco de paredes onduladas em espiral diante de uma janela",
-    "details": "O vaso tem paredes onduladas em espiral. Elas desenham sombras finas com a luz da janela. Fica bem sozinho ou ao lado de outras peças da série.",
+    "details": "As ondas sobem em espiral da base até a boca, que termina aberta em pontas. Com luz de lado, o desenho das paredes aparece também na sombra.",
     "uses": [
-      "Decoração de ambientes internos",
-      "Acompanhamento de plantas",
-      "Decoração de mesas"
+      "Aparador perto da janela",
+      "Arranjo de flores secas",
+      "Prateleira com outros vasos"
     ],
     "tags": ["vaso", "decoração", "espiral", "impressão 3d"],
     "faq": [
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "O anúncio é de um vaso ou de um conjunto?",
+        "answer": "De um vaso, o que aparece na foto."
       },
       {
-        "question": "O vaso pode ser usado com plantas?",
-        "answer": "Sim, é ideal para acompanhar plantas."
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Onde ele aparece melhor?",
+        "answer": "Perto de uma janela ou luminária. A luz de lado marca as ondas e a sombra."
       }
     ]
   },
@@ -43,11 +39,11 @@
     "imageSmall": "/assets/images/products/vaso-espiral-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Vaso verde com gomos em espiral sobre fundo claro",
-    "details": "O Vaso Espiral é um vaso com um design bojudo e gomos que giram da base até a boca. A torção muda de aspecto conforme o ângulo. Ideal para decorar ambientes internos.",
+    "details": "Os gomos começam na base e giram até a boca. Vire o vaso um pouco e o desenho já é outro.",
     "uses": [
-      "Decoração de ambientes internos",
-      "Adiciona estilo a mesas",
-      "Decoração para escritórios"
+      "Centro da mesa de jantar",
+      "Canto da estante",
+      "Galhos secos altos"
     ],
     "tags": [
       "vaso",
@@ -60,16 +56,12 @@
     ],
     "faq": [
       {
-        "question": "Combina com plantas artificiais?",
-        "answer": "Sim, combina com plantas artificiais."
+        "question": "Ele é igual de todos os lados?",
+        "answer": "Os gomos se repetem em toda a volta, mas a torção muda de aspecto conforme o ângulo."
       },
       {
-        "question": "Quanto tempo leva para ser produzido?",
-        "answer": "5 a 7 dias úteis"
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Que formato ele tem?",
+        "answer": "Corpo bojudo, com a boca mais estreita que o meio."
       }
     ]
   },
@@ -84,25 +76,21 @@
     "imageSmall": "/assets/images/products/vaso-gota-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Vaso laranja em forma de gota com uma flor seca, sobre almofada estampada",
-    "details": "O Vaso Gota é um pequeno recipiente em forma de gota, ideal para decorar com um galho seco ou uma flor só. Ele traz um toque de natureza para qualquer ambiente.",
+    "details": "A boca segura um galho seco ou uma flor só, sem precisar de arranjo. Cabe onde um buquê não caberia.",
     "uses": [
-      "Decoração de mesa",
-      "Adorno para galhos secos",
-      "Suporte para uma flor"
+      "Uma flor na mesa de cabeceira",
+      "Galho seco no lavabo",
+      "Lembrança para quem gosta de flores"
     ],
     "tags": ["vaso gota", "decoração", "galho seco", "flor"],
     "faq": [
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Cabe um buquê?",
+        "answer": "Não. A boca foi pensada para um galho seco ou uma flor só."
       },
       {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
-      },
-      {
-        "question": "A peça fica em estoque?",
-        "answer": "Não. Cada peça é produzida sob encomenda, depois que o pedido é registrado."
+        "question": "Ele é grande?",
+        "answer": "Não, é um vaso pequeno, em forma de gota."
       }
     ]
   },
@@ -117,12 +105,11 @@
     "imageSmall": "/assets/images/products/cachepo-relevo-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Cachepô verde com macacos em relevo sobre base de corte quadriculada",
-    "details": "Cachepô com design de macaquinhos em relevo. Ideal para ervas de cozinha ou cactos pequenos. Fica bem em cozinhas ou salas de estar.",
+    "details": "Os macaquinhos dão a volta inteira no copo, então não existe lado de trás. Recebe plantas pequenas, como um tempero ou um cacto.",
     "uses": [
-      "Decorar a cozinha",
-      "Decorar a sala de estar",
-      "Para ervas de cozinha",
-      "Para cactos pequenos"
+      "Manjericão na bancada da cozinha",
+      "Cacto pequeno na janela",
+      "Quarto com tema de selva"
     ],
     "tags": [
       "cachepô",
@@ -134,11 +121,13 @@
       "sala"
     ],
     "faq": [
-      { "question": "Qual o tamanho do cachepô?", "answer": "Não informado" },
-      { "question": "Qual o material do cachepô?", "answer": "Não informado" },
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Que planta combina com ele?",
+        "answer": "Ervas de cozinha e cactos pequenos."
+      },
+      {
+        "question": "O relevo aparece só na frente?",
+        "answer": "Não. Os macaquinhos estão por toda a volta."
       }
     ]
   },
@@ -153,11 +142,11 @@
     "imageSmall": "/assets/images/products/escultura-no-trifolio-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Escultura branca translúcida em forma de nó trifólio sobre madeira",
-    "details": "A escultura Nó Trifólio é uma peça decorativa que traz um toque de elegância e modernidade ao ambiente. Sua forma única e translúcida permite que a luz passe, criando efeitos visuais interessantes. Ideal para salas de estar, escritórios ou ambientes que buscam um toque artístico.",
+    "details": "O trifólio é o nó mais simples que existe na matemática: uma linha fechada que se cruza três vezes e não se desfaz. Aqui ele vira um laço translúcido.",
     "uses": [
-      "decoração de ambientes",
-      "presente para amantes de arte",
-      "complemento para decoração minimalista"
+      "Mesa de quem ensina matemática",
+      "Estante com luz por trás",
+      "Presente de formatura em exatas"
     ],
     "tags": [
       "decoração",
@@ -170,16 +159,12 @@
     ],
     "faq": [
       {
-        "question": "A escultura é feita de qual material?",
-        "answer": "A escultura é impressa em 3D com material translúcido."
+        "question": "O que é um nó trifólio?",
+        "answer": "É o nó mais simples da matemática: um laço fechado com três cruzamentos."
       },
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é feita sob encomenda e leva de 5 a 7 dias úteis."
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Ele é transparente?",
+        "answer": "É translúcido: a luz passa, mas não dá para ver com nitidez através dele."
       }
     ]
   },
@@ -194,11 +179,11 @@
     "imageSmall": "/assets/images/products/esfera-voronoi-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Esfera preta vazada com padrão de células sobre fundo branco",
-    "details": "A Esfera Voronoi é uma peça decorativa com células irregulares que criam um efeito de sombras interessantes. Ideal para iluminar ambientes com uma luz lateral. Pode ser usada em mesas, prateleiras ou como decoração de parede.",
+    "details": "O padrão de Voronoi divide a superfície em células irregulares, como as manchas de uma girafa. Vazada, a esfera desenha essa rede de sombras na mesa quando recebe luz de lado.",
     "uses": [
-      "decoração de mesa",
-      "decoração de prateleira",
-      "decoração de parede"
+      "Ao lado de uma luminária",
+      "Aparador da entrada",
+      "Presente para arquitetos e designers"
     ],
     "tags": [
       "esfera",
@@ -211,16 +196,12 @@
     ],
     "faq": [
       {
-        "question": "A peça é feita de qual material?",
-        "answer": "A peça é impressa em 3D."
+        "question": "O que é Voronoi?",
+        "answer": "É uma forma de dividir uma superfície em células irregulares, vista em manchas de girafa e asas de libélula."
       },
       {
-        "question": "Quanto tempo demora para ser produzida?",
-        "answer": "A peça é feita sob encomenda e leva de 5 a 7 dias úteis."
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Como fazer a sombra aparecer?",
+        "answer": "Ilumine a esfera de lado, com uma luminária ou o sol da janela."
       }
     ]
   },
@@ -235,12 +216,11 @@
     "imageSmall": "/assets/images/products/arvore-esqueleto-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Miniatura de árvore branca de galhos secos sobre fundo preto",
-    "details": "A Árvore Esqueleto é uma peça decorativa com galhos retorcidos e sem folhas. Ideal para mesas de centro ou prateleiras. Traz um toque minimalista e moderno ao ambiente.",
+    "details": "Só tronco e galhos, retorcidos como árvore no inverno. Contra uma parede clara, o contorno aparece inteiro.",
     "uses": [
-      "Decoração de mesas de centro",
-      "Decoração de prateleiras",
-      "Decoração de escritórios",
-      "Decoração de salas de estar"
+      "Estante com fundo claro",
+      "Mesa de escritório",
+      "Cenário de miniaturas"
     ],
     "tags": [
       "decoração",
@@ -254,16 +234,12 @@
     ],
     "faq": [
       {
-        "question": "A árvore é feita de qual material?",
-        "answer": "Impressão 3D"
+        "question": "Ela tem folhas?",
+        "answer": "Não. São só os galhos, retorcidos e à mostra."
       },
       {
-        "question": "Quanto tempo demora para ser produzida?",
-        "answer": "5 a 7 dias úteis"
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "É de chão ou de mesa?",
+        "answer": "De mesa. A escala é para mesa ou estante."
       }
     ]
   },
@@ -278,11 +254,11 @@
     "imageSmall": "/assets/images/products/escultura-no-oito-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Escultura branca esférica de lâminas curvas sobre fundo preto",
-    "details": "A Escultura Nó Oito é uma peça decorativa que representa o espaço vazio ao redor de um nó em oito. É uma ótima opção para quem busca um objeto de decoração moderno e único.",
+    "details": "Em vez de mostrar o nó, a peça mostra o espaço em volta dele. O resultado é uma esfera de lâminas curvas que muda a cada ângulo.",
     "uses": [
-      "Decoração de ambientes modernos",
-      "Presente para amantes de matemática",
-      "Decoração para escritórios"
+      "Peça única no aparador",
+      "Presente para matemáticos",
+      "Sala de aula de geometria"
     ],
     "tags": [
       "decoração",
@@ -293,16 +269,12 @@
     ],
     "faq": [
       {
-        "question": "Qual é o material da escultura?",
-        "answer": "A escultura é impressa em 3D."
+        "question": "O que a peça representa?",
+        "answer": "O complemento do nó em oito: tudo que sobra no espaço quando se tira o nó."
       },
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
-      },
-      {
-        "question": "A escultura é feita sob encomenda?",
-        "answer": "Sim, é feita sob encomenda."
+        "question": "Dá para reconhecer o nó?",
+        "answer": "Ele aparece como o vazio entre as lâminas curvas."
       }
     ]
   },
@@ -317,12 +289,8 @@
     "imageSmall": "/assets/images/products/arandela-geodesica-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Arandela branca em malha geodésica acesa, com raios de luz ao redor",
-    "details": "A Arandela Geodésica é uma cúpula de malha fina para lâmpadas, que cria um efeito de luz em raios na parede. Ideal para ambientes modernos e minimalistas.",
-    "uses": [
-      "Decoração de salas de estar",
-      "Iluminação de quartos",
-      "Ambientes minimalistas"
-    ],
+    "details": "A malha fina da cúpula recorta a luz e joga raios pela parede. Apagada, ela ainda mostra a trama de triângulos das cúpulas geodésicas.",
+    "uses": ["Parede do corredor", "Canto de leitura", "Cabeceira da cama"],
     "tags": [
       "arandela",
       "geodésica",
@@ -331,17 +299,17 @@
       "moderna",
       "minimalista",
       "luz",
-      "raios"
+      "raios",
+      "luminária"
     ],
     "faq": [
       {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "O que está incluído?",
+        "answer": "O anúncio é da cúpula. Para saber de lâmpada e encaixe, escreva no campo de observação ao finalizar o pedido."
       },
-      { "question": "A luz é forte?", "answer": "A luz é suave e difusa." },
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Que efeito ela faz acesa?",
+        "answer": "A malha espalha a luz em raios pela parede."
       }
     ]
   },
@@ -356,11 +324,11 @@
     "imageSmall": "/assets/images/products/casa-de-gengibre-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Casa de biscoito de gengibre colorida sobre fundo branco",
-    "details": "Uma casinha de biscoito de gengibre com detalhes encantadores. Ideal para decorar sua mesa de Natal.",
+    "details": "Tem o telhado nevado e os confeitos da casinha de biscoito, sem farelo e sem formiga. Guarde com os enfeites e ela volta no ano seguinte.",
     "uses": [
-      "Decoração de mesa de Natal",
-      "Presente para amantes de Natal",
-      "Decoração para festas de fim de ano"
+      "Centro da mesa da ceia",
+      "Vila de Natal na estante",
+      "Lembrança para quem faz biscoitos"
     ],
     "tags": [
       "natal",
@@ -373,13 +341,12 @@
     ],
     "faq": [
       {
-        "question": "A peça é feita sob encomenda?",
-        "answer": "Sim, feita sob encomenda"
+        "question": "É de comer?",
+        "answer": "Não. É uma peça impressa em 3D que imita a casinha de biscoito."
       },
-      { "question": "Qual o prazo de produção?", "answer": "5 a 7 dias úteis" },
       {
-        "question": "A peça é impressa em 3D?",
-        "answer": "Sim, impressa em 3D"
+        "question": "Os confeitos são coloridos?",
+        "answer": "Sim, os da fachada são coloridos, e o telhado é nevado."
       }
     ]
   },
@@ -394,8 +361,12 @@
     "imageSmall": "/assets/images/products/papai-noel-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Figura de Papai Noel de braços abertos sobre base branca, em fundo branco",
-    "details": "Esta peça de Papai Noel é ideal para decorar sua casa durante o Natal. Ele fica bem em uma mesa ou prateleira. Papai Noel tem braços abertos e está sobre uma base redonda.",
-    "uses": ["Decoração de Natal", "Presente especial", "Enfeite para mesa"],
+    "details": "Está de braços abertos, como quem recebe visita, em pé sobre uma base redonda. A pintura é em vermelho e branco.",
+    "uses": [
+      "Aparador da entrada em dezembro",
+      "Ao lado da árvore de Natal",
+      "Mesa das crianças na ceia"
+    ],
     "tags": [
       "natal",
       "decoração",
@@ -407,16 +378,12 @@
     ],
     "faq": [
       {
-        "question": "Qual é a cor do Papai Noel?",
-        "answer": "Vermelho e branco"
+        "question": "Ele fica em pé sozinho?",
+        "answer": "Sim, está sobre uma base redonda."
       },
       {
-        "question": "Em que base o Papai Noel está?",
-        "answer": "Base redonda"
-      },
-      {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "5 a 7 dias úteis"
+        "question": "Quais são as cores?",
+        "answer": "Vermelho e branco."
       }
     ]
   },
@@ -431,11 +398,11 @@
     "imageSmall": "/assets/images/products/treno-do-papai-noel-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Trenó vermelho com esquis prateados sobre fundo branco",
-    "details": "O Trenó do Papai Noel é um enfeite de Natal vermelho com esquis curvos e acabamento prateado. Ideal para decorar a mesa da ceia e trazer um toque festivo.",
+    "details": "O trenó é vermelho, com esquis curvos e acabamento prateado. Vai bem na mesa da ceia, sozinho ou perto do Papai Noel da loja.",
     "uses": [
-      "Decoração de mesa de Natal",
-      "Enfeite de árvore de Natal",
-      "Decoração de parede"
+      "Mesa da ceia",
+      "Embaixo da árvore de Natal",
+      "Cena com o Papai Noel"
     ],
     "tags": [
       "natal",
@@ -448,16 +415,12 @@
     ],
     "faq": [
       {
-        "question": "Quanto tempo leva para ser produzido?",
-        "answer": "5 a 7 dias úteis."
+        "question": "O Papai Noel vem junto?",
+        "answer": "Não. Ele é vendido separado, na categoria Natal."
       },
       {
-        "question": "O acabamento é prateado?",
-        "answer": "Sim, com acabamento prateado."
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Que cor é o trenó?",
+        "answer": "Vermelho, com acabamento prateado."
       }
     ]
   },
@@ -472,21 +435,21 @@
     "imageSmall": "/assets/images/products/boneco-de-neve-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Boneco de neve branco de cartola preta sobre fundo branco",
-    "details": "Este boneco de neve com cartola preta e braços de galho é perfeito para decorar sua casa no Natal. Ele pode ser colocado em uma mesa, prateleira ou janela.",
-    "uses": ["Decoração de Natal", "Enfeite de mesa", "Decoração de janela"],
+    "details": "De cartola preta e braços de galho, do jeito que se desenha boneco de neve. É para quem nunca viu neve, mas faz questão dela em dezembro.",
+    "uses": [
+      "Peitoril da janela",
+      "Mesa de trabalho em dezembro",
+      "Vila de Natal na estante"
+    ],
     "tags": ["boneco de neve", "natal", "decoração", "cartola", "galho"],
     "faq": [
       {
-        "question": "Qual é o material do boneco de neve?",
-        "answer": "Impressão 3D"
+        "question": "Do que são os braços?",
+        "answer": "Têm formato de galho, como nos bonecos de neve de verdade."
       },
       {
-        "question": "Quanto tempo leva para ser produzido?",
-        "answer": "5 a 7 dias úteis"
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Que cor é a cartola?",
+        "answer": "É preta."
       }
     ]
   },
@@ -501,25 +464,21 @@
     "imageSmall": "/assets/images/products/lanterna-bolhas-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Lanterna branca com superfície em bolhas sobre fundo cinza",
-    "details": "A Lanterna Bolhas é uma peça decorativa para vela de réchaud. Ela cria um ambiente aconchegante e festivo. Ideal para decoração natalina.",
+    "details": "A superfície em bolhas quebra a luz da vela e deixa o brilho difuso. Funciona com vela de réchaud, aquela baixinha.",
     "uses": [
-      "Decoração de mesa natalina",
-      "Iluminação suave para ambientes",
-      "Decoração para festas de fim de ano"
+      "Mesa da ceia de Natal",
+      "Varanda à noite",
+      "Jantar à luz de vela"
     ],
     "tags": ["lanterna", "natal", "decoração", "bolhas", "luz difusa"],
     "faq": [
       {
-        "question": "Quanto tempo demora para ser produzida?",
-        "answer": "5 a 7 dias úteis."
+        "question": "Que vela eu uso?",
+        "answer": "Vela de réchaud. Não deixe a vela acesa sem ninguém por perto."
       },
       {
-        "question": "A Lanterna Bolhas pode ser usada com qualquer tipo de vela?",
-        "answer": "Sim, é para vela de réchaud."
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Serve só para o Natal?",
+        "answer": "Não. Está na categoria Natal, mas o desenho em bolhas não tem tema."
       }
     ]
   },
@@ -534,25 +493,21 @@
     "imageSmall": "/assets/images/products/floco-de-neve-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Floco de neve branco de seis pontas sobre fundo branco",
-    "details": "O Floco de Neve vazado de seis pontas é perfeito para decorar sua árvore de Natal ou pendurar na janela.",
+    "details": "É vazado e tem seis pontas, como os flocos de verdade. Uma fita já basta para pendurar.",
     "uses": [
-      "Decorar árvore de Natal",
-      "Enfeitar a janela",
-      "Adicionar charme natalino"
+      "Árvore de Natal",
+      "Janela da sala",
+      "Etiqueta em embrulho de presente"
     ],
     "tags": ["natal", "decoração", "floco de neve", "enfeite"],
     "faq": [
       {
-        "question": "Como pendurar o floco de neve?",
-        "answer": "Usando fita ou corrente"
+        "question": "Quantos flocos vêm?",
+        "answer": "O anúncio é de um floco. Para mais, aumente a quantidade no carrinho."
       },
       {
-        "question": "Qual o material do floco de neve?",
-        "answer": "Impressão 3D"
-      },
-      {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Dá para pendurar?",
+        "answer": "Sim. Como é vazado, dá para passar uma fita por ele."
       }
     ]
   },
@@ -567,11 +522,11 @@
     "imageSmall": "/assets/images/products/tigela-ondulada-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Tigela verde de borda ondulada sobre fundo claro",
-    "details": "A Tigela Ondulada é uma peça elegante e funcional para a sua cozinha. Com bordas onduladas, é ideal para organizar frutas secas, chaves ou miudezas. Combine com outros objetos para um ambiente organizado e charmoso.",
+    "details": "A borda sobe e desce em ondas em toda a volta. Resolve aquele canto da entrada onde chave, moeda e fone vivem soltos.",
     "uses": [
-      "Organizar frutas secas",
-      "Guardar chaves",
-      "Manter miudezas organizadas"
+      "Chaves na entrada de casa",
+      "Castanhas na mesa de centro",
+      "Miudezas na cômoda"
     ],
     "tags": [
       "tigela",
@@ -584,16 +539,12 @@
     ],
     "faq": [
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "O que cabe nela?",
+        "answer": "Frutas secas, chaves e miudezas."
       },
       {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
-      },
-      {
-        "question": "A peça fica em estoque?",
-        "answer": "Não. Cada peça é produzida sob encomenda, depois que o pedido é registrado."
+        "question": "A borda é reta?",
+        "answer": "Não, é ondulada em toda a volta."
       }
     ]
   },
@@ -608,25 +559,21 @@
     "imageSmall": "/assets/images/products/cortador-coracao-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Cortador de biscoito vermelho em forma de coração sobre fundo branco",
-    "details": "O Cortador Coração é perfeito para criar biscoitos em formato de coração. Ideal para decorações de festas e momentos especiais. Combine com diversos recheios e coberturas.",
+    "details": "Faz o coração clássico, para biscoito simples ou coberto com glacê.",
     "uses": [
-      "Decorar biscoitos de festas de aniversário",
-      "Fazer biscoitos para o Dia dos Namorados",
-      "Decorar biscoitos para o Dia das Mães"
+      "Biscoitos do Dia dos Namorados",
+      "Café da manhã do Dia das Mães",
+      "Lembrancinha de casamento"
     ],
     "tags": ["cozinha", "decoração", "festa", "coração", "biscoitos"],
     "faq": [
       {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Como evitar que a massa grude?",
+        "answer": "Passe o cortador na farinha antes de cada corte."
       },
       {
-        "question": "A peça fica em estoque?",
-        "answer": "Não. Cada peça é produzida sob encomenda, depois que o pedido é registrado."
-      },
-      {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "O biscoito mantém o formato?",
+        "answer": "Mantém melhor se a massa for gelada antes de ir ao forno."
       }
     ]
   },
@@ -641,25 +588,21 @@
     "imageSmall": "/assets/images/products/cortador-porquinho-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Cortador de biscoito rosa em forma de porquinho sobre fundo branco",
-    "details": "O Cortador Porquinho é perfeito para criar biscoitos divertidos. Ideal para festas infantis e eventos temáticos.",
+    "details": "Corta o contorno do porquinho com focinho e rabinho. Dá para deixar liso ou caprichar no glacê rosa.",
     "uses": [
-      "fazer biscoitos para festas infantis",
-      "decorar bolos e cupcakes",
-      "criar lembrancinhas fofas"
+      "Festa com tema de fazendinha",
+      "Biscoito com as crianças",
+      "Lembrancinha de aniversário"
     ],
     "tags": ["cozinha", "festa infantil", "desenho animado", "biscoitos"],
     "faq": [
       {
-        "question": "Quanto tempo leva para fazer um biscoito com este cortador?",
-        "answer": "Depende da receita e do forno"
+        "question": "O focinho e o rabinho aparecem?",
+        "answer": "Sim, os dois fazem parte do desenho."
       },
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Como evitar que a massa grude?",
+        "answer": "Passe o cortador na farinha antes de cada corte."
       }
     ]
   },
@@ -674,11 +617,11 @@
     "imageSmall": "/assets/images/products/cortador-arvore-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Cortador de biscoito verde em forma de árvore de Natal sobre fundo branco",
-    "details": "O Cortador Árvore de Natal é perfeito para criar biscoitos temáticos no Natal. Ideal para decorar sua mesa de festas de fim de ano.",
+    "details": "O pinheiro sai pronto para ganhar glacê verde e confeito. Com um furo no topo antes de assar, o biscoito vira enfeite de árvore.",
     "uses": [
-      "Decorar biscoitos de Natal",
-      "Fazer biscoitos temáticos",
-      "Decoração de mesa de festas"
+      "Fornada de Natal",
+      "Biscoito para pendurar na árvore",
+      "Presente feito em casa"
     ],
     "tags": [
       "cortador",
@@ -690,16 +633,12 @@
     ],
     "faq": [
       {
-        "question": "A peça fica em estoque?",
-        "answer": "Não. Cada peça é produzida sob encomenda, depois que o pedido é registrado."
+        "question": "Dá para pendurar os biscoitos?",
+        "answer": "Sim. Faça um furo no topo da massa antes de assar."
       },
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Que formato ele corta?",
+        "answer": "Um pinheiro de Natal."
       }
     ]
   },
@@ -714,12 +653,11 @@
     "imageSmall": "/assets/images/products/gato-espreguicando-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Gato verde esticado se espreguiçando, sobre fundo branco",
-    "details": "Esta peça de gato se espreguiçando é uma decoração encantadora. Ideal para quem ama gatos e busca um toque de fofura em sua casa. Pode ser usada em prateleiras, mesas ou como um presente especial.",
+    "details": "Pego no meio da espreguiçada, esticado e com o rabo para cima. Quem tem gato vai reconhecer a cena.",
     "uses": [
-      "decoração de ambientes",
-      "presente para amantes de gatos",
-      "decoração de mesa",
-      "decoração de prateleira"
+      "Ao lado do teclado",
+      "Prateleira do quarto",
+      "Presente para quem tem gato"
     ],
     "tags": [
       "gato",
@@ -730,16 +668,12 @@
     ],
     "faq": [
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Em que pose ele está?",
+        "answer": "Esticado, no meio da espreguiçada, com o rabo para cima."
       },
       {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
-      },
-      {
-        "question": "A peça fica em estoque?",
-        "answer": "Não. Cada peça é produzida sob encomenda, depois que o pedido é registrado."
+        "question": "Combina com outro gato da loja?",
+        "answer": "Sim, com o Gato Sentado, também na categoria Bichos."
       }
     ]
   },
@@ -754,11 +688,11 @@
     "imageSmall": "/assets/images/products/axolote-articulado-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Axolote articulado azul e rosa sobre tecido estampado",
-    "details": "Este axolote articulado é um bichinho encantador e interativo. Feito com precisão em 3D, ele encanta tanto crianças quanto adultos. Ideal para decoração ou como um brinquedo educativo.",
+    "details": "O corpo é dividido em segmentos que se dobram e balançam na mão. É difícil deixar parado em cima da mesa.",
     "uses": [
-      "Decoração de ambientes",
-      "Brinquedo educativo",
-      "Presente criativo"
+      "Ocupar as mãos durante uma reunião",
+      "Mesa de trabalho",
+      "Presente para fãs de axolote"
     ],
     "tags": [
       "axolote",
@@ -771,16 +705,12 @@
     ],
     "faq": [
       {
-        "question": "O axolote é articulado?",
-        "answer": "Sim, ele se dobra e balança na mão."
+        "question": "Ele se mexe mesmo?",
+        "answer": "Sim. O corpo é segmentado, dobra e balança na mão."
       },
       {
-        "question": "Qual é o material do axolote?",
-        "answer": "Impressão 3D."
-      },
-      {
-        "question": "Quanto tempo leva para ser produzido?",
-        "answer": "5 a 7 dias úteis."
+        "question": "O que é um axolote?",
+        "answer": "Um anfíbio mexicano que passa a vida toda com cara de filhote."
       }
     ]
   },
@@ -795,11 +725,11 @@
     "imageSmall": "/assets/images/products/elefante-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Elefante verde sobre uma bancada de madeira",
-    "details": "Elefante com tromba longa e orelhas grandes, perfeito para decorar mesas e estantes. Ideal para quem adora animais e busca um toque de natureza na decoração.",
+    "details": "A tromba longa e as orelhas grandes dão o contorno, reconhecível até de longe. É para mesa ou estante.",
     "uses": [
-      "Decoração de mesa",
-      "Decoração de estante",
-      "Presente para amantes de animais"
+      "Estante de livros",
+      "Quarto com tema de safári",
+      "Mesa de trabalho"
     ],
     "tags": [
       "elefante",
@@ -812,16 +742,12 @@
     ],
     "faq": [
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Onde ele fica?",
+        "answer": "Em mesa ou estante."
       },
       {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
-      },
-      {
-        "question": "A peça fica em estoque?",
-        "answer": "Não. Cada peça é produzida sob encomenda, depois que o pedido é registrado."
+        "question": "O que chama atenção nele?",
+        "answer": "A tromba longa e as orelhas grandes."
       }
     ]
   },
@@ -836,23 +762,22 @@
     "imageSmall": "/assets/images/products/polvo-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Polvo branco de tentáculos enrolados sobre fundo preto",
-    "details": "O polvo de tentáculos enrolados nas pontas é uma peça divertida e única. Ideal para decorar ambientes ou como lembrancinha.",
+    "details": "Cada tentáculo termina enrolado, então ele muda conforme o lado que fica para a frente.",
     "uses": [
-      "decoração de ambientes",
-      "lembrancinha para festas",
-      "decoração de mesa"
+      "Banheiro com tema de mar",
+      "Mesa de trabalho",
+      "Lembrança para quem mergulha"
     ],
     "tags": ["polvo", "tentaculos", "decoração", "lembrancinha", "acessorio"],
     "faq": [
       {
-        "question": "Qual o tamanho do polvo?",
-        "answer": "Medidas não informadas"
+        "question": "Como são os tentáculos?",
+        "answer": "Enrolados nas pontas."
       },
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
-      },
-      { "question": "Qual o material utilizado?", "answer": "Impressão 3D" }
+        "question": "Combina com algum tema?",
+        "answer": "Com fundo do mar: quarto infantil, banheiro ou casa de praia."
+      }
     ]
   },
   {
@@ -866,25 +791,21 @@
     "imageSmall": "/assets/images/products/urso-trelica-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Urso vermelho sentado com corpo em malha vazada sobre fundo claro",
-    "details": "O Urso Treliça é um ursinho fofo e charmoso, perfeito para decorar ambientes. Com seu corpo todo em malha vazada, ele é uma peça versátil e delicada.",
+    "details": "O ursinho é todo em malha, sem parede fechada: dá para ver através dele.",
     "uses": [
-      "decoração de ambientes",
-      "presente para crianças",
-      "decoração de mesa"
+      "Estante do quarto infantil",
+      "Presente de chá de bebê",
+      "Perto de uma luminária"
     ],
     "tags": ["urso treliça", "ursinho", "decoração", "presente", "brinquedo"],
     "faq": [
       {
-        "question": "Quanto tempo leva para ser produzido?",
-        "answer": "5 a 7 dias úteis."
+        "question": "O corpo é fechado?",
+        "answer": "Não. Ele é todo em malha vazada."
       },
       {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
-      },
-      {
-        "question": "A peça fica em estoque?",
-        "answer": "Não. Cada peça é produzida sob encomenda, depois que o pedido é registrado."
+        "question": "Ele fica sentado?",
+        "answer": "Sim, a pose é sentada."
       }
     ]
   },
@@ -899,22 +820,21 @@
     "imageSmall": "/assets/images/products/gato-sentado-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Gato sentado claro sobre base de corte quadriculada",
-    "details": "Este gato sentado tem orelhas em pé, perfeito para decorar estantes ou mesas de trabalho.",
+    "details": "Sentado e de orelhas em pé, como gato que ouviu o pacote de ração. Fica na estante ou ao lado do monitor.",
     "uses": [
-      "Decoração de estante",
-      "Acessorio para mesa de trabalho",
-      "Presente para amantes de gatos"
+      "Ao lado do monitor",
+      "Estante de livros",
+      "Presente para quem tem gato"
     ],
     "tags": ["gato", "decoração", "estante", "mesa", "impressão 3d"],
     "faq": [
-      { "question": "Qual é o material da peça?", "answer": "Impressão 3D" },
       {
-        "question": "Quanto tempo demora para ser produzido?",
-        "answer": "5 a 7 dias úteis"
+        "question": "Em que pose ele está?",
+        "answer": "Sentado, com as orelhas em pé."
       },
       {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Combina com outro gato da loja?",
+        "answer": "Sim, com o Gato se Espreguiçando, também na categoria Bichos."
       }
     ]
   },
@@ -929,11 +849,11 @@
     "imageSmall": "/assets/images/products/barco-pop-pop-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Barco de brinquedo laranja de casco aberto sobre fundo preto",
-    "details": "O Barco Pop-Pop é um brinquedo divertido e educativo. O barco tem um design clássico que lembra os antigos barcos pop-pop.",
+    "details": "O nome vem do barulho que os barquinhos a vapor de brinquedo faziam. Este repete o casco aberto deles.",
     "uses": [
-      "presente para crianças",
-      "decoração de ambientes",
-      "brinquedo educativo"
+      "Estante de brinquedos antigos",
+      "Quarto com tema náutico",
+      "Presente para quem coleciona barcos"
     ],
     "tags": [
       "brinquedo",
@@ -946,16 +866,12 @@
     ],
     "faq": [
       {
-        "question": "Quanto tempo leva para fazer o barco?",
-        "answer": "5 a 7 dias úteis."
+        "question": "De onde vem o nome?",
+        "answer": "Do barulho dos antigos barquinhos a vapor de brinquedo."
       },
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Como é o casco?",
+        "answer": "Aberto, no formato dos antigos barcos pop-pop."
       }
     ]
   },
@@ -970,11 +886,11 @@
     "imageSmall": "/assets/images/products/caminhao-cacamba-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Caminhão de brinquedo branco com caçamba, ao ar livre",
-    "details": "Este caminhão de brinquedo possui uma caçamba basculante e rodas grandes, perfeito para crianças que amam brincar com caminhões.",
+    "details": "A caçamba bascula: carrega, levanta e despeja. As rodas são grandes, como as de caminhão de obra.",
     "uses": [
-      "brincar com crianças",
-      "decoração de ambientes",
-      "presente para crianças"
+      "Brincadeira de obra",
+      "Carregar blocos e bolinhas",
+      "Presente para quem gosta de caminhão"
     ],
     "tags": [
       "brinquedo",
@@ -987,16 +903,12 @@
     ],
     "faq": [
       {
-        "question": "Qual o material do caminhão?",
-        "answer": "Impresso em 3D"
+        "question": "A caçamba levanta?",
+        "answer": "Sim, ela é basculante."
       },
       {
-        "question": "Quanto tempo leva para ser produzido?",
-        "answer": "5 a 7 dias úteis"
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Como são as rodas?",
+        "answer": "Grandes, como as de um caminhão de obra."
       }
     ]
   },
@@ -1011,12 +923,8 @@
     "imageSmall": "/assets/images/products/apito-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Apito branco sobre superfície clara",
-    "details": "O apito de bolso é uma peça prática e compacta. Possui uma argola para fácil fixação de cordão. Ideal para atividades ao ar livre e esportes.",
-    "uses": [
-      "Para atividades ao ar livre",
-      "Como acessório esportivo",
-      "Para sinalização em esportes"
-    ],
+    "details": "Cabe no bolso e tem argola para o cordão. Serve para chamar o time, o cachorro ou a turma da trilha.",
+    "uses": ["Treino de futebol", "Trilha em grupo", "Gincana de escola"],
     "tags": [
       "apito",
       "bolso",
@@ -1028,16 +936,12 @@
     ],
     "faq": [
       {
-        "question": "O apito pode ser preso a um cordão?",
-        "answer": "Sim, possui argola para cordão."
+        "question": "Vem com cordão?",
+        "answer": "Vem com a argola para prender o seu."
       },
       {
-        "question": "Qual é o tamanho do apito?",
-        "answer": "Compacto e de bolso."
-      },
-      {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Cabe no bolso?",
+        "answer": "Sim, é um apito de bolso."
       }
     ]
   },
@@ -1052,11 +956,11 @@
     "imageSmall": "/assets/images/products/rolamento-arco-iris-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Rolamento de esferas em degradê arco-íris sobre fundo branco",
-    "details": "O Rolamento Arco-Íris é um brinquedo divertido e colorido. Ele gira suavemente na mão, encantando crianças e adultos. Ideal para momentos de lazer e diversão.",
+    "details": "As esferas correm por dentro e o anel gira solto na mão. As cores passam de uma para a outra em degradê.",
     "uses": [
-      "brincar com as crianças",
-      "decoração de mesa",
-      "brinquedo de mesa para adultos"
+      "Ocupar as mãos durante uma ligação",
+      "Mesa de trabalho",
+      "Mostrar como funciona um rolamento"
     ],
     "tags": [
       "brinquedo",
@@ -1069,16 +973,12 @@
     ],
     "faq": [
       {
-        "question": "Quanto tempo dura a impressão 3D?",
-        "answer": "5 a 7 dias úteis"
+        "question": "Ele gira de verdade?",
+        "answer": "Sim, é um rolamento de esferas que gira solto na mão."
       },
       {
-        "question": "O rolamento é colorido?",
-        "answer": "Sim, em degradê de cores"
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "As cores são separadas?",
+        "answer": "Não, elas mudam em degradê."
       }
     ]
   },
@@ -1093,11 +993,11 @@
     "imageSmall": "/assets/images/products/triquetras-duplas-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Três triquetras duplas em branco, vermelho, azul e amarelo sobre fundo escuro",
-    "details": "Este brinquedo é composto por três triquetras duplas, o famoso nó celta de três laços. Cada triqueta tem uma cor diferente, tornando-o um objeto decorativo e divertido. Ideal para mesas, prateleiras ou como decoração em ambientes diversos.",
+    "details": "A triquetra é o nó celta de três laços, sem começo nem fim. São três peças, uma de cada cor.",
     "uses": [
-      "Decoração de mesa",
-      "Decoração de prateleira",
-      "Brinquedo para crianças"
+      "Presente para fãs de cultura celta",
+      "Mesa de centro",
+      "Prateleira de coleção"
     ],
     "tags": [
       "brinquedo",
@@ -1109,16 +1009,12 @@
     ],
     "faq": [
       {
-        "question": "Quantas cores tem o Triquetras Duplas?",
-        "answer": "Três cores diferentes"
+        "question": "Quantas peças vêm?",
+        "answer": "Três triquetras duplas, em cores diferentes."
       },
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "O que é uma triquetra?",
+        "answer": "Um nó celta formado por três laços contínuos."
       }
     ]
   },
@@ -1133,11 +1029,11 @@
     "imageSmall": "/assets/images/products/labirinto-10x10-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Labirinto quadrado verde sobre fundo claro",
-    "details": "O Labirinto 10x10 é um quebra-cabeça desafiador com um design quadrado de dez por dez casas. Ideal para testar a paciência e a habilidade de percorrer caminhos.",
+    "details": "São cem casas entre a entrada e a saída. Percorra com o dedo ou solte uma bolinha e incline até ela chegar.",
     "uses": [
-      "brincar com a família",
-      "desenvolver a coordenação motora",
-      "decorar ambientes"
+      "Sala de espera",
+      "Disputa de tempo entre amigos",
+      "Viagem de carro"
     ],
     "tags": [
       "labirinto",
@@ -1151,16 +1047,12 @@
     ],
     "faq": [
       {
-        "question": "Como funciona o labirinto?",
-        "answer": "Percorra com o dedo ou uma bolinha."
+        "question": "Como se joga?",
+        "answer": "Percorrendo o caminho com o dedo ou com uma bolinha."
       },
       {
-        "question": "Qual o tamanho do labirinto?",
-        "answer": "10 por 10 casas."
-      },
-      {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "É mais difícil que o labirinto menor?",
+        "answer": "Sim. Tem mais casas, então o caminho é mais longo."
       }
     ]
   },
@@ -1175,11 +1067,11 @@
     "imageSmall": "/assets/images/products/labirinto-8x8-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Labirinto quadrado verde menor sobre fundo claro",
-    "details": "O Labirinto 8x8 é um quebra-cabeça desafiador. É perfeito para salas de jogos e decoração.",
+    "details": "É o labirinto para começar: menos casas e uma partida mais rápida que a do modelo maior.",
     "uses": [
-      "Ideal para salas de jogos",
-      "Ótimo para desafios mentais",
-      "Decoração para ambientes modernos"
+      "Primeiro labirinto da criança",
+      "Pausa entre tarefas",
+      "Disputa de tempo"
     ],
     "tags": [
       "labirinto",
@@ -1192,16 +1084,12 @@
     ],
     "faq": [
       {
-        "question": "Quanto tempo leva para resolver o labirinto?",
-        "answer": "Depende da habilidade do jogador."
+        "question": "Qual a diferença para o maior?",
+        "answer": "Este tem menos casas e é mais rápido de resolver."
       },
       {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
-      },
-      {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Como se joga?",
+        "answer": "Percorrendo o caminho com o dedo ou com uma bolinha."
       }
     ]
   },
@@ -1216,25 +1104,21 @@
     "imageSmall": "/assets/images/products/quebra-cabeca-tartaruga-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Peças laranja de quebra-cabeça em forma de tartaruga encaixadas, sobre fundo roxo",
-    "details": "Quebra-cabeça com peças em forma de tartaruga que se encaixam perfeitamente. Ideal para brincar sozinho ou em grupo.",
+    "details": "Todas as peças têm forma de tartaruga e, encaixadas, não deixam vão. É o mesmo princípio dos desenhos de Escher.",
     "uses": [
-      "brincar sozinho ou com amigos",
-      "desenvolver a coordenação motora",
-      "decorar a sala ou quarto"
+      "Mesa de centro para mexer",
+      "Aula sobre mosaicos",
+      "Montar em dupla"
     ],
     "tags": ["quebra-cabeça", "tartaruga", "jogo", "brinquedo"],
     "faq": [
       {
-        "question": "A peça fica em estoque?",
-        "answer": "Não. Cada peça é produzida sob encomenda, depois que o pedido é registrado."
+        "question": "Tem um desenho certo para montar?",
+        "answer": "As peças são iguais no formato e se encaixam sem deixar vão, então o desenho cresce como você quiser."
       },
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Que forma têm as peças?",
+        "answer": "De tartaruga."
       }
     ]
   },
@@ -1249,25 +1133,21 @@
     "imageSmall": "/assets/images/products/bola-quebra-cabeca-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Esfera azul de peças encaixadas sobre fundo branco",
-    "details": "A Bola Quebra-Cabeça é uma esfera desafiadora composta por peças interligadas. É um brinquedo educativo e divertido. Ideal para salas de espera, salas de jogos ou como decoração.",
+    "details": "As peças se travam umas nas outras até fechar a esfera. O desafio é achar a ordem.",
     "uses": [
-      "brincar com amigos e família",
-      "desenvolver a coordenação motora",
-      "decoração de ambientes"
+      "Desafio na mesa do escritório",
+      "Noite de jogos",
+      "Presente para quem gosta de quebra-cabeça"
     ],
     "tags": ["quebra-cabeça", "brinquedo", "educativo", "desafio"],
     "faq": [
       {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Precisa de cola?",
+        "answer": "Não. As peças se travam umas nas outras."
       },
       {
-        "question": "Quanto tempo leva para montar a Bola Quebra-Cabeça?",
-        "answer": "Depende da habilidade do montador."
-      },
-      {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Que forma ela tem montada?",
+        "answer": "De esfera."
       }
     ]
   },
@@ -1282,25 +1162,21 @@
     "imageSmall": "/assets/images/products/esqueleto-dinossauro-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Esqueleto de dinossauro branco montado junto a uma janela",
-    "details": "Esqueleto de dinossauro para montar, perfeito para colecionadores. Pode ser usado como decoração ou brinquedo.",
+    "details": "Os ossos se encaixam um a um até o esqueleto ficar de pé, como em museu. Montado, vai para a estante.",
     "uses": [
-      "decoração de ambientes",
-      "brinquedo educativo",
-      "presente para colecionadores"
+      "Projeto de fim de semana",
+      "Quarto com tema de dinossauro",
+      "Aula sobre fósseis"
     ],
     "tags": ["dinossauro", "esqueleto", "brinquedo", "educativo", "decoração"],
     "faq": [
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Vem montado?",
+        "answer": "Não. As peças são encaixadas uma a uma."
       },
       {
-        "question": "Pode ser usado como decoração?",
-        "answer": "Sim, perfeito para ambientes"
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "O que fazer depois de montar?",
+        "answer": "Ele fica exposto na estante, como esqueleto de museu."
       }
     ]
   },
@@ -1315,11 +1191,11 @@
     "imageSmall": "/assets/images/products/mini-barco-benchy-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Barco Benchy azul-acinzentado sobre mesa de madeira",
-    "details": "O Mini Barco Benchy é uma versão colecionável do famoso barquinho usado para testar impressoras 3D. É uma peça elegante e compacta, ideal para decoração ou para presente.",
+    "details": "O Benchy é o teste mais famoso da impressão 3D: suas curvas, furos e rampas mostram se a impressora está bem regulada. Quem tem impressora já fez o seu.",
     "uses": [
-      "Decoração de mesa",
-      "Presente para fãs de tecnologia",
-      "Decoração de escritório"
+      "Mesa de quem imprime em 3D",
+      "Presente para quem comprou impressora",
+      "Coleção de miniaturas"
     ],
     "tags": [
       "benchy",
@@ -1331,16 +1207,12 @@
     ],
     "faq": [
       {
-        "question": "Qual o tamanho do Mini Barco Benchy?",
-        "answer": "Não informado"
+        "question": "O que é o Benchy?",
+        "answer": "Um barquinho criado para testar impressoras 3D, conhecido no mundo todo."
       },
       {
-        "question": "Qual o material do Mini Barco Benchy?",
-        "answer": "Não informado"
-      },
-      {
-        "question": "Quanto tempo demora para ser produzido?",
-        "answer": "5 a 7 dias úteis"
+        "question": "Por que um barco?",
+        "answer": "As curvas, os furos e as rampas dele mostram com facilidade os erros de impressão."
       }
     ]
   },
@@ -1355,19 +1227,21 @@
     "imageSmall": "/assets/images/products/dragao-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Dragão branco de asas abertas sobre base, em fundo cinza",
-    "details": "O Dragão é uma peça impressionante que representa um dragão com asas abertas sobre uma base redonda. Ideal para decorar ambientes com um toque de fantasia e mistério.",
+    "details": "Está de asas abertas sobre uma base redonda, pronto para tomar conta da estante.",
     "uses": [
-      "Decoração de ambientes",
-      "Presente para fãs de fantasia",
-      "Peça de destaque em estantes"
+      "Mesa de RPG",
+      "Estante de livros de fantasia",
+      "Presente para quem joga RPG"
     ],
     "tags": ["dragão", "colecionável", "decoração", "fantasia", "presente"],
     "faq": [
-      { "question": "Qual o tamanho do dragão?", "answer": "Não informado" },
-      { "question": "Qual o material do dragão?", "answer": "Não informado" },
       {
-        "question": "Quanto tempo leva para ser produzido?",
-        "answer": "5 a 7 dias úteis"
+        "question": "Ele fica em pé sozinho?",
+        "answer": "Sim, está sobre uma base redonda."
+      },
+      {
+        "question": "As asas são abertas?",
+        "answer": "Sim, as duas estão abertas."
       }
     ]
   },
@@ -1382,8 +1256,12 @@
     "imageSmall": "/assets/images/products/canhao-do-czar-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Miniatura de canhão escuro com três balas sobre fundo branco",
-    "details": "Este canhão é uma réplica em miniatura do famoso Canhão do Czar, localizado em Moscou. É uma peça detalhada e tátil, ideal para colecionadores e admiradores da história russa.",
-    "uses": ["Decoração de mesa", "Peça de coleção", "Presente temático"],
+    "details": "O original fica no Kremlin, em Moscou, e é um dos maiores canhões já feitos. A miniatura traz as balas ao lado, como no monumento.",
+    "uses": [
+      "Estante de história",
+      "Aula sobre a Rússia",
+      "Lembrança de viagem"
+    ],
     "tags": [
       "canhão do czar",
       "réplica",
@@ -1394,16 +1272,12 @@
     ],
     "faq": [
       {
-        "question": "O canhão é feito de qual material?",
-        "answer": "Impressão 3D"
+        "question": "As balas vêm junto?",
+        "answer": "Sim, ficam ao lado do canhão."
       },
       {
-        "question": "Quanto tempo leva para ser produzido?",
-        "answer": "5 a 7 dias úteis"
-      },
-      {
-        "question": "O canhão vem com as balas?",
-        "answer": "Sim, as balas estão incluídas"
+        "question": "O que quer dizer réplica tátil?",
+        "answer": "Que o relevo foi feito para ser percebido também com as mãos."
       }
     ]
   },
@@ -1418,21 +1292,21 @@
     "imageSmall": "/assets/images/products/piramide-maia-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Miniatura cinza de pirâmide maia em degraus",
-    "details": "A Pirâmide Maia é uma miniatura da famosa pirâmide de Chichén Itzá. Ela apresenta degraus e a escadaria central, capturando detalhes impressionantes. Ideal para decoração ou coleção.",
-    "uses": ["Decoração de mesa", "Peça de coleção", "Presente temático"],
+    "details": "É a pirâmide de Kukulcán, em Chichén Itzá, no México, com os degraus e a escadaria central.",
+    "uses": [
+      "Aula sobre os maias",
+      "Lembrança de viagem ao México",
+      "Estante de monumentos"
+    ],
     "tags": ["pirâmide maia", "chichén itzá", "miniatura", "colecionável"],
     "faq": [
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Que pirâmide é essa?",
+        "answer": "A de Kukulcán, em Chichén Itzá, no México."
       },
       {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
-      },
-      {
-        "question": "A peça fica em estoque?",
-        "answer": "Não. Cada peça é produzida sob encomenda, depois que o pedido é registrado."
+        "question": "A escadaria aparece?",
+        "answer": "Sim, a escadaria central e os degraus fazem parte da miniatura."
       }
     ]
   },
@@ -1447,12 +1321,11 @@
     "imageSmall": "/assets/images/products/bules-de-utah-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Dois bules pequenos em cores mescladas sobre fundo branco",
-    "details": "O Bule de Utah é uma peça clássica da computação gráfica. Impresso em 3D, é uma ótima opção para colecionadores. Fica bem em prateleiras ou mesas.",
+    "details": "O bule de Utah foi modelado nos anos setenta e virou teste padrão da computação gráfica. Aparece escondido em filmes e jogos até hoje.",
     "uses": [
-      "decoração de mesa",
-      "decoração de prateleira",
-      "presente para colecionadores",
-      "lembrança de eventos"
+      "Mesa de quem programa",
+      "Presente para artistas de computação gráfica",
+      "Estante de miniaturas"
     ],
     "tags": [
       "bule de utah",
@@ -1461,12 +1334,14 @@
       "colecionáveis"
     ],
     "faq": [
-      { "question": "Qual o material do bule?", "answer": "Impressão 3D" },
       {
-        "question": "Quanto tempo demora para ser produzido?",
-        "answer": "5 a 7 dias úteis"
+        "question": "Quantos bules vêm?",
+        "answer": "Dois, em cores mescladas."
       },
-      { "question": "O bule é colorido?", "answer": "Sim, em cores mescladas" }
+      {
+        "question": "Serve chá?",
+        "answer": "Não. São peças de coleção."
+      }
     ]
   },
   {
@@ -1480,11 +1355,11 @@
     "imageSmall": "/assets/images/products/celeiro-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Maquete de celeiro vermelho com telhado cinza sobre fundo branco",
-    "details": "Este celeiro em escala é uma peça detalhada para maquetes ferroviárias. Combina perfeitamente com cenários rurais e estações de trem. Ideal para colecionadores e modelistas.",
+    "details": "Vermelho, de telhado cinza, como os celeiros de fazenda americana. A escala é a de maquete ferroviária.",
     "uses": [
-      "Decoração de cenários de maquetes",
-      "Adição a dioramas ferroviários",
-      "Decoração de mesa para eventos"
+      "Maquete de trem",
+      "Diorama de fazenda",
+      "Cenário para miniaturas"
     ],
     "tags": [
       "maquete",
@@ -1497,16 +1372,12 @@
     ],
     "faq": [
       {
-        "question": "Qual é a escala deste celeiro?",
-        "answer": "Escala de maquete ferroviária"
+        "question": "De que cor ele é?",
+        "answer": "Vermelho, com telhado cinza."
       },
       {
-        "question": "Em que cores o celeiro está disponível?",
-        "answer": "Vermelho e cinza"
-      },
-      {
-        "question": "Quanto tempo leva para ser produzido?",
-        "answer": "5 a 7 dias úteis"
+        "question": "Serve para maquete de trem?",
+        "answer": "Sim, a escala é de maquete ferroviária. Escreva a sua no campo de observação ao finalizar o pedido."
       }
     ]
   },
@@ -1521,11 +1392,11 @@
     "imageSmall": "/assets/images/products/casa-de-dois-andares-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Maquete de casa bege de dois andares com telhado marrom sobre fundo branco",
-    "details": "A Casa de Dois Andares é uma maquete impressa em 3D, perfeita para decoração ou apresentação. Possui janelas e telhado detalhados, proporcionando um visual realista. Ideal para ambientes residenciais ou comerciais.",
+    "details": "Janelas e telhado foram detalhados nos dois andares, então ela funciona de perto. Serve de modelo de estudo ou de casa em um cenário.",
     "uses": [
-      "decoração de ambientes",
-      "apresentação imobiliária",
-      "modelo de estudo"
+      "Trabalho de arquitetura",
+      "Rua de diorama",
+      "Presente de casa nova"
     ],
     "tags": [
       "maquete",
@@ -1538,16 +1409,12 @@
     ],
     "faq": [
       {
-        "question": "A maquete é feita de qual material?",
-        "answer": "Impressão 3D"
+        "question": "O que tem de detalhe?",
+        "answer": "As janelas e o telhado, nos dois andares."
       },
       {
-        "question": "Quanto tempo leva para ser produzida?",
-        "answer": "5 a 7 dias úteis"
-      },
-      {
-        "question": "A maquete possui detalhes realistas?",
-        "answer": "Sim, janelas e telhado detalhados"
+        "question": "Dá para usar em trabalho de faculdade?",
+        "answer": "Sim, como modelo de estudo. É uma casa pronta, não feita a partir do seu projeto."
       }
     ]
   },
@@ -1562,12 +1429,8 @@
     "imageSmall": "/assets/images/products/mesa-e-cadeiras-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Miniatura de mesa de madeira com duas cadeiras sobre fundo branco",
-    "details": "Conjunto de mesa e duas cadeiras em miniatura, ideal para decorar casinhas de boneca ou criar dioramas. Tamanho reduzido, perfeito para espaços pequenos.",
-    "uses": [
-      "Decoração para casinhas de boneca",
-      "Acessório para dioramas",
-      "Decoração de mesa ou prateleira"
-    ],
+    "details": "É uma mesa com duas cadeiras de espaldar, em miniatura. Mobília a cozinha da casinha de boneca ou a cena de um diorama.",
+    "uses": ["Casinha de boneca", "Cena de diorama", "Foto de miniaturas"],
     "tags": [
       "miniatura",
       "casinha de boneca",
@@ -1577,14 +1440,13 @@
     ],
     "faq": [
       {
-        "question": "Qual o tamanho das peças?",
-        "answer": "Tamanho reduzido, ideal para miniaturas"
+        "question": "Quantas cadeiras vêm?",
+        "answer": "Duas, com a mesa."
       },
       {
-        "question": "As peças são feitas sob encomenda?",
-        "answer": "Sim, feitas sob encomenda"
-      },
-      { "question": "Qual o material utilizado?", "answer": "Impressão em 3D" }
+        "question": "Serve em qualquer casinha?",
+        "answer": "Depende da escala da casinha. Escreva a sua no campo de observação ao finalizar o pedido."
+      }
     ]
   },
   {
@@ -1598,22 +1460,21 @@
     "imageSmall": "/assets/images/products/cabine-de-sinalizacao-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Maquete de cabine de sinalização de tijolos marrons com escada externa",
-    "details": "A Cabine de Sinalização é uma maquete em escala OO. Ela apresenta uma cabine ferroviária com escada externa, ideal para decoração ou coleção.",
+    "details": "Era dessas cabines que se comandavam os sinais e desvios da ferrovia. Esta tem parede de tijolinho e escada do lado de fora.",
     "uses": [
-      "decoração de ambientes",
-      "colecionismo ferroviário",
-      "uso em maquetes de ferrovias"
+      "Maquete ferroviária em escala OO",
+      "Diorama de estação",
+      "Coleção de ferreomodelismo"
     ],
     "tags": ["maquete", "ferroviária", "escala oo", "decoração"],
     "faq": [
       {
-        "question": "A cabine tem escada interna?",
-        "answer": "Não, a escada é externa."
+        "question": "Qual é a escala?",
+        "answer": "OO, usada em ferreomodelismo."
       },
-      { "question": "Qual é a escala da maquete?", "answer": "Escala OO." },
       {
-        "question": "A cabine é feita de qual material?",
-        "answer": "Tijolinho impresso em 3D."
+        "question": "A escada fica dentro ou fora?",
+        "answer": "Do lado de fora."
       }
     ]
   },
@@ -1628,22 +1489,21 @@
     "imageSmall": "/assets/images/products/fachadas-urbanas-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Duas maquetes de prédios urbanos sobre fundo branco",
-    "details": "Fachadas Urbanas são dois prédios em miniatura, perfeitos para maquetes de cidade. As fachadas são recortadas com detalhes precisos.",
+    "details": "São dois prédios com janelas e fachadas recortadas. Lado a lado, já formam um pedaço de rua.",
     "uses": [
-      "Decoração de ambientes",
-      "Projetos arquitetônicos",
-      "Maquetes urbanas"
+      "Rua de maquete",
+      "Fundo para miniaturas",
+      "Trabalho de urbanismo"
     ],
     "tags": ["maquetes", "prédios", "fachadas", "arquitetura"],
     "faq": [
       {
-        "question": "As fachadas são recortadas?",
-        "answer": "Sim, com detalhes precisos."
+        "question": "Quantos prédios vêm?",
+        "answer": "São dois prédios."
       },
-      { "question": "Qual o tamanho das fachadas?", "answer": "Em miniatura." },
       {
-        "question": "Quantos prédios vêm no pacote?",
-        "answer": "Dois prédios."
+        "question": "As janelas são recortadas?",
+        "answer": "Sim, as janelas e as fachadas."
       }
     ]
   },
@@ -1658,11 +1518,11 @@
     "imageSmall": "/assets/images/products/porta-canetas-vazado-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Dois porta-canetas brancos em malha cruzada com lápis, sobre fundo preto",
-    "details": "O Porta-Canetas Vazado é perfeito para organizar canetas, pincéis ou escovas. Feito com uma malha cruzada, ele é ideal para mesas de trabalho ou bancadas de cozinha.",
+    "details": "A malha cruzada deixa ver o que tem dentro, então a tesoura não some no fundo. Também guarda pincéis e escovas.",
     "uses": [
-      "Organizar canetas na mesa de trabalho",
-      "Acomodar pincéis e escovas na bancada",
-      "Decorar o ambiente de forma prática"
+      "Canetas na mesa de trabalho",
+      "Pincéis de pintura",
+      "Escovas e pincéis de maquiagem"
     ],
     "tags": [
       "porta-canetas",
@@ -1674,16 +1534,12 @@
     ],
     "faq": [
       {
-        "question": "Este porta-canetas serve para outros objetos além de canetas?",
-        "answer": "Sim, também serve para pincéis e escovas."
+        "question": "Serve para outra coisa além de caneta?",
+        "answer": "Sim, para pincéis e escovas."
       },
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "5 a 7 dias úteis."
-      },
-      {
-        "question": "A peça é feita sob encomenda?",
-        "answer": "Sim, é feita sob encomenda."
+        "question": "Ele é fechado?",
+        "answer": "Não, as laterais são em malha cruzada."
       }
     ]
   },
@@ -1698,25 +1554,21 @@
     "imageSmall": "/assets/images/products/cofrinho-porquinho-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Cofrinho branco em forma de porquinho sobre base de corte quadriculada",
-    "details": "O Cofrinho Porquinho é uma peça divertida e prática para guardar moedas. Ele pode ser colocado em mesas, prateleiras ou no quarto das crianças.",
+    "details": "É o porquinho de sempre, com a fenda nas costas. Bom para dar destino às moedas que sobram no bolso.",
     "uses": [
-      "Guardar moedas no quarto",
-      "Decorar a mesa",
-      "Presente para crianças"
+      "Primeira mesada",
+      "Moedas da viagem",
+      "Presente de aniversário infantil"
     ],
     "tags": ["cofrinho", "porquinho", "organização", "guarda-moedas"],
     "faq": [
       {
-        "question": "A peça fica em estoque?",
-        "answer": "Não. Cada peça é produzida sob encomenda, depois que o pedido é registrado."
+        "question": "Por onde entram as moedas?",
+        "answer": "Pela fenda nas costas."
       },
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "O que dá para guardar nele?",
+        "answer": "Moedas. A fenda nas costas é feita para elas."
       }
     ]
   },
@@ -1731,11 +1583,11 @@
     "imageSmall": "/assets/images/products/puxador-engrenagem-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Puxador branco em forma de engrenagem sobre base de corte quadriculada",
-    "details": "O Puxador Engrenagem é perfeito para dar um toque lúdico ao seu ambiente. Ideal para gavetas, portas de armário ou botões de ajuste. Combine com outros puxadores para um visual harmônico.",
+    "details": "Troca o puxador sem graça da gaveta por uma engrenagem, de dentes à mostra.",
     "uses": [
-      "Decoração de gavetas",
-      "Abertura de portas de armário",
-      "Botões de ajuste"
+      "Gaveta da oficina",
+      "Armário de quarto geek",
+      "Botão de ajuste de bancada"
     ],
     "tags": [
       "puxador",
@@ -1748,16 +1600,12 @@
     ],
     "faq": [
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Quantos vêm?",
+        "answer": "O anúncio é de um puxador. Para mais, aumente a quantidade no carrinho."
       },
       {
-        "question": "O puxador é impresso em 3D?",
-        "answer": "Sim, todas as peças são impressas em 3D."
-      },
-      {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
+        "question": "Onde ele pode ser usado?",
+        "answer": "Em gaveta, porta de armário ou botão de ajuste."
       }
     ]
   },
@@ -1772,21 +1620,21 @@
     "imageSmall": "/assets/images/products/caixa-presente-320.webp",
     "fallbackImage": "/assets/images/produto-fallback.svg",
     "alt": "Caixa vermelha em forma de pacote de presente com laço, sobre fundo branco",
-    "details": "Uma caixinha com laço que imita um pacote de presente, ideal para guardar mimos. Combina com decorações de festas e ambientes charmosos.",
-    "uses": ["guardar mimos", "decorar festas", "presentear com estilo"],
+    "details": "Já parece embrulhada, com laço e tudo. Depois do presente, continua útil para guardar miudezas.",
+    "uses": [
+      "Embalar um presente pequeno",
+      "Guardar brincos e anéis",
+      "Bombons na mesa da festa"
+    ],
     "tags": ["caixa", "presente", "organização", "decoração"],
     "faq": [
       {
-        "question": "Quanto tempo leva para a peça ficar pronta?",
-        "answer": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "question": "Precisa embrulhar?",
+        "answer": "Não. Ela já imita um pacote de presente, com laço."
       },
       {
-        "question": "Como funcionam pagamento e entrega?",
-        "answer": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
-      },
-      {
-        "question": "A peça fica em estoque?",
-        "answer": "Não. Cada peça é produzida sob encomenda, depois que o pedido é registrado."
+        "question": "O que cabe nela?",
+        "answer": "Mimos e miudezas. É uma caixinha pequena."
       }
     ]
   }

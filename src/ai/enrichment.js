@@ -7,6 +7,8 @@ Regras:
 - Não escreva perguntas nem respostas sobre garantia, material, medidas, cores, resistência, desconto, frete ou preço.
 - Toda peça é impressa em 3D, feita sob encomenda e produzida em 5 a 7 dias úteis.
 - Escreva em português do Brasil, com frases curtas e simples, sem exageros de propaganda.
+- Fale do que só esta peça tem. Não use "toque de", "ideal para", "perfeito para", "encantador" nem "elegante".
+- Não faça pergunta que o cadastro não responde, e não repita prazo, pagamento ou entrega.
 - Responda apenas com um objeto JSON, sem texto antes ou depois.
 
 Formato da resposta:
@@ -81,6 +83,9 @@ const CLAIMS = [
   /uso (?:interno e )?externo/,
 ];
 
+const GENERIC =
+  /toque de|idea(?:l|is) para|perfeit[oa]s? para|encantador|elegante|não informad/;
+
 function unsupportedClaims(product, enrichment) {
   const source = `${product.name} ${product.description}`.toLowerCase();
   const written = JSON.stringify(enrichment).toLowerCase();
@@ -122,6 +127,8 @@ export function validateEnrichment(product, data) {
     throw new Error(
       `Informações que não estão no produto: ${claims.join(", ")}.`,
     );
+  const generic = JSON.stringify(data).toLowerCase().match(GENERIC)?.[0];
+  if (generic) throw new Error(`Texto genérico: "${generic}".`);
   return {
     details: data.details.trim(),
     uses: data.uses.map((item) => item.trim()),

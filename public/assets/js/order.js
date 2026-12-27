@@ -10,7 +10,7 @@ import {
 } from "./order-status.js";
 import { buildTimeline } from "./order-timeline.js";
 import { escapeHtml } from "./sanitize.js";
-import { formatCurrency } from "./site.js";
+import { formatCurrency } from "./format.js";
 
 const content = document.querySelector("[data-order-content]");
 const title = document.querySelector("[data-order-title]");
@@ -196,7 +196,7 @@ function init() {
     },
     onLimit: () => {
       feedback.textContent =
-        "O pedido continua registrado. Use Atualizar pedido para consultar novamente.";
+        "O pedido continua registrado. Toque em Atualizar para consultar de novo.";
       feedback.hidden = false;
     },
   });

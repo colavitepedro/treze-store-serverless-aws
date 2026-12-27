@@ -14,6 +14,10 @@ export function productPath(product) {
   return `/produto-${encodeURIComponent(product.id)}.html`;
 }
 
+export function categoryPath(category) {
+  return `/?categoria=${encodeURIComponent(category)}#colecao`;
+}
+
 export function productJsonLd(product, origin) {
   const url = absoluteUrl(origin, productPath(product));
   const images = [product.image, product.imageMedium, product.imageSmall]
@@ -69,7 +73,7 @@ export function breadcrumbJsonLd(product, origin) {
     { name: "Início", url: absoluteUrl(origin, "/") },
     {
       name: product.category,
-      url: absoluteUrl(origin, "/#colecao"),
+      url: absoluteUrl(origin, categoryPath(product.category)),
     },
     { name: product.name, url: absoluteUrl(origin, productPath(product)) },
   ];

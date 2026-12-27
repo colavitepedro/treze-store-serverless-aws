@@ -207,10 +207,10 @@ test("busca semântica devolve produtos na ordem do Bedrock, sem repetir", async
       sent.push(command);
       return {
         retrievalResults: [
-          { metadata: { productId: "vaso-gota" } },
-          { metadata: { productId: "vaso-gota" } },
-          { metadata: { productId: "nao-existe" } },
-          { metadata: { productId: "vaso-espiral" } },
+          { score: 0.7, metadata: { productId: "vaso-gota" } },
+          { score: 0.7, metadata: { productId: "vaso-gota" } },
+          { score: 0.69, metadata: { productId: "nao-existe" } },
+          { score: 0.68, metadata: { productId: "vaso-espiral" } },
         ],
       };
     },
@@ -578,4 +578,72 @@ test("enriquecimento recusa material e uso que o cadastro não informa", () => {
       /Informações que não estão no produto/,
       claim,
     );
+});
+
+test("enriquecimento recusa frase genérica e resposta vazia", () => {
+  const product = catalog.find((item) => item.id === "vaso-gota");
+  const { details, uses, tags, faq } = product;
+  validateEnrichment(product, { details, uses, tags, faq });
+  for (const phrase of [
+    "Um toque de elegância.",
+    "Ideal para presente.",
+    "Tamanho não informado.",
+  ])
+    assert.throws(
+      () =>
+        validateEnrichment(product, {
+          details: `${details} ${phrase}`,
+          uses,
+          tags,
+          faq,
+        }),
+      /Texto genérico/,
+    );
+});
+
+test("busca semântica descarta resultado sem relação com a frase", async () => {
+  const search = (scores) =>
+    bedrock({
+      async send() {
+        return {
+          retrievalResults: Object.entries(scores).map(
+            ([productId, score]) => ({
+              score,
+              metadata: { productId },
+            }),
+          ),
+        };
+      },
+    }).search(catalog, "frase");
+  const ids = async (scores) =>
+    (await search(scores)).products.map((p) => p.id);
+  assert.deepEqual(await ids({ "papai-noel": 0.611, polvo: 0.602 }), []);
+  assert.deepEqual(
+    await ids({
+      "gato-sentado": 0.71,
+      "gato-espreguicando": 0.69,
+      apito: 0.63,
+    }),
+    ["gato-sentado", "gato-espreguicando"],
+  );
+  assert.deepEqual(await ids({}), []);
+});
+
+test("chat mostra preço e link de toda peça citada, mesmo sem referência", async () => {
+  const assistant = bedrock({
+    async send() {
+      return {
+        output: {
+          text: "Até R$ 30: **Puxador Engrenagem**, Apito e Floco de Neve.",
+        },
+        citations: [],
+      };
+    },
+  });
+  const result = await assistant.chat(catalog, { message: "até R$ 30?" });
+  assert.ok(!result.answer.includes("*"));
+  assert.deepEqual(
+    result.products.map((p) => p.id),
+    ["puxador-engrenagem", "apito", "floco-de-neve"],
+  );
 });

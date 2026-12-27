@@ -40,7 +40,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <script type="module" src="/assets/js/site.js"></script>
@@ -50,7 +50,7 @@
     <header class="site-header">
       <div class="container site-header__inner">
         <a class="brand" href="/"
-          ><span class="brand__mark" aria-hidden="true">T</span
+          ><span class="brand__mark" aria-hidden="true"></span
           ><span>Trezê</span></a
         ><button
           class="menu-toggle"
@@ -67,9 +67,8 @@
           data-navigation
           aria-label="Navegação principal"
         >
-          <a href="/">Loja</a><a href="/#colecao">Coleção</a
-          ><a href="/pedidos.html">Pedidos</a
-          ><a class="is-active" href="/documentacao.html">Documentação</a>
+          <a href="/">Início</a><a href="/#colecao">Peças</a
+          ><a href="/pedidos.html">Meus pedidos</a>
         </nav>
         <div class="header-actions">
           <a
@@ -92,6 +91,7 @@
       class="container architecture-main"
       aria-label="Documentação"
     >
+      <h1 class="sr-only">Arquitetura da loja</h1>
       <figure class="architecture-figure">
         <a
           class="architecture-figure__link"
@@ -117,47 +117,41 @@
       <div class="container site-footer__grid">
         <div>
           <a class="brand brand--footer" href="/"
-            ><span class="brand__mark" aria-hidden="true">T</span
+            ><span class="brand__mark" aria-hidden="true"></span
             ><span>Trezê</span></a
-          >
-          <p>Objetos que ganham forma.</p>
-          <a class="footer-cta" href="/#colecao"
-            >Explorar coleção <span aria-hidden="true">↘</span></a
           >
         </div>
         <nav aria-label="Navegação no rodapé">
-          <span class="eyebrow eyebrow--light">Navegue</span>
-          <a href="/">Loja</a>
-          <a href="/#colecao">Coleção</a>
+          <span class="site-footer__title">Loja</span>
+          <a href="/#colecao">Peças</a>
           <a href="/pedidos.html">Meus pedidos</a>
           <a href="/carrinho.html">Carrinho</a>
-          <a href="/documentacao.html">Documentação</a>
         </nav>
         <div>
-          <span class="eyebrow eyebrow--light">Conecte-se</span>
+          <span class="site-footer__title">Projeto</span>
+          <a href="/documentacao.html">Documentação</a>
           <a
             href="https://github.com/colavitepedro/treze-store-serverless-aws"
             target="_blank"
             rel="noreferrer"
-            >GitHub ↗</a
+            >GitHub</a
           >
           <a
             href="https://www.linkedin.com/in/pedro-colavite-conilho/"
             target="_blank"
             rel="noreferrer"
-            >LinkedIn ↗</a
+            >LinkedIn</a
           >
           <a
             href="https://www.instagram.com/colavite.pedro/"
             target="_blank"
             rel="noreferrer"
-            >Instagram ↗</a
+            >Instagram</a
           >
         </div>
       </div>
       <div class="container footer-bottom">
-        <span>© 2026 Trezê</span
-        ><span>Feito em pequena escala, com intenção.</span>
+        <span>© 2026 Trezê</span>
       </div>
     </footer>
   </body>

@@ -8,7 +8,7 @@ import {
   removeFromCart,
   updateCartItem,
 } from "./cart.js";
-import { formatCurrency } from "./site.js";
+import { formatCurrency } from "./format.js";
 
 const list = document.querySelector("[data-cart-list]");
 const layout = document.querySelector(".cart-layout");
@@ -59,11 +59,10 @@ function render() {
     row.className = "cart-item";
     row.innerHTML = `
       <img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" width="120" height="120">
-      <div class="cart-item__info">
-        <span class="eyebrow">Peça Trezê</span>
+      <div>
         <h2>${escapeHtml(item.name)}</h2>
-        <strong>${formatCurrency(item.price)} cada</strong>
-        <span class="cart-item__line-total">${formatCurrency(item.lineTotal)}</span>
+        <strong>${formatCurrency(item.lineTotal)}</strong>
+        ${item.quantity > 1 ? `<span class="cart-item__unit">${formatCurrency(item.price)} cada</span>` : ""}
       </div>
       <div class="quantity-control">
         <span class="quantity-control__label">Quantidade</span>

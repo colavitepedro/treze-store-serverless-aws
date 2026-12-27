@@ -1,4 +1,4 @@
-import { productPath } from "./product-jsonld.js";
+import { productCardHtml } from "./product-view.js";
 import { attachImageFallback, fetchCatalog, filterCatalog } from "./catalog.js";
 import {
   PRICE_BANDS,
@@ -13,7 +13,6 @@ import {
 } from "./catalog-view.js";
 import { publicApiRequest } from "./api.js";
 import { escapeHtml } from "./sanitize.js";
-import { formatCurrency } from "./site.js";
 
 const state = {
   products: [],
@@ -37,24 +36,13 @@ const chips = document.querySelector("[data-active-filters]");
 const suggestions = document.querySelector("[data-catalog-suggestions]");
 const status = document.querySelector("[data-catalog-status]");
 const retry = document.querySelector("[data-catalog-retry]");
+const title = document.querySelector("#collection-title");
 let loadFailed = false;
 
 function createProductCard(product) {
   const article = document.createElement("article");
   article.className = "product-card";
-  article.innerHTML = `
-    <a class="product-card__link" href="${productPath(product)}">
-      <div class="product-card__media">
-        <img src="${escapeHtml(product.image)}" srcset="${escapeHtml(product.imageSmall)} 320w, ${escapeHtml(product.imageMedium)} 400w, ${escapeHtml(product.image)} 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="${escapeHtml(product.alt)}" loading="lazy" decoding="async" width="480" height="480">
-      </div>
-      <div class="product-card__body">
-        <div>
-          <span class="eyebrow">${escapeHtml(product.category)}</span>
-          <h3>${escapeHtml(product.name)}</h3>
-        </div>
-        <strong>${formatCurrency(product.price)}</strong>
-      </div>
-    </a>`;
+  article.innerHTML = productCardHtml(product);
 
   attachImageFallback(article.querySelector("img"), product.fallbackImage);
   return article;
@@ -173,6 +161,7 @@ function renderSuggestions() {
 function renderProducts() {
   if (loadFailed) return;
   const produtos = visibleProducts();
+  if (title) title.textContent = state.category || "Todas as peças";
   grid.replaceChildren();
   produtos.forEach((product) => grid.append(createProductCard(product)));
   count.textContent = produtos.length
@@ -214,7 +203,7 @@ function populateCategories() {
   categorySelect.replaceChildren();
   const all = document.createElement("option");
   all.value = "";
-  all.textContent = "Todas as categorias";
+  all.textContent = "Todas";
   categorySelect.append(all);
   categories.forEach((category) => {
     const option = document.createElement("option");
@@ -242,6 +231,11 @@ async function init() {
   try {
     state.products = await fetchCatalog();
     populateCategories();
+    const wanted = new URLSearchParams(window.location.search).get("categoria");
+    if (state.products.some((product) => product.category === wanted)) {
+      state.category = wanted;
+      categorySelect.value = wanted;
+    }
     populateOptions(priceSelect, PRICE_BANDS, state.price);
     populateOptions(sortSelect, SORT_OPTIONS, state.sort);
     renderProducts();

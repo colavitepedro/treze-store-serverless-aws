@@ -74,7 +74,7 @@
       "@type": "ListItem",
       "position": 2,
       "name": "Natal",
-      "item": "https://d348vo2cthi5m5.cloudfront.net/#colecao"
+      "item": "https://d348vo2cthi5m5.cloudfront.net/?categoria=Natal#colecao"
     },
     {
       "@type": "ListItem",
@@ -92,26 +92,18 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "A peça é feita sob encomenda?",
+      "name": "É de comer?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Sim, feita sob encomenda"
+        "text": "Não. É uma peça impressa em 3D que imita a casinha de biscoito."
       }
     },
     {
       "@type": "Question",
-      "name": "Qual o prazo de produção?",
+      "name": "Os confeitos são coloridos?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "5 a 7 dias úteis"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "A peça é impressa em 3D?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Sim, impressa em 3D"
+        "text": "Sim, os da fachada são coloridos, e o telhado é nevado."
       }
     }
   ]
@@ -141,7 +133,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <script type="module" src="/assets/js/site.js"></script>
@@ -152,7 +144,7 @@
     <header class="site-header">
       <div class="container site-header__inner">
         <a class="brand" href="/"
-          ><span class="brand__mark" aria-hidden="true">T</span
+          ><span class="brand__mark" aria-hidden="true"></span
           ><span>Trezê</span></a
         ><button
           class="menu-toggle"
@@ -169,9 +161,8 @@
           data-navigation
           aria-label="Navegação principal"
         >
-          <a href="/">Loja</a><a href="/#colecao">Coleção</a
-          ><a href="/pedidos.html">Pedidos</a
-          ><a href="/documentacao.html">Documentação</a>
+          <a href="/">Início</a><a href="/#colecao">Peças</a
+          ><a href="/pedidos.html">Meus pedidos</a>
         </nav>
         <div class="header-actions">
           <a
@@ -190,36 +181,29 @@
       </div>
     </header>
     <main id="conteudo" class="container">
-      <a class="back-link" href="/#colecao">← Continuar comprando</a>
+      <a class="back-link" href="/#colecao">Voltar às peças</a>
       <p class="catalog-status" data-product-status role="status" hidden></p>
       <section class="product-detail" data-product-content data-prerendered="casa-de-gengibre">
     <div class="product-detail__media"><img src="/assets/images/products/casa-de-gengibre-480.webp" srcset="/assets/images/products/casa-de-gengibre-320.webp 320w, /assets/images/products/casa-de-gengibre-400.webp 400w, /assets/images/products/casa-de-gengibre-480.webp 480w" sizes="(max-width: 900px) calc(100vw - 32px), 50vw" alt="Casa de biscoito de gengibre colorida sobre fundo branco" decoding="async" width="720" height="720"></div>
     <div class="product-detail__info">
-      <span class="eyebrow">Natal</span>
+      <a class="product-detail__category" href="/?categoria=Natal#colecao">Natal</a>
       <h1>Casa de Gengibre</h1>
       <p class="product-detail__description">Casinha de biscoito de gengibre com telhado nevado e confeitos coloridos na fachada.</p>
       <strong class="product-detail__price">R$ 89,90</strong>
-      <p class="product-detail__note">Disponível sob encomenda: produzido em nossa oficina depois do pedido. Prazo estimado: 5 a 7 dias úteis.</p>
+      <p class="product-detail__note">Disponível sob encomenda.</p>
       <div class="product-detail__actions">
-        <button class="button button--primary button--wide" type="button" data-add-product>Adicionar ao carrinho <span aria-hidden="true">↗</span></button>
-        <a class="product-detail__continue" href="/#colecao">Continuar comprando <span aria-hidden="true">↗</span></a>
+        <button class="button button--primary button--wide" type="button" data-add-product>Adicionar ao carrinho</button>
+        <a class="product-detail__continue" href="/#colecao">Continuar comprando</a>
       </div>
       <p class="catalog-status" data-add-feedback role="status" hidden></p>
+      <p class="product-detail__more">Tem o telhado nevado e os confeitos da casinha de biscoito, sem farelo e sem formiga. Guarde com os enfeites e ela volta no ano seguinte.</p>
+      <h2 class="product-detail__subtitle">Bom para</h2><ul class="product-detail__uses"><li>Centro da mesa da ceia</li><li>Vila de Natal na estante</li><li>Lembrança para quem faz biscoitos</li></ul>
+      <h2 class="product-detail__subtitle">Perguntas frequentes</h2><dl class="product-detail__faq"><div><dt>É de comer?</dt><dd>Não. É uma peça impressa em 3D que imita a casinha de biscoito.</dd></div><div><dt>Os confeitos são coloridos?</dt><dd>Sim, os da fachada são coloridos, e o telhado é nevado.</dd></div></dl>
       <dl class="product-detail__specs">
         <div><dt>Fabricação</dt><dd>Impressão 3D</dd></div>
         <div><dt>Produção</dt><dd>Sob demanda</dd></div>
         <div><dt>Prazo de produção</dt><dd>5 a 7 dias úteis</dd></div>
-        <div><dt>Categoria</dt><dd>Natal</dd></div>
-        <div><dt>Código</dt><dd>casa-de-gengibre</dd></div>
       </dl>
-      <ul class="product-detail__features">
-        <li>Produção local e sob demanda</li>
-        <li>Material selecionado para maior durabilidade</li>
-        <li>Embalagem com menos desperdício</li>
-      </ul>
-      <p class="product-detail__more">Uma casinha de biscoito de gengibre com detalhes encantadores. Ideal para decorar sua mesa de Natal.</p>
-      <h2 class="product-detail__subtitle">Bom para</h2><ul class="product-detail__uses"><li>Decoração de mesa de Natal</li><li>Presente para amantes de Natal</li><li>Decoração para festas de fim de ano</li></ul>
-      <h2 class="product-detail__subtitle">Perguntas frequentes</h2><dl class="product-detail__faq"><div><dt>A peça é feita sob encomenda?</dt><dd>Sim, feita sob encomenda</dd></div><div><dt>Qual o prazo de produção?</dt><dd>5 a 7 dias úteis</dd></div><div><dt>A peça é impressa em 3D?</dt><dd>Sim, impressa em 3D</dd></div></dl>
     </div>
       </section>
       <section
@@ -229,8 +213,7 @@
         aria-labelledby="review-title"
         hidden
       >
-        <span class="eyebrow">Opiniões da comunidade</span>
-        <h2 id="review-title">Avaliações do produto</h2>
+        <h2 id="review-title">Avaliações</h2>
         <p data-review-summary role="status">Carregando avaliações…</p>
         <p data-review-help>
           Para avaliar, abra um pedido recebido em
@@ -274,52 +257,88 @@
           Mais avaliações
         </button>
       </section>
+      <section
+        class="related"
+        data-related
+        aria-labelledby="related-title"><h2 id="related-title">Mais em Natal</h2>
+      <div class="product-grid"><article class="product-card">
+    <a class="product-card__link" href="/produto-papai-noel.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/papai-noel-480.webp" srcset="/assets/images/products/papai-noel-320.webp 320w, /assets/images/products/papai-noel-400.webp 400w, /assets/images/products/papai-noel-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Figura de Papai Noel de braços abertos sobre base branca, em fundo branco" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Papai Noel</h3>
+        <strong>R$ 54,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-treno-do-papai-noel.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/treno-do-papai-noel-480.webp" srcset="/assets/images/products/treno-do-papai-noel-320.webp 320w, /assets/images/products/treno-do-papai-noel-400.webp 400w, /assets/images/products/treno-do-papai-noel-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Trenó vermelho com esquis prateados sobre fundo branco" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Trenó do Papai Noel</h3>
+        <strong>R$ 74,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-boneco-de-neve.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/boneco-de-neve-480.webp" srcset="/assets/images/products/boneco-de-neve-320.webp 320w, /assets/images/products/boneco-de-neve-400.webp 400w, /assets/images/products/boneco-de-neve-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Boneco de neve branco de cartola preta sobre fundo branco" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Boneco de Neve</h3>
+        <strong>R$ 44,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-lanterna-bolhas.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/lanterna-bolhas-480.webp" srcset="/assets/images/products/lanterna-bolhas-320.webp 320w, /assets/images/products/lanterna-bolhas-400.webp 400w, /assets/images/products/lanterna-bolhas-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Lanterna branca com superfície em bolhas sobre fundo cinza" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Lanterna Bolhas</h3>
+        <strong>R$ 69,90</strong>
+      </div>
+    </a></article></div>
+      </section>
     </main>
     <footer class="site-footer">
       <div class="container site-footer__grid">
         <div>
           <a class="brand brand--footer" href="/"
-            ><span class="brand__mark" aria-hidden="true">T</span
+            ><span class="brand__mark" aria-hidden="true"></span
             ><span>Trezê</span></a
-          >
-          <p>Objetos que ganham forma.</p>
-          <a class="footer-cta" href="/#colecao"
-            >Explorar coleção <span aria-hidden="true">↘</span></a
           >
         </div>
         <nav aria-label="Navegação no rodapé">
-          <span class="eyebrow eyebrow--light">Navegue</span>
-          <a href="/">Loja</a>
-          <a href="/#colecao">Coleção</a>
+          <span class="site-footer__title">Loja</span>
+          <a href="/#colecao">Peças</a>
           <a href="/pedidos.html">Meus pedidos</a>
           <a href="/carrinho.html">Carrinho</a>
-          <a href="/documentacao.html">Documentação</a>
         </nav>
         <div>
-          <span class="eyebrow eyebrow--light">Conecte-se</span>
+          <span class="site-footer__title">Projeto</span>
+          <a href="/documentacao.html">Documentação</a>
           <a
             href="https://github.com/colavitepedro/treze-store-serverless-aws"
             target="_blank"
             rel="noreferrer"
-            >GitHub ↗</a
+            >GitHub</a
           >
           <a
             href="https://www.linkedin.com/in/pedro-colavite-conilho/"
             target="_blank"
             rel="noreferrer"
-            >LinkedIn ↗</a
+            >LinkedIn</a
           >
           <a
             href="https://www.instagram.com/colavite.pedro/"
             target="_blank"
             rel="noreferrer"
-            >Instagram ↗</a
+            >Instagram</a
           >
         </div>
       </div>
       <div class="container footer-bottom">
-        <span>© 2026 Trezê</span
-        ><span>Feito em pequena escala, com intenção.</span>
+        <span>© 2026 Trezê</span>
       </div>
     </footer>
   </body>

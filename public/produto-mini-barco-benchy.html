@@ -74,7 +74,7 @@
       "@type": "ListItem",
       "position": 2,
       "name": "Colecionáveis",
-      "item": "https://d348vo2cthi5m5.cloudfront.net/#colecao"
+      "item": "https://d348vo2cthi5m5.cloudfront.net/?categoria=Colecion%C3%A1veis#colecao"
     },
     {
       "@type": "ListItem",
@@ -92,26 +92,18 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Qual o tamanho do Mini Barco Benchy?",
+      "name": "O que é o Benchy?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Não informado"
+        "text": "Um barquinho criado para testar impressoras 3D, conhecido no mundo todo."
       }
     },
     {
       "@type": "Question",
-      "name": "Qual o material do Mini Barco Benchy?",
+      "name": "Por que um barco?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Não informado"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Quanto tempo demora para ser produzido?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "5 a 7 dias úteis"
+        "text": "As curvas, os furos e as rampas dele mostram com facilidade os erros de impressão."
       }
     }
   ]
@@ -141,7 +133,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <script type="module" src="/assets/js/site.js"></script>
@@ -152,7 +144,7 @@
     <header class="site-header">
       <div class="container site-header__inner">
         <a class="brand" href="/"
-          ><span class="brand__mark" aria-hidden="true">T</span
+          ><span class="brand__mark" aria-hidden="true"></span
           ><span>Trezê</span></a
         ><button
           class="menu-toggle"
@@ -169,9 +161,8 @@
           data-navigation
           aria-label="Navegação principal"
         >
-          <a href="/">Loja</a><a href="/#colecao">Coleção</a
-          ><a href="/pedidos.html">Pedidos</a
-          ><a href="/documentacao.html">Documentação</a>
+          <a href="/">Início</a><a href="/#colecao">Peças</a
+          ><a href="/pedidos.html">Meus pedidos</a>
         </nav>
         <div class="header-actions">
           <a
@@ -190,36 +181,29 @@
       </div>
     </header>
     <main id="conteudo" class="container">
-      <a class="back-link" href="/#colecao">← Continuar comprando</a>
+      <a class="back-link" href="/#colecao">Voltar às peças</a>
       <p class="catalog-status" data-product-status role="status" hidden></p>
       <section class="product-detail" data-product-content data-prerendered="mini-barco-benchy">
     <div class="product-detail__media"><img src="/assets/images/products/mini-barco-benchy-480.webp" srcset="/assets/images/products/mini-barco-benchy-320.webp 320w, /assets/images/products/mini-barco-benchy-400.webp 400w, /assets/images/products/mini-barco-benchy-480.webp 480w" sizes="(max-width: 900px) calc(100vw - 32px), 50vw" alt="Barco Benchy azul-acinzentado sobre mesa de madeira" decoding="async" width="720" height="720"></div>
     <div class="product-detail__info">
-      <span class="eyebrow">Colecionáveis</span>
+      <a class="product-detail__category" href="/?categoria=Colecion%C3%A1veis#colecao">Colecionáveis</a>
       <h1>Mini Barco Benchy</h1>
       <p class="product-detail__description">O Benchy, barquinho usado para testar impressoras 3D, em versão de coleção.</p>
       <strong class="product-detail__price">R$ 29,90</strong>
-      <p class="product-detail__note">Disponível sob encomenda: produzido em nossa oficina depois do pedido. Prazo estimado: 5 a 7 dias úteis.</p>
+      <p class="product-detail__note">Disponível sob encomenda.</p>
       <div class="product-detail__actions">
-        <button class="button button--primary button--wide" type="button" data-add-product>Adicionar ao carrinho <span aria-hidden="true">↗</span></button>
-        <a class="product-detail__continue" href="/#colecao">Continuar comprando <span aria-hidden="true">↗</span></a>
+        <button class="button button--primary button--wide" type="button" data-add-product>Adicionar ao carrinho</button>
+        <a class="product-detail__continue" href="/#colecao">Continuar comprando</a>
       </div>
       <p class="catalog-status" data-add-feedback role="status" hidden></p>
+      <p class="product-detail__more">O Benchy é o teste mais famoso da impressão 3D: suas curvas, furos e rampas mostram se a impressora está bem regulada. Quem tem impressora já fez o seu.</p>
+      <h2 class="product-detail__subtitle">Bom para</h2><ul class="product-detail__uses"><li>Mesa de quem imprime em 3D</li><li>Presente para quem comprou impressora</li><li>Coleção de miniaturas</li></ul>
+      <h2 class="product-detail__subtitle">Perguntas frequentes</h2><dl class="product-detail__faq"><div><dt>O que é o Benchy?</dt><dd>Um barquinho criado para testar impressoras 3D, conhecido no mundo todo.</dd></div><div><dt>Por que um barco?</dt><dd>As curvas, os furos e as rampas dele mostram com facilidade os erros de impressão.</dd></div></dl>
       <dl class="product-detail__specs">
         <div><dt>Fabricação</dt><dd>Impressão 3D</dd></div>
         <div><dt>Produção</dt><dd>Sob demanda</dd></div>
         <div><dt>Prazo de produção</dt><dd>5 a 7 dias úteis</dd></div>
-        <div><dt>Categoria</dt><dd>Colecionáveis</dd></div>
-        <div><dt>Código</dt><dd>mini-barco-benchy</dd></div>
       </dl>
-      <ul class="product-detail__features">
-        <li>Produção local e sob demanda</li>
-        <li>Material selecionado para maior durabilidade</li>
-        <li>Embalagem com menos desperdício</li>
-      </ul>
-      <p class="product-detail__more">O Mini Barco Benchy é uma versão colecionável do famoso barquinho usado para testar impressoras 3D. É uma peça elegante e compacta, ideal para decoração ou para presente.</p>
-      <h2 class="product-detail__subtitle">Bom para</h2><ul class="product-detail__uses"><li>Decoração de mesa</li><li>Presente para fãs de tecnologia</li><li>Decoração de escritório</li></ul>
-      <h2 class="product-detail__subtitle">Perguntas frequentes</h2><dl class="product-detail__faq"><div><dt>Qual o tamanho do Mini Barco Benchy?</dt><dd>Não informado</dd></div><div><dt>Qual o material do Mini Barco Benchy?</dt><dd>Não informado</dd></div><div><dt>Quanto tempo demora para ser produzido?</dt><dd>5 a 7 dias úteis</dd></div></dl>
     </div>
       </section>
       <section
@@ -229,8 +213,7 @@
         aria-labelledby="review-title"
         hidden
       >
-        <span class="eyebrow">Opiniões da comunidade</span>
-        <h2 id="review-title">Avaliações do produto</h2>
+        <h2 id="review-title">Avaliações</h2>
         <p data-review-summary role="status">Carregando avaliações…</p>
         <p data-review-help>
           Para avaliar, abra um pedido recebido em
@@ -274,52 +257,88 @@
           Mais avaliações
         </button>
       </section>
+      <section
+        class="related"
+        data-related
+        aria-labelledby="related-title"><h2 id="related-title">Mais em Colecionáveis</h2>
+      <div class="product-grid"><article class="product-card">
+    <a class="product-card__link" href="/produto-dragao.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/dragao-480.webp" srcset="/assets/images/products/dragao-320.webp 320w, /assets/images/products/dragao-400.webp 400w, /assets/images/products/dragao-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Dragão branco de asas abertas sobre base, em fundo cinza" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Dragão</h3>
+        <strong>R$ 79,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-canhao-do-czar.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/canhao-do-czar-480.webp" srcset="/assets/images/products/canhao-do-czar-320.webp 320w, /assets/images/products/canhao-do-czar-400.webp 400w, /assets/images/products/canhao-do-czar-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Miniatura de canhão escuro com três balas sobre fundo branco" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Canhão do Czar</h3>
+        <strong>R$ 69,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-piramide-maia.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/piramide-maia-480.webp" srcset="/assets/images/products/piramide-maia-320.webp 320w, /assets/images/products/piramide-maia-400.webp 400w, /assets/images/products/piramide-maia-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Miniatura cinza de pirâmide maia em degraus" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Pirâmide Maia</h3>
+        <strong>R$ 59,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-bules-de-utah.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/bules-de-utah-480.webp" srcset="/assets/images/products/bules-de-utah-320.webp 320w, /assets/images/products/bules-de-utah-400.webp 400w, /assets/images/products/bules-de-utah-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Dois bules pequenos em cores mescladas sobre fundo branco" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Bules de Utah</h3>
+        <strong>R$ 49,90</strong>
+      </div>
+    </a></article></div>
+      </section>
     </main>
     <footer class="site-footer">
       <div class="container site-footer__grid">
         <div>
           <a class="brand brand--footer" href="/"
-            ><span class="brand__mark" aria-hidden="true">T</span
+            ><span class="brand__mark" aria-hidden="true"></span
             ><span>Trezê</span></a
-          >
-          <p>Objetos que ganham forma.</p>
-          <a class="footer-cta" href="/#colecao"
-            >Explorar coleção <span aria-hidden="true">↘</span></a
           >
         </div>
         <nav aria-label="Navegação no rodapé">
-          <span class="eyebrow eyebrow--light">Navegue</span>
-          <a href="/">Loja</a>
-          <a href="/#colecao">Coleção</a>
+          <span class="site-footer__title">Loja</span>
+          <a href="/#colecao">Peças</a>
           <a href="/pedidos.html">Meus pedidos</a>
           <a href="/carrinho.html">Carrinho</a>
-          <a href="/documentacao.html">Documentação</a>
         </nav>
         <div>
-          <span class="eyebrow eyebrow--light">Conecte-se</span>
+          <span class="site-footer__title">Projeto</span>
+          <a href="/documentacao.html">Documentação</a>
           <a
             href="https://github.com/colavitepedro/treze-store-serverless-aws"
             target="_blank"
             rel="noreferrer"
-            >GitHub ↗</a
+            >GitHub</a
           >
           <a
             href="https://www.linkedin.com/in/pedro-colavite-conilho/"
             target="_blank"
             rel="noreferrer"
-            >LinkedIn ↗</a
+            >LinkedIn</a
           >
           <a
             href="https://www.instagram.com/colavite.pedro/"
             target="_blank"
             rel="noreferrer"
-            >Instagram ↗</a
+            >Instagram</a
           >
         </div>
       </div>
       <div class="container footer-bottom">
-        <span>© 2026 Trezê</span
-        ><span>Feito em pequena escala, com intenção.</span>
+        <span>© 2026 Trezê</span>
       </div>
     </footer>
   </body>

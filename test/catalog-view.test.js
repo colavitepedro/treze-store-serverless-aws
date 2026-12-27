@@ -94,3 +94,17 @@ test("o que bateu pelo texto vem primeiro e a busca semântica completa", async 
   );
   assert.equal(searchKey("  Presente  para MÃE "), "presente para mãe");
 });
+
+test("busca por frase acha pela palavra que importa", async () => {
+  const { filterCatalog } = await import("../public/assets/js/catalog.js");
+  const { readFile } = await import("node:fs/promises");
+  const products = JSON.parse(
+    await readFile(new URL("../public/products.json", import.meta.url), "utf8"),
+  );
+  const ids = (search) => filterCatalog(products, { search }).map((p) => p.id);
+  assert.ok(ids("presente para quem gosta de plantas").includes("vaso-gota"));
+  assert.ok(ids("decoração de natal").includes("papai-noel"));
+  assert.ok(ids("luminária").includes("arandela-geodesica"));
+  assert.deepEqual(ids("algo para quem gosta"), []);
+  assert.deepEqual(ids("pizza"), []);
+});

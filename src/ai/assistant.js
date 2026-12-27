@@ -4,6 +4,9 @@ import { CHAT_PROMPT } from "./chat-prompt.js";
 export const SEARCH_LIMIT = 8;
 export const MESSAGE_MAX_LENGTH = 500;
 
+export const RELEVANCE_MIN = 0.625;
+export const RELEVANCE_MARGIN = 0.03;
+
 export const CHAT_RESULTS = 5;
 export const CHAT_MAX_TOKENS = 400;
 const QUERY_MAX_LENGTH = 120;
@@ -52,6 +55,18 @@ export function productsFrom(references, products) {
     if (product && !found.includes(product)) found.push(product);
   }
   return found;
+}
+
+export function relevantResults(results) {
+  const best = Math.max(...results.map((item) => item.score));
+  if (best < RELEVANCE_MIN) return [];
+  return results.filter((item) => item.score >= best - RELEVANCE_MARGIN);
+}
+
+export function productsNamed(answer, products) {
+  return products
+    .filter((product) => answer.includes(product.name))
+    .sort((a, b) => answer.indexOf(a.name) - answer.indexOf(b.name));
 }
 
 export function keywordSearch(products, query) {
@@ -107,7 +122,10 @@ export function createBedrockAssistant({
         const results = result.retrievalResults ?? [];
         return {
           mode: "semantica",
-          products: productsFrom(results, products).slice(0, SEARCH_LIMIT),
+          products: productsFrom(relevantResults(results), products).slice(
+            0,
+            SEARCH_LIMIT,
+          ),
           scores: results.map((item) => ({
             id: productIdFrom(item),
             score: item.score,
@@ -155,11 +173,15 @@ export function createBedrockAssistant({
       const references = (result.citations ?? []).flatMap(
         (citation) => citation.retrievedReferences ?? [],
       );
+      const answer = (result.output?.text ?? "").replaceAll("**", "").trim();
+      const named = productsNamed(answer, products);
       return {
         sessionId: result.sessionId,
-        answer: (result.output?.text ?? "").trim(),
+        answer,
         blocked: result.guardrailAction === "INTERVENED",
-        products: productsFrom(references, products).slice(0, 4),
+        products: named.length
+          ? named
+          : productsFrom(references, products).slice(0, 4),
       };
     },
   };

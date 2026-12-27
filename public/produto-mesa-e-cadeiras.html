@@ -74,7 +74,7 @@
       "@type": "ListItem",
       "position": 2,
       "name": "Maquetes",
-      "item": "https://d348vo2cthi5m5.cloudfront.net/#colecao"
+      "item": "https://d348vo2cthi5m5.cloudfront.net/?categoria=Maquetes#colecao"
     },
     {
       "@type": "ListItem",
@@ -92,26 +92,18 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Qual o tamanho das peças?",
+      "name": "Quantas cadeiras vêm?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Tamanho reduzido, ideal para miniaturas"
+        "text": "Duas, com a mesa."
       }
     },
     {
       "@type": "Question",
-      "name": "As peças são feitas sob encomenda?",
+      "name": "Serve em qualquer casinha?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Sim, feitas sob encomenda"
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Qual o material utilizado?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Impressão em 3D"
+        "text": "Depende da escala da casinha. Escreva a sua no campo de observação ao finalizar o pedido."
       }
     }
   ]
@@ -141,7 +133,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <script type="module" src="/assets/js/site.js"></script>
@@ -152,7 +144,7 @@
     <header class="site-header">
       <div class="container site-header__inner">
         <a class="brand" href="/"
-          ><span class="brand__mark" aria-hidden="true">T</span
+          ><span class="brand__mark" aria-hidden="true"></span
           ><span>Trezê</span></a
         ><button
           class="menu-toggle"
@@ -169,9 +161,8 @@
           data-navigation
           aria-label="Navegação principal"
         >
-          <a href="/">Loja</a><a href="/#colecao">Coleção</a
-          ><a href="/pedidos.html">Pedidos</a
-          ><a href="/documentacao.html">Documentação</a>
+          <a href="/">Início</a><a href="/#colecao">Peças</a
+          ><a href="/pedidos.html">Meus pedidos</a>
         </nav>
         <div class="header-actions">
           <a
@@ -190,36 +181,29 @@
       </div>
     </header>
     <main id="conteudo" class="container">
-      <a class="back-link" href="/#colecao">← Continuar comprando</a>
+      <a class="back-link" href="/#colecao">Voltar às peças</a>
       <p class="catalog-status" data-product-status role="status" hidden></p>
       <section class="product-detail" data-product-content data-prerendered="mesa-e-cadeiras">
     <div class="product-detail__media"><img src="/assets/images/products/mesa-e-cadeiras-480.webp" srcset="/assets/images/products/mesa-e-cadeiras-320.webp 320w, /assets/images/products/mesa-e-cadeiras-400.webp 400w, /assets/images/products/mesa-e-cadeiras-480.webp 480w" sizes="(max-width: 900px) calc(100vw - 32px), 50vw" alt="Miniatura de mesa de madeira com duas cadeiras sobre fundo branco" decoding="async" width="720" height="720"></div>
     <div class="product-detail__info">
-      <span class="eyebrow">Maquetes</span>
+      <a class="product-detail__category" href="/?categoria=Maquetes#colecao">Maquetes</a>
       <h1>Mesa e Cadeiras em Miniatura</h1>
       <p class="product-detail__description">Mesa com duas cadeiras de espaldar em miniatura, para casinha de boneca ou diorama.</p>
       <strong class="product-detail__price">R$ 49,90</strong>
-      <p class="product-detail__note">Disponível sob encomenda: produzido em nossa oficina depois do pedido. Prazo estimado: 5 a 7 dias úteis.</p>
+      <p class="product-detail__note">Disponível sob encomenda.</p>
       <div class="product-detail__actions">
-        <button class="button button--primary button--wide" type="button" data-add-product>Adicionar ao carrinho <span aria-hidden="true">↗</span></button>
-        <a class="product-detail__continue" href="/#colecao">Continuar comprando <span aria-hidden="true">↗</span></a>
+        <button class="button button--primary button--wide" type="button" data-add-product>Adicionar ao carrinho</button>
+        <a class="product-detail__continue" href="/#colecao">Continuar comprando</a>
       </div>
       <p class="catalog-status" data-add-feedback role="status" hidden></p>
+      <p class="product-detail__more">É uma mesa com duas cadeiras de espaldar, em miniatura. Mobília a cozinha da casinha de boneca ou a cena de um diorama.</p>
+      <h2 class="product-detail__subtitle">Bom para</h2><ul class="product-detail__uses"><li>Casinha de boneca</li><li>Cena de diorama</li><li>Foto de miniaturas</li></ul>
+      <h2 class="product-detail__subtitle">Perguntas frequentes</h2><dl class="product-detail__faq"><div><dt>Quantas cadeiras vêm?</dt><dd>Duas, com a mesa.</dd></div><div><dt>Serve em qualquer casinha?</dt><dd>Depende da escala da casinha. Escreva a sua no campo de observação ao finalizar o pedido.</dd></div></dl>
       <dl class="product-detail__specs">
         <div><dt>Fabricação</dt><dd>Impressão 3D</dd></div>
         <div><dt>Produção</dt><dd>Sob demanda</dd></div>
         <div><dt>Prazo de produção</dt><dd>5 a 7 dias úteis</dd></div>
-        <div><dt>Categoria</dt><dd>Maquetes</dd></div>
-        <div><dt>Código</dt><dd>mesa-e-cadeiras</dd></div>
       </dl>
-      <ul class="product-detail__features">
-        <li>Produção local e sob demanda</li>
-        <li>Material selecionado para maior durabilidade</li>
-        <li>Embalagem com menos desperdício</li>
-      </ul>
-      <p class="product-detail__more">Conjunto de mesa e duas cadeiras em miniatura, ideal para decorar casinhas de boneca ou criar dioramas. Tamanho reduzido, perfeito para espaços pequenos.</p>
-      <h2 class="product-detail__subtitle">Bom para</h2><ul class="product-detail__uses"><li>Decoração para casinhas de boneca</li><li>Acessório para dioramas</li><li>Decoração de mesa ou prateleira</li></ul>
-      <h2 class="product-detail__subtitle">Perguntas frequentes</h2><dl class="product-detail__faq"><div><dt>Qual o tamanho das peças?</dt><dd>Tamanho reduzido, ideal para miniaturas</dd></div><div><dt>As peças são feitas sob encomenda?</dt><dd>Sim, feitas sob encomenda</dd></div><div><dt>Qual o material utilizado?</dt><dd>Impressão em 3D</dd></div></dl>
     </div>
       </section>
       <section
@@ -229,8 +213,7 @@
         aria-labelledby="review-title"
         hidden
       >
-        <span class="eyebrow">Opiniões da comunidade</span>
-        <h2 id="review-title">Avaliações do produto</h2>
+        <h2 id="review-title">Avaliações</h2>
         <p data-review-summary role="status">Carregando avaliações…</p>
         <p data-review-help>
           Para avaliar, abra um pedido recebido em
@@ -274,52 +257,88 @@
           Mais avaliações
         </button>
       </section>
+      <section
+        class="related"
+        data-related
+        aria-labelledby="related-title"><h2 id="related-title">Mais em Maquetes</h2>
+      <div class="product-grid"><article class="product-card">
+    <a class="product-card__link" href="/produto-cabine-de-sinalizacao.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/cabine-de-sinalizacao-480.webp" srcset="/assets/images/products/cabine-de-sinalizacao-320.webp 320w, /assets/images/products/cabine-de-sinalizacao-400.webp 400w, /assets/images/products/cabine-de-sinalizacao-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Maquete de cabine de sinalização de tijolos marrons com escada externa" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Cabine de Sinalização</h3>
+        <strong>R$ 74,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-fachadas-urbanas.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/fachadas-urbanas-480.webp" srcset="/assets/images/products/fachadas-urbanas-320.webp 320w, /assets/images/products/fachadas-urbanas-400.webp 400w, /assets/images/products/fachadas-urbanas-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Duas maquetes de prédios urbanos sobre fundo branco" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Fachadas Urbanas</h3>
+        <strong>R$ 99,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-celeiro.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/celeiro-480.webp" srcset="/assets/images/products/celeiro-320.webp 320w, /assets/images/products/celeiro-400.webp 400w, /assets/images/products/celeiro-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Maquete de celeiro vermelho com telhado cinza sobre fundo branco" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Celeiro</h3>
+        <strong>R$ 89,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-casa-de-dois-andares.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/casa-de-dois-andares-480.webp" srcset="/assets/images/products/casa-de-dois-andares-320.webp 320w, /assets/images/products/casa-de-dois-andares-400.webp 400w, /assets/images/products/casa-de-dois-andares-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Maquete de casa bege de dois andares com telhado marrom sobre fundo branco" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Casa de Dois Andares</h3>
+        <strong>R$ 129,90</strong>
+      </div>
+    </a></article></div>
+      </section>
     </main>
     <footer class="site-footer">
       <div class="container site-footer__grid">
         <div>
           <a class="brand brand--footer" href="/"
-            ><span class="brand__mark" aria-hidden="true">T</span
+            ><span class="brand__mark" aria-hidden="true"></span
             ><span>Trezê</span></a
-          >
-          <p>Objetos que ganham forma.</p>
-          <a class="footer-cta" href="/#colecao"
-            >Explorar coleção <span aria-hidden="true">↘</span></a
           >
         </div>
         <nav aria-label="Navegação no rodapé">
-          <span class="eyebrow eyebrow--light">Navegue</span>
-          <a href="/">Loja</a>
-          <a href="/#colecao">Coleção</a>
+          <span class="site-footer__title">Loja</span>
+          <a href="/#colecao">Peças</a>
           <a href="/pedidos.html">Meus pedidos</a>
           <a href="/carrinho.html">Carrinho</a>
-          <a href="/documentacao.html">Documentação</a>
         </nav>
         <div>
-          <span class="eyebrow eyebrow--light">Conecte-se</span>
+          <span class="site-footer__title">Projeto</span>
+          <a href="/documentacao.html">Documentação</a>
           <a
             href="https://github.com/colavitepedro/treze-store-serverless-aws"
             target="_blank"
             rel="noreferrer"
-            >GitHub ↗</a
+            >GitHub</a
           >
           <a
             href="https://www.linkedin.com/in/pedro-colavite-conilho/"
             target="_blank"
             rel="noreferrer"
-            >LinkedIn ↗</a
+            >LinkedIn</a
           >
           <a
             href="https://www.instagram.com/colavite.pedro/"
             target="_blank"
             rel="noreferrer"
-            >Instagram ↗</a
+            >Instagram</a
           >
         </div>
       </div>
       <div class="container footer-bottom">
-        <span>© 2026 Trezê</span
-        ><span>Feito em pequena escala, com intenção.</span>
+        <span>© 2026 Trezê</span>
       </div>
     </footer>
   </body>

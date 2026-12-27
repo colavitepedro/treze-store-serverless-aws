@@ -1,5 +1,5 @@
 const LABELS = {
-  processing: "Pedido registrado, processamento em andamento",
+  processing: "Pedido registrado, em conferência",
   received: "Pedido recebido",
 };
 

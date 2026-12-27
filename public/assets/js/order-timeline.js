@@ -2,12 +2,13 @@ export const TIMELINE_STEPS = [
   {
     status: "processing",
     title: "Pedido registrado",
-    description: "A loja gravou o pedido e o colocou na fila de processamento.",
+    description: "Seu pedido chegou e está sendo conferido.",
   },
   {
     status: "received",
     title: "Pedido recebido",
-    description: "O processamento terminou e o pedido está confirmado na loja.",
+    description:
+      "Pedido confirmado. A loja combina pagamento e entrega com você.",
   },
 ];
 

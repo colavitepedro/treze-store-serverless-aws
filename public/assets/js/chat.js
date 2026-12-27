@@ -1,6 +1,6 @@
 import { apiRequest } from "./api.js";
 import { productPath } from "./product-jsonld.js";
-import { formatCurrency } from "./site.js";
+import { formatCurrency } from "./format.js";
 
 const STORAGE_KEY = "treze:chat";
 const MAX_MESSAGES = 20;

@@ -101,7 +101,7 @@ test("FAQ do JSON-LD repete as perguntas do produto enriquecido", async () => {
     uses: ["mesa de centro"],
     faq: [{ question: "Vem montado?", answer: "Sim, é uma peça só." }],
   };
-  const html = productPageHtml(template, product, SITE_ORIGIN);
+  const html = productPageHtml(template, product, catalog);
   const faq = jsonLdBlocks(html).find((d) => d["@type"] === "FAQPage");
   assert.equal(faq.mainEntity[0].name, "Vem montado?");
   assert.equal(faq.mainEntity[0].acceptedAnswer.text, "Sim, é uma peça só.");
@@ -223,4 +223,40 @@ test("as páginas fixas da loja têm prévia com o nome Trezê e imagem que exis
       nome,
     );
   }
+});
+
+test("página do produto sugere outras peças da mesma categoria", () => {
+  for (const product of catalog) {
+    const html = files.get(`produto-${product.id}.html`);
+    const related = html.slice(html.indexOf('class="related"'));
+    const others = catalog.filter(
+      (item) => item.category === product.category && item.id !== product.id,
+    );
+    const shown = others.filter((item) =>
+      related.includes(`href="/produto-${item.id}.html"`),
+    );
+    assert.equal(shown.length, Math.min(4, others.length), product.id);
+    assert.ok(!related.includes(`href="/produto-${product.id}.html"`));
+  }
+});
+
+test("início só mostra foto de produto dentro do catálogo", async () => {
+  const home = await readFile(new URL("index.html", publicDir), "utf8");
+  const body = home.slice(home.indexOf("<body"));
+  assert.ok(!body.includes("/assets/images/products/"));
+});
+
+test("o gerador para se o modelo perder a seção de outras peças", async () => {
+  const { productPageHtml } =
+    await import("../scripts/build-product-pages.mjs");
+  const template = await readFile(new URL("produto.html", publicDir), "utf8");
+  assert.throws(
+    () =>
+      productPageHtml(
+        template.replace('class="related"', 'class="outra"'),
+        catalog[0],
+        catalog,
+      ),
+    /falta id="related-title"/,
+  );
 });

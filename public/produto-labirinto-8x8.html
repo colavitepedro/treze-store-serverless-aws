@@ -74,7 +74,7 @@
       "@type": "ListItem",
       "position": 2,
       "name": "Jogos e Quebra-cabeças",
-      "item": "https://d348vo2cthi5m5.cloudfront.net/#colecao"
+      "item": "https://d348vo2cthi5m5.cloudfront.net/?categoria=Jogos%20e%20Quebra-cabe%C3%A7as#colecao"
     },
     {
       "@type": "ListItem",
@@ -92,26 +92,18 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Quanto tempo leva para resolver o labirinto?",
+      "name": "Qual a diferença para o maior?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Depende da habilidade do jogador."
+        "text": "Este tem menos casas e é mais rápido de resolver."
       }
     },
     {
       "@type": "Question",
-      "name": "Como funcionam pagamento e entrega?",
+      "name": "Como se joga?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "Quanto tempo leva para a peça ficar pronta?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis."
+        "text": "Percorrendo o caminho com o dedo ou com uma bolinha."
       }
     }
   ]
@@ -141,7 +133,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <script type="module" src="/assets/js/site.js"></script>
@@ -152,7 +144,7 @@
     <header class="site-header">
       <div class="container site-header__inner">
         <a class="brand" href="/"
-          ><span class="brand__mark" aria-hidden="true">T</span
+          ><span class="brand__mark" aria-hidden="true"></span
           ><span>Trezê</span></a
         ><button
           class="menu-toggle"
@@ -169,9 +161,8 @@
           data-navigation
           aria-label="Navegação principal"
         >
-          <a href="/">Loja</a><a href="/#colecao">Coleção</a
-          ><a href="/pedidos.html">Pedidos</a
-          ><a href="/documentacao.html">Documentação</a>
+          <a href="/">Início</a><a href="/#colecao">Peças</a
+          ><a href="/pedidos.html">Meus pedidos</a>
         </nav>
         <div class="header-actions">
           <a
@@ -190,36 +181,29 @@
       </div>
     </header>
     <main id="conteudo" class="container">
-      <a class="back-link" href="/#colecao">← Continuar comprando</a>
+      <a class="back-link" href="/#colecao">Voltar às peças</a>
       <p class="catalog-status" data-product-status role="status" hidden></p>
       <section class="product-detail" data-product-content data-prerendered="labirinto-8x8">
     <div class="product-detail__media"><img src="/assets/images/products/labirinto-8x8-480.webp" srcset="/assets/images/products/labirinto-8x8-320.webp 320w, /assets/images/products/labirinto-8x8-400.webp 400w, /assets/images/products/labirinto-8x8-480.webp 480w" sizes="(max-width: 900px) calc(100vw - 32px), 50vw" alt="Labirinto quadrado verde menor sobre fundo claro" decoding="async" width="720" height="720"></div>
     <div class="product-detail__info">
-      <span class="eyebrow">Jogos e Quebra-cabeças</span>
+      <a class="product-detail__category" href="/?categoria=Jogos%20e%20Quebra-cabe%C3%A7as#colecao">Jogos e Quebra-cabeças</a>
       <h1>Labirinto 8x8</h1>
       <p class="product-detail__description">Labirinto quadrado de oito por oito casas, mais rápido de resolver.</p>
       <strong class="product-detail__price">R$ 29,90</strong>
-      <p class="product-detail__note">Disponível sob encomenda: produzido em nossa oficina depois do pedido. Prazo estimado: 5 a 7 dias úteis.</p>
+      <p class="product-detail__note">Disponível sob encomenda.</p>
       <div class="product-detail__actions">
-        <button class="button button--primary button--wide" type="button" data-add-product>Adicionar ao carrinho <span aria-hidden="true">↗</span></button>
-        <a class="product-detail__continue" href="/#colecao">Continuar comprando <span aria-hidden="true">↗</span></a>
+        <button class="button button--primary button--wide" type="button" data-add-product>Adicionar ao carrinho</button>
+        <a class="product-detail__continue" href="/#colecao">Continuar comprando</a>
       </div>
       <p class="catalog-status" data-add-feedback role="status" hidden></p>
+      <p class="product-detail__more">É o labirinto para começar: menos casas e uma partida mais rápida que a do modelo maior.</p>
+      <h2 class="product-detail__subtitle">Bom para</h2><ul class="product-detail__uses"><li>Primeiro labirinto da criança</li><li>Pausa entre tarefas</li><li>Disputa de tempo</li></ul>
+      <h2 class="product-detail__subtitle">Perguntas frequentes</h2><dl class="product-detail__faq"><div><dt>Qual a diferença para o maior?</dt><dd>Este tem menos casas e é mais rápido de resolver.</dd></div><div><dt>Como se joga?</dt><dd>Percorrendo o caminho com o dedo ou com uma bolinha.</dd></div></dl>
       <dl class="product-detail__specs">
         <div><dt>Fabricação</dt><dd>Impressão 3D</dd></div>
         <div><dt>Produção</dt><dd>Sob demanda</dd></div>
         <div><dt>Prazo de produção</dt><dd>5 a 7 dias úteis</dd></div>
-        <div><dt>Categoria</dt><dd>Jogos e Quebra-cabeças</dd></div>
-        <div><dt>Código</dt><dd>labirinto-8x8</dd></div>
       </dl>
-      <ul class="product-detail__features">
-        <li>Produção local e sob demanda</li>
-        <li>Material selecionado para maior durabilidade</li>
-        <li>Embalagem com menos desperdício</li>
-      </ul>
-      <p class="product-detail__more">O Labirinto 8x8 é um quebra-cabeça desafiador. É perfeito para salas de jogos e decoração.</p>
-      <h2 class="product-detail__subtitle">Bom para</h2><ul class="product-detail__uses"><li>Ideal para salas de jogos</li><li>Ótimo para desafios mentais</li><li>Decoração para ambientes modernos</li></ul>
-      <h2 class="product-detail__subtitle">Perguntas frequentes</h2><dl class="product-detail__faq"><div><dt>Quanto tempo leva para resolver o labirinto?</dt><dd>Depende da habilidade do jogador.</dd></div><div><dt>Como funcionam pagamento e entrega?</dt><dd>Pagamento, entrega e frete são combinados com a loja depois que o pedido é registrado.</dd></div><div><dt>Quanto tempo leva para a peça ficar pronta?</dt><dd>A peça é impressa em 3D depois do pedido, em 5 a 7 dias úteis.</dd></div></dl>
     </div>
       </section>
       <section
@@ -229,8 +213,7 @@
         aria-labelledby="review-title"
         hidden
       >
-        <span class="eyebrow">Opiniões da comunidade</span>
-        <h2 id="review-title">Avaliações do produto</h2>
+        <h2 id="review-title">Avaliações</h2>
         <p data-review-summary role="status">Carregando avaliações…</p>
         <p data-review-help>
           Para avaliar, abra um pedido recebido em
@@ -274,52 +257,88 @@
           Mais avaliações
         </button>
       </section>
+      <section
+        class="related"
+        data-related
+        aria-labelledby="related-title"><h2 id="related-title">Mais em Jogos e Quebra-cabeças</h2>
+      <div class="product-grid"><article class="product-card">
+    <a class="product-card__link" href="/produto-quebra-cabeca-tartaruga.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/quebra-cabeca-tartaruga-480.webp" srcset="/assets/images/products/quebra-cabeca-tartaruga-320.webp 320w, /assets/images/products/quebra-cabeca-tartaruga-400.webp 400w, /assets/images/products/quebra-cabeca-tartaruga-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Peças laranja de quebra-cabeça em forma de tartaruga encaixadas, sobre fundo roxo" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Quebra-Cabeça Tartaruga</h3>
+        <strong>R$ 39,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-bola-quebra-cabeca.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/bola-quebra-cabeca-480.webp" srcset="/assets/images/products/bola-quebra-cabeca-320.webp 320w, /assets/images/products/bola-quebra-cabeca-400.webp 400w, /assets/images/products/bola-quebra-cabeca-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Esfera azul de peças encaixadas sobre fundo branco" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Bola Quebra-Cabeça</h3>
+        <strong>R$ 54,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-esqueleto-dinossauro.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/esqueleto-dinossauro-480.webp" srcset="/assets/images/products/esqueleto-dinossauro-320.webp 320w, /assets/images/products/esqueleto-dinossauro-400.webp 400w, /assets/images/products/esqueleto-dinossauro-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Esqueleto de dinossauro branco montado junto a uma janela" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Esqueleto de Dinossauro</h3>
+        <strong>R$ 69,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-labirinto-10x10.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/labirinto-10x10-480.webp" srcset="/assets/images/products/labirinto-10x10-320.webp 320w, /assets/images/products/labirinto-10x10-400.webp 400w, /assets/images/products/labirinto-10x10-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Labirinto quadrado verde sobre fundo claro" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Labirinto 10x10</h3>
+        <strong>R$ 34,90</strong>
+      </div>
+    </a></article></div>
+      </section>
     </main>
     <footer class="site-footer">
       <div class="container site-footer__grid">
         <div>
           <a class="brand brand--footer" href="/"
-            ><span class="brand__mark" aria-hidden="true">T</span
+            ><span class="brand__mark" aria-hidden="true"></span
             ><span>Trezê</span></a
-          >
-          <p>Objetos que ganham forma.</p>
-          <a class="footer-cta" href="/#colecao"
-            >Explorar coleção <span aria-hidden="true">↘</span></a
           >
         </div>
         <nav aria-label="Navegação no rodapé">
-          <span class="eyebrow eyebrow--light">Navegue</span>
-          <a href="/">Loja</a>
-          <a href="/#colecao">Coleção</a>
+          <span class="site-footer__title">Loja</span>
+          <a href="/#colecao">Peças</a>
           <a href="/pedidos.html">Meus pedidos</a>
           <a href="/carrinho.html">Carrinho</a>
-          <a href="/documentacao.html">Documentação</a>
         </nav>
         <div>
-          <span class="eyebrow eyebrow--light">Conecte-se</span>
+          <span class="site-footer__title">Projeto</span>
+          <a href="/documentacao.html">Documentação</a>
           <a
             href="https://github.com/colavitepedro/treze-store-serverless-aws"
             target="_blank"
             rel="noreferrer"
-            >GitHub ↗</a
+            >GitHub</a
           >
           <a
             href="https://www.linkedin.com/in/pedro-colavite-conilho/"
             target="_blank"
             rel="noreferrer"
-            >LinkedIn ↗</a
+            >LinkedIn</a
           >
           <a
             href="https://www.instagram.com/colavite.pedro/"
             target="_blank"
             rel="noreferrer"
-            >Instagram ↗</a
+            >Instagram</a
           >
         </div>
       </div>
       <div class="container footer-bottom">
-        <span>© 2026 Trezê</span
-        ><span>Feito em pequena escala, com intenção.</span>
+        <span>© 2026 Trezê</span>
       </div>
     </footer>
   </body>

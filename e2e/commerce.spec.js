@@ -465,12 +465,12 @@ test("busca sem resultado oferece categorias para continuar", async ({
   );
 });
 
-test("Documentação abre pelo menu e contém apenas o diagrama no conteúdo principal", async ({
+test("Documentação abre pelo rodapé e contém apenas o diagrama no conteúdo principal", async ({
   page,
 }) => {
   await page.goto("/");
   await page
-    .getByRole("navigation", { name: "Navegação principal" })
+    .getByRole("contentinfo")
     .getByRole("link", { name: "Documentação" })
     .click();
   await expect(page).toHaveURL(/documentacao\.html$/);

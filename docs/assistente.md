@@ -3,7 +3,7 @@
 A loja tem duas coisas parecidas, mas usadas em momentos diferentes:
 
 - **Busca semântica**, na barra de busca, quando o cliente digita algo que não é o nome de um produto ("presente para quem gosta de planta").
-- **Atendimento**, no botão **Tirar dúvida**, que abre uma conversa no canto da tela.
+- **Atendimento**, no botão **Tirar dúvida**, que abre uma conversa no canto da tela. Ele não aparece no carrinho nem no checkout, para não cobrir o botão de finalizar.
 
 As duas leem a mesma base de conhecimento: os produtos do catálogo, um documento por produto, um documento por regra da loja e uma lista de preços. A base fica no Amazon Bedrock, com os vetores no S3 Vectors.
 
@@ -32,7 +32,9 @@ O prompt completo e o motivo de cada regra estão no [README](../README.md#promp
 
 `npm run enrich` usa a API Converse do Bedrock (Nova Lite, temperatura 0,3) para escrever, para cada produto, uma descrição mais longa, usos, palavras-chave e de 2 a 3 perguntas frequentes. O modelo recebe só nome, categoria, preço e descrição. O prompt está em `src/ai/enrichment.js` e pede a resposta em JSON.
 
-Antes de gravar, o script confere o formato e recusa qualquer número que não esteja no produto, para não publicar uma medida inventada. Também recusa promessa que o cadastro não traz, como garantia, material, frete grátis, resistência à água ou uso em piscina e aquário. O filtro não pega toda invenção, então leia os textos antes de publicar. Resposta recusada volta ao modelo com o motivo, em até quatro tentativas; se nenhuma servir, o produto fica como estava. Os campos novos entram no JSON-LD das páginas (palavras-chave e `FAQPage`), no `llms-full.txt` e na base do chat no próximo deploy.
+Antes de gravar, o script confere o formato e recusa qualquer número que não esteja no produto, para não publicar uma medida inventada. Também recusa promessa que o cadastro não traz, como garantia, material, frete grátis, resistência à água ou uso em piscina e aquário. Frase genérica ("ideal para", "toque de") e resposta "não informado" também são recusadas. O filtro não pega tudo, então leia os textos antes de publicar. Resposta recusada volta ao modelo com o motivo, em até quatro tentativas; se nenhuma servir, o produto fica como estava. Os campos novos entram no JSON-LD das páginas (palavras-chave e `FAQPage`), no `llms-full.txt` e na base do chat no próximo deploy.
+
+No catálogo publicado, as palavras-chave são as do modelo, com "luminária" somada à Arandela Geodésica. Descrições, usos e perguntas foram reescritos na revisão, porque vieram repetitivos. Rodar `npm run enrich -- --todos` descarta essa revisão.
 
 ## Arquivos
 

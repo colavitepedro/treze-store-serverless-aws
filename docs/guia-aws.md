@@ -1,6 +1,6 @@
 # Trezê Store na AWS
 
-![Arquitetura da Trezê Store](../diagramas/arquitetura-aws.svg)
+![Arquitetura da Trezê Store](../public/assets/images/arquitetura-aws.svg)
 
 ## Da vitrine ao pedido
 

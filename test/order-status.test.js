@@ -11,7 +11,7 @@ import {
 test("usa o mesmo rótulo de status na lista, no detalhe e na confirmação", () => {
   assert.equal(
     orderStatusLabel("processing"),
-    "Pedido registrado, processamento em andamento",
+    "Pedido registrado, em conferência",
   );
   assert.equal(orderStatusLabel("received"), "Pedido recebido");
   assert.equal(orderStatusLabel("canceled"), "Status indisponível");

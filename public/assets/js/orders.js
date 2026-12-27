@@ -8,7 +8,7 @@ import {
   orderStatusTone,
 } from "./order-status.js";
 import { escapeHtml } from "./sanitize.js";
-import { formatCurrency } from "./site.js";
+import { formatCurrency } from "./format.js";
 
 const list = document.querySelector("[data-orders-list]");
 const empty = document.querySelector("[data-orders-empty]");
@@ -31,7 +31,7 @@ function renderOrder(order) {
       <p class="order-card__date">${escapeHtml(formatOrderDate(order.createdAt))}</p>
     </div>
     <a class="order-card__link" href="/pedido.html?id=${encodeURIComponent(order.id)}">
-      Ver detalhes <span aria-hidden="true">↗</span>
+      Ver detalhes
     </a>`;
   list.append(card);
 }
@@ -70,7 +70,7 @@ const polling = startOrderPolling({
   },
   onLimit: () => {
     feedback.textContent =
-      "Há pedidos em processamento. Use Atualizar pedidos para consultar novamente.";
+      "Há pedidos sendo conferidos. Toque em Atualizar pedidos para ver se mudou.";
     feedback.hidden = false;
   },
 });

@@ -218,7 +218,7 @@ test("a documentação pública contém apenas o diagrama e o SVG corresponde à
   assert.equal(
     svg,
     await readFile(
-      new URL("../diagramas/arquitetura-aws.svg", import.meta.url),
+      new URL("../public/assets/images/arquitetura-aws.svg", import.meta.url),
       "utf8",
     ),
   );

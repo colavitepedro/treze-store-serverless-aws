@@ -43,7 +43,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <link rel="preload" as="image" href="/assets/images/fio.svg" />
@@ -55,7 +55,7 @@
     <header class="site-header">
       <div class="container site-header__inner">
         <a class="brand" href="/"
-          ><span class="brand__mark" aria-hidden="true">T</span
+          ><span class="brand__mark" aria-hidden="true"></span
           ><span>Trezê</span></a
         >
         <button
@@ -73,10 +73,9 @@
           data-navigation
           aria-label="Navegação principal"
         >
-          <a class="is-active" href="/">Loja</a>
-          <a href="#colecao">Coleção</a>
-          <a href="/pedidos.html">Pedidos</a>
-          <a href="/documentacao.html">Documentação</a>
+          <a class="is-active" href="/">Início</a>
+          <a href="#colecao">Peças</a>
+          <a href="/pedidos.html">Meus pedidos</a>
         </nav>
         <div class="header-actions">
           <a class="header-action" href="#colecao" aria-label="Buscar produtos"
@@ -103,26 +102,14 @@
     <main id="conteudo">
       <section class="hero container">
         <div class="hero__copy">
-          <span class="eyebrow eyebrow--dot">Objetos para morar melhor</span>
-          <h1>O que você imagina, a gente dá <em>forma!</em></h1>
-          <p>
-            Peças autorais impressas em 3D, feitas para ocupar espaços com
-            personalidade.
-          </p>
+          <h1>Impresso em 3D, camada por camada</h1>
+          <p>Vasos, bichos, jogos e enfeites.</p>
           <div class="hero__actions">
-            <a class="button button--dark" href="#colecao"
-              >Explorar coleção
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4.5 12h14M13 6.6 18.4 12 13 17.4" /></svg
-            ></a>
+            <a class="button button--dark" href="#colecao">Ver as peças</a>
             <button class="hero__link" type="button" data-chat-link hidden>
-              Falar sobre uma peça
+              Tirar uma dúvida
             </button>
           </div>
-          <ul class="hero__notes">
-            <li>Impressão 3D sob encomenda</li>
-            <li>Envio para todo o Brasil</li>
-          </ul>
         </div>
         <figure class="hero__art">
           <img
@@ -134,23 +121,6 @@
           />
         </figure>
       </section>
-      <p class="ribbon container" aria-hidden="true">
-        Peças autorais<i></i>Impressão 3D<i></i>Sob encomenda<i></i>Envio para
-        todo o Brasil
-      </p>
-
-      <section class="intro container" aria-labelledby="intro-title">
-        <div>
-          <span class="eyebrow">Trezê / 01</span>
-          <h2 id="intro-title">
-            Pequenas peças.<br /><em>Grande presença.</em>
-          </h2>
-        </div>
-        <p>
-          Do primeiro rascunho à última camada, criamos objetos que equilibram
-          função, textura e um pouco de estranhamento bom.
-        </p>
-      </section>
 
       <section
         class="collection container"
@@ -159,10 +129,7 @@
         aria-labelledby="collection-title"
       >
         <div class="section-heading">
-          <div>
-            <span class="eyebrow">Coleção atual</span>
-            <h2 id="collection-title">Escolha seu próximo objeto</h2>
-          </div>
+          <h2 id="collection-title">Todas as peças</h2>
           <span class="result-count" data-result-count aria-live="polite"
             >Carregando peças...</span
           >
@@ -188,7 +155,7 @@
             <span class="field__label">Categoria</span>
             <span class="field__control">
               <select data-category>
-                <option value="">Todas as categorias</option>
+                <option value="">Todas</option>
               </select>
             </span>
           </label>
@@ -204,7 +171,7 @@
             <span class="field__label">Ordenar</span>
             <span class="field__control">
               <select data-sort>
-                <option value="relevance">Ordem do catálogo</option>
+                <option value="relevance">Padrão</option>
               </select>
             </span>
           </label>
@@ -223,65 +190,47 @@
           Tentar carregar o catálogo novamente
         </button>
       </section>
-
-      <section class="manifesto container">
-        <div class="manifesto__number">02</div>
-        <div>
-          <span class="eyebrow">Feito diferente</span>
-          <h2>Não é só plástico.<br />É intenção.</h2>
-          <p>
-            Cada peça nasce para resolver uma pequena necessidade e deixar uma
-            marca grande no cotidiano.
-          </p>
-        </div>
-      </section>
     </main>
 
     <footer class="site-footer">
       <div class="container site-footer__grid">
         <div>
           <a class="brand brand--footer" href="/"
-            ><span class="brand__mark" aria-hidden="true">T</span
+            ><span class="brand__mark" aria-hidden="true"></span
             ><span>Trezê</span></a
-          >
-          <p>Objetos que ganham forma.</p>
-          <a class="footer-cta" href="/#colecao"
-            >Explorar coleção <span aria-hidden="true">↘</span></a
           >
         </div>
         <nav aria-label="Navegação no rodapé">
-          <span class="eyebrow eyebrow--light">Navegue</span>
-          <a href="/">Loja</a>
-          <a href="/#colecao">Coleção</a>
+          <span class="site-footer__title">Loja</span>
+          <a href="/#colecao">Peças</a>
           <a href="/pedidos.html">Meus pedidos</a>
           <a href="/carrinho.html">Carrinho</a>
-          <a href="/documentacao.html">Documentação</a>
         </nav>
         <div>
-          <span class="eyebrow eyebrow--light">Conecte-se</span>
+          <span class="site-footer__title">Projeto</span>
+          <a href="/documentacao.html">Documentação</a>
           <a
             href="https://github.com/colavitepedro/treze-store-serverless-aws"
             target="_blank"
             rel="noreferrer"
-            >GitHub ↗</a
+            >GitHub</a
           >
           <a
             href="https://www.linkedin.com/in/pedro-colavite-conilho/"
             target="_blank"
             rel="noreferrer"
-            >LinkedIn ↗</a
+            >LinkedIn</a
           >
           <a
             href="https://www.instagram.com/colavite.pedro/"
             target="_blank"
             rel="noreferrer"
-            >Instagram ↗</a
+            >Instagram</a
           >
         </div>
       </div>
       <div class="container footer-bottom">
-        <span>© 2026 Trezê</span
-        ><span>Feito em pequena escala, com intenção.</span>
+        <span>© 2026 Trezê</span>
       </div>
     </footer>
   </body>

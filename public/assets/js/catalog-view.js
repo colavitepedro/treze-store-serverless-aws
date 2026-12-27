@@ -1,5 +1,5 @@
 export const SORT_OPTIONS = [
-  { value: "relevance", label: "Ordem do catálogo" },
+  { value: "relevance", label: "Padrão" },
   { value: "price-asc", label: "Menor preço" },
   { value: "price-desc", label: "Maior preço" },
   { value: "name", label: "Nome (A–Z)" },

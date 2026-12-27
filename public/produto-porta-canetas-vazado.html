@@ -74,7 +74,7 @@
       "@type": "ListItem",
       "position": 2,
       "name": "Organização",
-      "item": "https://d348vo2cthi5m5.cloudfront.net/#colecao"
+      "item": "https://d348vo2cthi5m5.cloudfront.net/?categoria=Organiza%C3%A7%C3%A3o#colecao"
     },
     {
       "@type": "ListItem",
@@ -92,26 +92,18 @@
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Este porta-canetas serve para outros objetos além de canetas?",
+      "name": "Serve para outra coisa além de caneta?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Sim, também serve para pincéis e escovas."
+        "text": "Sim, para pincéis e escovas."
       }
     },
     {
       "@type": "Question",
-      "name": "Quanto tempo leva para a peça ficar pronta?",
+      "name": "Ele é fechado?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "5 a 7 dias úteis."
-      }
-    },
-    {
-      "@type": "Question",
-      "name": "A peça é feita sob encomenda?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Sim, é feita sob encomenda."
+        "text": "Não, as laterais são em malha cruzada."
       }
     }
   ]
@@ -141,7 +133,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="/assets/css/styles.css" />
     <script type="module" src="/assets/js/site.js"></script>
@@ -152,7 +144,7 @@
     <header class="site-header">
       <div class="container site-header__inner">
         <a class="brand" href="/"
-          ><span class="brand__mark" aria-hidden="true">T</span
+          ><span class="brand__mark" aria-hidden="true"></span
           ><span>Trezê</span></a
         ><button
           class="menu-toggle"
@@ -169,9 +161,8 @@
           data-navigation
           aria-label="Navegação principal"
         >
-          <a href="/">Loja</a><a href="/#colecao">Coleção</a
-          ><a href="/pedidos.html">Pedidos</a
-          ><a href="/documentacao.html">Documentação</a>
+          <a href="/">Início</a><a href="/#colecao">Peças</a
+          ><a href="/pedidos.html">Meus pedidos</a>
         </nav>
         <div class="header-actions">
           <a
@@ -190,36 +181,29 @@
       </div>
     </header>
     <main id="conteudo" class="container">
-      <a class="back-link" href="/#colecao">← Continuar comprando</a>
+      <a class="back-link" href="/#colecao">Voltar às peças</a>
       <p class="catalog-status" data-product-status role="status" hidden></p>
       <section class="product-detail" data-product-content data-prerendered="porta-canetas-vazado">
     <div class="product-detail__media"><img src="/assets/images/products/porta-canetas-vazado-480.webp" srcset="/assets/images/products/porta-canetas-vazado-320.webp 320w, /assets/images/products/porta-canetas-vazado-400.webp 400w, /assets/images/products/porta-canetas-vazado-480.webp 480w" sizes="(max-width: 900px) calc(100vw - 32px), 50vw" alt="Dois porta-canetas brancos em malha cruzada com lápis, sobre fundo preto" decoding="async" width="720" height="720"></div>
     <div class="product-detail__info">
-      <span class="eyebrow">Organização</span>
+      <a class="product-detail__category" href="/?categoria=Organiza%C3%A7%C3%A3o#colecao">Organização</a>
       <h1>Porta-Canetas Vazado</h1>
       <p class="product-detail__description">Porta-canetas em malha cruzada que também serve para pincéis ou escovas.</p>
       <strong class="product-detail__price">R$ 34,90</strong>
-      <p class="product-detail__note">Disponível sob encomenda: produzido em nossa oficina depois do pedido. Prazo estimado: 5 a 7 dias úteis.</p>
+      <p class="product-detail__note">Disponível sob encomenda.</p>
       <div class="product-detail__actions">
-        <button class="button button--primary button--wide" type="button" data-add-product>Adicionar ao carrinho <span aria-hidden="true">↗</span></button>
-        <a class="product-detail__continue" href="/#colecao">Continuar comprando <span aria-hidden="true">↗</span></a>
+        <button class="button button--primary button--wide" type="button" data-add-product>Adicionar ao carrinho</button>
+        <a class="product-detail__continue" href="/#colecao">Continuar comprando</a>
       </div>
       <p class="catalog-status" data-add-feedback role="status" hidden></p>
+      <p class="product-detail__more">A malha cruzada deixa ver o que tem dentro, então a tesoura não some no fundo. Também guarda pincéis e escovas.</p>
+      <h2 class="product-detail__subtitle">Bom para</h2><ul class="product-detail__uses"><li>Canetas na mesa de trabalho</li><li>Pincéis de pintura</li><li>Escovas e pincéis de maquiagem</li></ul>
+      <h2 class="product-detail__subtitle">Perguntas frequentes</h2><dl class="product-detail__faq"><div><dt>Serve para outra coisa além de caneta?</dt><dd>Sim, para pincéis e escovas.</dd></div><div><dt>Ele é fechado?</dt><dd>Não, as laterais são em malha cruzada.</dd></div></dl>
       <dl class="product-detail__specs">
         <div><dt>Fabricação</dt><dd>Impressão 3D</dd></div>
         <div><dt>Produção</dt><dd>Sob demanda</dd></div>
         <div><dt>Prazo de produção</dt><dd>5 a 7 dias úteis</dd></div>
-        <div><dt>Categoria</dt><dd>Organização</dd></div>
-        <div><dt>Código</dt><dd>porta-canetas-vazado</dd></div>
       </dl>
-      <ul class="product-detail__features">
-        <li>Produção local e sob demanda</li>
-        <li>Material selecionado para maior durabilidade</li>
-        <li>Embalagem com menos desperdício</li>
-      </ul>
-      <p class="product-detail__more">O Porta-Canetas Vazado é perfeito para organizar canetas, pincéis ou escovas. Feito com uma malha cruzada, ele é ideal para mesas de trabalho ou bancadas de cozinha.</p>
-      <h2 class="product-detail__subtitle">Bom para</h2><ul class="product-detail__uses"><li>Organizar canetas na mesa de trabalho</li><li>Acomodar pincéis e escovas na bancada</li><li>Decorar o ambiente de forma prática</li></ul>
-      <h2 class="product-detail__subtitle">Perguntas frequentes</h2><dl class="product-detail__faq"><div><dt>Este porta-canetas serve para outros objetos além de canetas?</dt><dd>Sim, também serve para pincéis e escovas.</dd></div><div><dt>Quanto tempo leva para a peça ficar pronta?</dt><dd>5 a 7 dias úteis.</dd></div><div><dt>A peça é feita sob encomenda?</dt><dd>Sim, é feita sob encomenda.</dd></div></dl>
     </div>
       </section>
       <section
@@ -229,8 +213,7 @@
         aria-labelledby="review-title"
         hidden
       >
-        <span class="eyebrow">Opiniões da comunidade</span>
-        <h2 id="review-title">Avaliações do produto</h2>
+        <h2 id="review-title">Avaliações</h2>
         <p data-review-summary role="status">Carregando avaliações…</p>
         <p data-review-help>
           Para avaliar, abra um pedido recebido em
@@ -274,52 +257,79 @@
           Mais avaliações
         </button>
       </section>
+      <section
+        class="related"
+        data-related
+        aria-labelledby="related-title"><h2 id="related-title">Mais em Organização</h2>
+      <div class="product-grid"><article class="product-card">
+    <a class="product-card__link" href="/produto-cofrinho-porquinho.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/cofrinho-porquinho-480.webp" srcset="/assets/images/products/cofrinho-porquinho-320.webp 320w, /assets/images/products/cofrinho-porquinho-400.webp 400w, /assets/images/products/cofrinho-porquinho-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Cofrinho branco em forma de porquinho sobre base de corte quadriculada" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Cofrinho Porquinho</h3>
+        <strong>R$ 39,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-puxador-engrenagem.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/puxador-engrenagem-480.webp" srcset="/assets/images/products/puxador-engrenagem-320.webp 320w, /assets/images/products/puxador-engrenagem-400.webp 400w, /assets/images/products/puxador-engrenagem-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Puxador branco em forma de engrenagem sobre base de corte quadriculada" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Puxador Engrenagem</h3>
+        <strong>R$ 14,90</strong>
+      </div>
+    </a></article><article class="product-card">
+    <a class="product-card__link" href="/produto-caixa-presente.html">
+      <div class="product-card__media">
+        <img src="/assets/images/products/caixa-presente-480.webp" srcset="/assets/images/products/caixa-presente-320.webp 320w, /assets/images/products/caixa-presente-400.webp 400w, /assets/images/products/caixa-presente-480.webp 480w" sizes="(max-width: 720px) calc((100vw - 46px) / 2), 25vw" alt="Caixa vermelha em forma de pacote de presente com laço, sobre fundo branco" loading="lazy" decoding="async" width="480" height="480">
+      </div>
+      <div class="product-card__body">
+        <h3>Caixa Presente</h3>
+        <strong>R$ 44,90</strong>
+      </div>
+    </a></article></div>
+      </section>
     </main>
     <footer class="site-footer">
       <div class="container site-footer__grid">
         <div>
           <a class="brand brand--footer" href="/"
-            ><span class="brand__mark" aria-hidden="true">T</span
+            ><span class="brand__mark" aria-hidden="true"></span
             ><span>Trezê</span></a
-          >
-          <p>Objetos que ganham forma.</p>
-          <a class="footer-cta" href="/#colecao"
-            >Explorar coleção <span aria-hidden="true">↘</span></a
           >
         </div>
         <nav aria-label="Navegação no rodapé">
-          <span class="eyebrow eyebrow--light">Navegue</span>
-          <a href="/">Loja</a>
-          <a href="/#colecao">Coleção</a>
+          <span class="site-footer__title">Loja</span>
+          <a href="/#colecao">Peças</a>
           <a href="/pedidos.html">Meus pedidos</a>
           <a href="/carrinho.html">Carrinho</a>
-          <a href="/documentacao.html">Documentação</a>
         </nav>
         <div>
-          <span class="eyebrow eyebrow--light">Conecte-se</span>
+          <span class="site-footer__title">Projeto</span>
+          <a href="/documentacao.html">Documentação</a>
           <a
             href="https://github.com/colavitepedro/treze-store-serverless-aws"
             target="_blank"
             rel="noreferrer"
-            >GitHub ↗</a
+            >GitHub</a
           >
           <a
             href="https://www.linkedin.com/in/pedro-colavite-conilho/"
             target="_blank"
             rel="noreferrer"
-            >LinkedIn ↗</a
+            >LinkedIn</a
           >
           <a
             href="https://www.instagram.com/colavite.pedro/"
             target="_blank"
             rel="noreferrer"
-            >Instagram ↗</a
+            >Instagram</a
           >
         </div>
       </div>
       <div class="container footer-bottom">
-        <span>© 2026 Trezê</span
-        ><span>Feito em pequena escala, com intenção.</span>
+        <span>© 2026 Trezê</span>
       </div>
     </footer>
   </body>
