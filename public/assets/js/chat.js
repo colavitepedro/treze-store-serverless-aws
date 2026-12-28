@@ -138,6 +138,7 @@ export function openChat({ storage = globalThis.sessionStorage } = {}) {
     try {
       const reply = await apiRequest("/api/chat", {
         method: "POST",
+        timeout: 29000,
         body: JSON.stringify({ sessionId: state.sessionId, message }),
       });
       waiting.remove();

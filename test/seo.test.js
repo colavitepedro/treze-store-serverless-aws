@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
+import { SITE_ORIGIN } from "../scripts/build-product-pages.mjs";
 import {
   applyProductJsonLd,
   productJsonLd,
@@ -138,4 +139,24 @@ test("robots.txt libera busca com IA e buscadores, sem as páginas de cliente", 
     for (const path of PRIVATE)
       assert.ok(rules.includes(`disallow: ${path}`), `${agent} ${path}`);
   }
+});
+
+test("toda página tem descrição e prévia do link; home tem canonical", async () => {
+  const publicDir = new URL("../public/", import.meta.url);
+  const pages = (await readdir(publicDir)).filter((f) => f.endsWith(".html"));
+  for (const page of pages) {
+    const html = await readFile(new URL(page, publicDir), "utf8");
+    for (const tag of [
+      'name="description"',
+      'property="og:site_name"',
+      'property="og:title"',
+      'property="og:description"',
+      'property="og:url"',
+      'property="og:image"',
+      'name="twitter:card"',
+    ])
+      assert.ok(html.includes(tag), `${page} sem ${tag}`);
+  }
+  const home = await readFile(new URL("index.html", publicDir), "utf8");
+  assert.ok(home.includes(`<link rel="canonical" href="${SITE_ORIGIN}/" />`));
 });

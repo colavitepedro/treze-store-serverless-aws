@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="612" viewBox="0 0 1400 612" role="img" aria-labelledby="bt bd">
 <title id="bt">Busca e atendimento da Trezê Store</title>
-<desc id="bd">O navegador fala com a API, que chama o Bedrock a partir da Lambda Commerce. A base de conhecimento do Bedrock guarda os vetores no S3 Vectors, o Nova Lite gera a resposta e o guardrail filtra conteúdo e dado pessoal. No deploy, o recurso Sync roda a Lambda KnowledgeSync, que grava os documentos do catálogo no S3, pede a ingestão e espera ela terminar. Sem Bedrock, a busca cai para o filtro por texto e o botão de atendimento não aparece.</desc>
+<desc id="bd">O navegador fala com a API, que chama o Bedrock a partir da Lambda Commerce. A base de conhecimento do Bedrock guarda os vetores no S3 Vectors, o Nova 2 Lite gera a resposta e o guardrail filtra conteúdo, assunto e dado pessoal. A conversa fica no DynamoDB por 24 horas. No deploy, o recurso Sync roda a Lambda KnowledgeSync, que grava os documentos do catálogo no S3, pede a ingestão e espera ela terminar. Sem Bedrock, a busca cai para o filtro por texto e o botão de atendimento não aparece.</desc>
 <defs>
 <marker id="a-teal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#00636e"/></marker>
 <marker id="a-violet" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#5146a1"/></marker>
@@ -47,22 +47,22 @@
 <g id="n-commerce"><rect x="580" y="106" width="280" height="86" rx="9" fill="#ffffff" stroke="#00636e" stroke-width="1.6"/>
 <text x="591" y="132" font-size="16.5" fill="#00636e" font-weight="700" text-anchor="start">Lambda Commerce</text>
 <text x="591" y="154" font-size="15" fill="#243441" font-weight="400" text-anchor="start">busca semântica e chat</text>
-<text x="591" y="174" font-size="15" fill="#243441" font-weight="400" text-anchor="start">sem Bedrock: chat responde 503</text>
+<text x="591" y="174" font-size="15" fill="#243441" font-weight="400" text-anchor="start">conversa guardada no DynamoDB</text>
 </g>
 <g id="n-kb"><rect x="910" y="106" width="420" height="86" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
 <text x="921" y="132" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">Amazon Bedrock · base de conhecimento</text>
-<text x="921" y="154" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Retrieve e RetrieveAndGenerate</text>
+<text x="921" y="154" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Retrieve · trechos do catálogo</text>
 <text x="921" y="174" font-size="15" fill="#243441" font-weight="400" text-anchor="start">S3 Vectors · 512 dimensões</text>
 </g>
 <g id="n-guard"><rect x="910" y="250" width="200" height="84" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
 <text x="921" y="276" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">Guardrail</text>
-<text x="921" y="298" font-size="15" fill="#243441" font-weight="400" text-anchor="start">conteúdo · dado pessoal</text>
+<text x="921" y="298" font-size="15" fill="#243441" font-weight="400" text-anchor="start">conteúdo · assunto · CPF</text>
 <text x="921" y="318" font-size="15" fill="#243441" font-weight="400" text-anchor="start">bloqueia e mascara</text>
 </g>
 <g id="n-model"><rect x="1140" y="250" width="190" height="84" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
-<text x="1151" y="276" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">Amazon Nova Lite</text>
+<text x="1151" y="276" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">Amazon Nova 2 Lite</text>
 <text x="1151" y="298" font-size="15" fill="#243441" font-weight="400" text-anchor="start">geração da resposta</text>
-<text x="1151" y="318" font-size="15" fill="#243441" font-weight="400" text-anchor="start">até 400 tokens</text>
+<text x="1151" y="318" font-size="15" fill="#243441" font-weight="400" text-anchor="start">com filtro e soma</text>
 </g>
 <g id="n-text"><rect x="580" y="270" width="280" height="84" rx="9" fill="#ffffff" stroke="#39556e" stroke-width="1.6"/>
 <text x="591" y="296" font-size="16.5" fill="#39556e" font-weight="700" text-anchor="start">Busca por texto</text>

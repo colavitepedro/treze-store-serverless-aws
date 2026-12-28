@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { after, test } from "node:test";
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -576,7 +577,8 @@ test("a HTTP API atende as rotas no stage padrão e só tem acesso por item", ()
     "ALLOWED_ORIGINS",
     "CARTS_TABLE",
     "CATALOG_CACHE_TTL_SECONDS",
-    "CHAT_MODEL_ARN",
+    "CHAT_MODEL_ID",
+    "CONVERSATIONS_TABLE",
     "GUARDRAIL_ID",
     "GUARDRAIL_VERSION",
     "KNOWLEDGE_BASE_ID",
@@ -596,9 +598,7 @@ test("a HTTP API atende as rotas no stage padrão e só tem acesso por item", ()
     (s: any) => s.Effect === "Allow",
   );
 
-  for (const s of statements)
-    if (s.Action !== "bedrock:RetrieveAndGenerate")
-      assert.notEqual(s.Resource, "*");
+  for (const s of statements) assert.notEqual(s.Resource, "*");
   const actions = statements
     .flatMap((s: any) => [s.Action].flat())
     .filter((a: string) => a.startsWith("dynamodb:"))
@@ -607,6 +607,8 @@ test("a HTTP API atende as rotas no stage padrão e só tem acesso por item", ()
     "dynamodb:GetItem",
     "dynamodb:GetItem",
     "dynamodb:GetItem",
+    "dynamodb:GetItem",
+    "dynamodb:PutItem",
     "dynamodb:PutItem",
     "dynamodb:PutItem",
     "dynamodb:PutItem",
@@ -641,7 +643,7 @@ test("a HTTP API atende as rotas no stage padrão e só tem acesso por item", ()
 
 test("carrinhos expiram e pedidos mantêm o stream de inserção, com cobrança sob demanda", () => {
   const template = synth();
-  template.resourceCountIs("AWS::DynamoDB::Table", 4);
+  template.resourceCountIs("AWS::DynamoDB::Table", 5);
   template.hasResourceProperties("AWS::DynamoDB::Table", {
     KeySchema: [{ AttributeName: "id", KeyType: "HASH" }],
     BillingMode: "PAY_PER_REQUEST",
@@ -691,9 +693,11 @@ test("avaliações usam chave composta de produto e avaliação, sem stream", ()
   });
 });
 
-test("as quatro tabelas têm recuperação point-in-time para desfazer gravação errada", () => {
+test("as tabelas da loja têm recuperação point-in-time para desfazer gravação errada", () => {
   const template = synth();
-  const tables = Object.values(template.findResources("AWS::DynamoDB::Table"));
+  const tables = Object.entries(template.findResources("AWS::DynamoDB::Table"))
+    .filter(([id]) => !id.includes("Conversations"))
+    .map(([, table]) => table);
   assert.equal(tables.length, 4);
   for (const table of tables as any[]) {
     const pitr = table.Properties.PointInTimeRecoverySpecification;
@@ -833,6 +837,32 @@ test("assistente usa S3 Vectors, Titan V2 e guardrail, sem Bedrock Agents", () =
     (f: any) => f.Type,
   );
   assert.ok(filters.includes("PROMPT_ATTACK"));
+  const { ContentPolicyConfig, TopicPolicyConfig, CrossRegionConfig } =
+    guardrail.Properties;
+  assert.equal(
+    ContentPolicyConfig.ContentFiltersTierConfig.TierName,
+    "STANDARD",
+  );
+  assert.equal(TopicPolicyConfig.TopicsTierConfig.TierName, "STANDARD");
+  assert.ok(
+    TopicPolicyConfig.TopicsConfig.every(
+      (t: any) =>
+        t.Type === "DENY" &&
+        t.Definition.length <= 200 &&
+        /^[0-9a-zA-Z-_ !?.]+$/.test(t.Name),
+    ),
+  );
+  assert.match(
+    JSON.stringify(CrossRegionConfig.GuardrailProfileArn),
+    /guardrail-profile\/us\.guardrail\.v1:0/,
+  );
+  template.hasResource("AWS::DynamoDB::Table", {
+    DeletionPolicy: "Delete",
+    Properties: {
+      KeySchema: [{ AttributeName: "id", KeyType: "HASH" }],
+      TimeToLiveSpecification: { AttributeName: "expiresAt", Enabled: true },
+    },
+  });
   const pii = guardrail.Properties.SensitiveInformationPolicyConfig;
   assert.ok(
     pii.PiiEntitiesConfig.some(
@@ -861,9 +891,9 @@ test("API chama o Bedrock só com as permissões do chat e da busca", () => {
     (p) => p.Handler === "http.handler",
   );
   assert.equal(api.Properties.Timeout, 29);
-  assert.match(
-    JSON.stringify(api.Properties.Environment.Variables.CHAT_MODEL_ARN),
-    /amazon\.nova-lite-v1:0/,
+  assert.equal(
+    api.Properties.Environment.Variables.CHAT_MODEL_ID,
+    "us.amazon.nova-2-lite-v1:0",
   );
   const roleId = api.Properties.Role["Fn::GetAtt"][0];
   const policy = resource(template, "AWS::IAM::Policy", (p) =>
@@ -874,17 +904,19 @@ test("API chama o Bedrock só com as permissões do chat e da busca", () => {
   );
   assert.deepEqual(
     bedrockStatements.map((s: any) => s.Action),
-    [
-      "bedrock:Retrieve",
-      "bedrock:RetrieveAndGenerate",
-      "bedrock:InvokeModel",
-      "bedrock:ApplyGuardrail",
-    ],
+    ["bedrock:Retrieve", "bedrock:InvokeModel", "bedrock:ApplyGuardrail"],
   );
 
-  for (const s of bedrockStatements)
-    if (s.Action !== "bedrock:RetrieveAndGenerate")
-      assert.notEqual(s.Resource, "*");
+  for (const s of bedrockStatements) assert.notEqual(s.Resource, "*");
+  const invoke = JSON.stringify(bedrockStatements[1].Resource);
+  assert.match(invoke, /inference-profile\/us\.amazon\.nova-2-lite-v1:0/);
+  for (const region of ["us-east-1", "us-east-2", "us-west-2"])
+    assert.ok(
+      invoke.includes(
+        `bedrock:${region}::foundation-model/amazon.nova-2-lite-v1:0`,
+      ),
+      region,
+    );
 });
 
 test("sem assistente a stack não cria nada do Bedrock", () => {
@@ -913,4 +945,46 @@ test("sem assistente a stack não cria nada do Bedrock", () => {
     api.Properties.Environment.Variables.KNOWLEDGE_BASE_ID,
     undefined,
   );
+});
+
+test("a versão do guardrail não muda entre execuções do CDK", () => {
+  const script = `
+    const { App, Lazy } = require("aws-cdk-lib");
+    const [stackPath, lambdaAssetPath, siteAssetPath, outdir, tokens] =
+      process.argv.slice(1);
+    for (let i = 0; i < Number(tokens); i += 1)
+      Lazy.string({ produce: () => "" });
+    const { TrezeCommerceStack } = require(stackPath);
+    const app = new App({ outdir });
+    new TrezeCommerceStack(app, "TrezeCommerceStack", {
+      env: { account: "111111111111", region: "us-east-1" },
+      lambdaAssetPath,
+      siteAssetPath,
+    });
+    const { Resources } = app.synth().getStackByName("TrezeCommerceStack").template;
+    console.log(
+      Object.keys(Resources).find(
+        (id) => Resources[id].Type === "AWS::Bedrock::GuardrailVersion",
+      ),
+    );
+  `;
+  const versionId = (tokens: number) =>
+    execFileSync(
+      process.execPath,
+      [
+        "--import",
+        "tsx",
+        "-e",
+        script,
+        path.resolve(__dirname, "../lib/treze-stack"),
+        lambdaAssetPath,
+        siteAssetPath,
+        mkdtempSync(path.join(fixtures, "cdk.out-")),
+        String(tokens),
+      ],
+      { encoding: "utf8" },
+    ).trim();
+  const first = versionId(0);
+  assert.match(first, /GuardrailVersion/);
+  assert.equal(versionId(50), first);
 });

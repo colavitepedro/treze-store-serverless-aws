@@ -118,9 +118,10 @@ export function createHttpHandler({
           ),
         });
       if (method === "POST" && path === "/api/chat") {
-        getOwnerId(event, { secure });
+        const ownerId = getOwnerId(event, { secure });
         return response(200, {
           data: await assistant.chat(products, {
+            ownerId,
             sessionId: body.sessionId,
             message: body.message,
           }),
@@ -276,7 +277,9 @@ export async function handler(event) {
       const allowedOrigins = (process.env.ALLOWED_ORIGINS ?? "")
         .split(",")
         .filter(Boolean);
-      const assistant = await createAssistantFromEnv();
+      const assistant = await createAssistantFromEnv({
+        documentClient: client,
+      });
       return createCatalogRuntime({
         loadCatalog: await createDynamoCatalogLoader({ client }),
         ttlSeconds: catalogTtlSeconds(process.env.CATALOG_CACHE_TTL_SECONDS),

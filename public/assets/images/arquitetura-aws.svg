@@ -154,8 +154,8 @@
 </g>
 <g id="n-kb"><rect x="807" y="1120" width="375" height="86" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
 <text x="818" y="1146" font-size="15" fill="#5146a1" font-weight="700" text-anchor="start">Amazon Bedrock · base de conhecimento</text>
-<text x="818" y="1168" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Retrieve · RetrieveAndGenerate</text>
-<text x="818" y="1188" font-size="15" fill="#243441" font-weight="400" text-anchor="start">S3 Vectors · resposta no Nova Lite</text>
+<text x="818" y="1168" font-size="15" fill="#243441" font-weight="400" text-anchor="start">Retrieve · Converse</text>
+<text x="818" y="1188" font-size="15" fill="#243441" font-weight="400" text-anchor="start">S3 Vectors · resposta no Nova 2 Lite</text>
 </g>
 <g id="n-guard"><rect x="1222" y="1120" width="200" height="86" rx="9" fill="#ffffff" stroke="#5146a1" stroke-width="1.6"/>
 <text x="1233" y="1146" font-size="16.5" fill="#5146a1" font-weight="700" text-anchor="start">Bedrock · guardrail</text>

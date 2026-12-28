@@ -5,7 +5,10 @@ async function request(path, options = {}) {
   const abort = () => controller.abort();
   options.signal?.addEventListener("abort", abort, { once: true });
   if (options.signal?.aborted) controller.abort();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(
+    () => controller.abort(),
+    options.timeout ?? 15000,
+  );
   try {
     const response = await fetch(path, {
       ...options,

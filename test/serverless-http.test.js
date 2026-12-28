@@ -198,7 +198,9 @@ test("HTTP API expõe busca e chat pelo assistente configurado", async () => {
   );
   assert.equal(chat.statusCode, 200);
   assert.equal(data(chat).answer, "Oi!");
-  assert.deepEqual(calls[1][1], { sessionId: "conversa-1", message: "oi" });
+  const { ownerId, ...input } = calls[1][1];
+  assert.ok(ownerId, "o chat precisa do dono da sessão");
+  assert.deepEqual(input, { sessionId: "conversa-1", message: "oi" });
 });
 
 test("sem Bedrock a busca usa palavra-chave e o chat responde 503", async () => {

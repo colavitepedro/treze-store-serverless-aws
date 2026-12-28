@@ -1,5 +1,10 @@
+import { randomUUID } from "node:crypto";
 import { filterProducts } from "../services/product.service.js";
-import { CHAT_PROMPT } from "./chat-prompt.js";
+import { checkAnswer } from "./answer-check.js";
+import { CATALOG_TOOLS, formatPrice, runCatalogTool } from "./catalog-tools.js";
+import { buildChatPrompt } from "./chat-prompt.js";
+import { cheaperText, needsCheaperText } from "./cheaper.js";
+import { createConversationStore } from "./conversations.js";
 
 export const SEARCH_LIMIT = 8;
 export const MESSAGE_MAX_LENGTH = 500;
@@ -8,7 +13,8 @@ export const RELEVANCE_MIN = 0.625;
 export const RELEVANCE_MARGIN = 0.03;
 
 export const CHAT_RESULTS = 5;
-export const CHAT_MAX_TOKENS = 400;
+export const CHAT_MAX_TOKENS = 1200;
+export const CHAT_MAX_ROUNDS = 4;
 const QUERY_MAX_LENGTH = 120;
 
 export class AssistantError extends Error {
@@ -73,56 +79,196 @@ export function keywordSearch(products, query) {
   return filterProducts(products, { search: query }).slice(0, SEARCH_LIMIT);
 }
 
+const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+export function fixPrices(answer, products) {
+  return products.reduce((text, { name, price }) => {
+    const quoted = new RegExp(
+      `(?<!\\d ?x? ?)${escapeRegExp(name)} \\(R\\$ ?[\\d.]+,\\d{2}\\)`,
+      "g",
+    );
+    return text.replace(quoted, () => `${name} (${formatPrice(price)})`);
+  }, answer);
+}
+
+export function wasBlocked(assessments = []) {
+  return assessments.some((assessment) =>
+    [
+      assessment.contentPolicy?.filters,
+      assessment.topicPolicy?.topics,
+      assessment.sensitiveInformationPolicy?.piiEntities,
+      assessment.sensitiveInformationPolicy?.regexes,
+    ].some((items) => items?.some(({ action }) => action === "BLOCKED")),
+  );
+}
+
+const textOf = (message) =>
+  (message?.content ?? [])
+    .map((block) => block.text ?? "")
+    .join("")
+    .replace(/<thinking>[\s\S]*?<\/thinking>/g, "")
+    .replaceAll("**", "")
+    .trim();
+
+export function withoutCutEnd(text) {
+  const lastLine = text.lastIndexOf("\n");
+  const lastSentence = text.search(/[.!?](?=\s[^.!?]*$)/);
+  const end = Math.max(lastLine, lastSentence + 1);
+  return end > 0 ? text.slice(0, end).trim() : text;
+}
+
 export function createBedrockAssistant({
-  client,
-  commands: { RetrieveCommand, RetrieveAndGenerateCommand },
+  agentClient,
+  runtimeClient,
+  commands: { RetrieveCommand, ConverseCommand, ApplyGuardrailCommand },
+  conversations,
   knowledgeBaseId,
-  modelArn,
+  modelId,
   guardrailId,
   guardrailVersion,
   logger = console,
 }) {
-  const chatConfig = {
-    type: "KNOWLEDGE_BASE",
-    knowledgeBaseConfiguration: {
-      knowledgeBaseId,
-      modelArn,
-      retrievalConfiguration: {
-        vectorSearchConfiguration: { numberOfResults: CHAT_RESULTS },
-      },
-      generationConfiguration: {
-        promptTemplate: { textPromptTemplate: CHAT_PROMPT },
-        inferenceConfig: {
-          textInferenceConfig: { maxTokens: CHAT_MAX_TOKENS, temperature: 0.2 },
-        },
-        ...(guardrailId
-          ? { guardrailConfiguration: { guardrailId, guardrailVersion } }
-          : {}),
-      },
-    },
-  };
+  async function retrieve(text, vectorSearchConfiguration) {
+    const { retrievalResults = [] } = await agentClient.send(
+      new RetrieveCommand({
+        knowledgeBaseId,
+        retrievalQuery: { text },
+        retrievalConfiguration: { vectorSearchConfiguration },
+      }),
+    );
+    return retrievalResults;
+  }
+
+  async function applyGuardrail(source, text) {
+    const result = await runtimeClient.send(
+      new ApplyGuardrailCommand({
+        guardrailIdentifier: guardrailId,
+        guardrailVersion,
+        source,
+        content: [{ text: { text } }],
+      }),
+    );
+    if (result.action !== "GUARDRAIL_INTERVENED")
+      return { text, blocked: false };
+    return {
+      text: result.outputs[0].text,
+      blocked: wasBlocked(result.assessments),
+    };
+  }
+
+  async function findPassages(message, history) {
+    const previous = history.findLast(({ role }) => role === "user")?.text;
+    try {
+      const results = await retrieve(
+        [previous, message].filter(Boolean).join("\n"),
+        { numberOfResults: CHAT_RESULTS },
+      );
+      return results.map((item) => item.content?.text).filter(Boolean);
+    } catch (error) {
+      logger.error?.({ code: "CHAT_RETRIEVE_FAILED", error: error.name });
+      return [];
+    }
+  }
+
+  async function generate(products, system, messages) {
+    const turn = [...messages];
+    for (let round = 0; round < CHAT_MAX_ROUNDS; round += 1) {
+      const { output, stopReason } = await runtimeClient.send(
+        new ConverseCommand({
+          modelId,
+          system: [{ text: system }],
+          messages: turn,
+          toolConfig: { tools: CATALOG_TOOLS },
+          inferenceConfig: { maxTokens: CHAT_MAX_TOKENS, temperature: 0 },
+        }),
+      );
+      const text = textOf(output?.message);
+      if (stopReason === "max_tokens") return withoutCutEnd(text);
+      if (stopReason !== "tool_use") return text;
+      turn.push(output.message, {
+        role: "user",
+        content: output.message.content
+          .filter((block) => block.toolUse)
+          .map(({ toolUse: { toolUseId, name, input } }) => ({
+            toolResult: {
+              toolUseId,
+              content: [{ json: runCatalogTool(products, name, input) }],
+            },
+          })),
+      });
+    }
+    throw new Error("O modelo não terminou a resposta.");
+  }
+
+  async function reply(products, { ownerId, sessionId, message }) {
+    const question = await applyGuardrail("INPUT", message);
+    const saved = sessionId
+      ? await conversations.load(sessionId, ownerId)
+      : null;
+    const id = saved ? sessionId : randomUUID();
+    if (question.blocked)
+      return {
+        sessionId: id,
+        answer: question.text,
+        blocked: true,
+        products: [],
+      };
+
+    const history = saved ?? [];
+    const passages = await findPassages(question.text, history);
+    const conversation = [...history, { role: "user", text: question.text }];
+    const mentioned =
+      history
+        .filter(({ role }) => role === "assistant")
+        .map(({ text }) => productsNamed(text, products))
+        .findLast((named) => named.length) ?? [];
+    const draft = await generate(
+      products,
+      buildChatPrompt(products, passages, mentioned),
+      conversation.map(({ role, text }) => ({ role, content: [{ text }] })),
+    );
+    if (!draft) throw new Error("O modelo devolveu uma resposta vazia.");
+    const { claim, text } = checkAnswer(question.text, draft);
+    if (claim) logger.warn?.({ code: "CHAT_ANSWER_FIXED", claim });
+    const generated = needsCheaperText(
+      question.text,
+      text,
+      productsNamed(text, products),
+      mentioned,
+    )
+      ? cheaperText(products, mentioned)
+      : text;
+    const answer = await applyGuardrail(
+      "OUTPUT",
+      fixPrices(generated, products),
+    );
+    if (!answer.blocked)
+      await conversations.save(id, ownerId, [
+        ...conversation,
+        { role: "assistant", text: answer.text },
+      ]);
+    return {
+      sessionId: id,
+      answer: answer.text,
+      blocked: answer.blocked,
+      products: answer.blocked ? [] : productsNamed(answer.text, products),
+    };
+  }
 
   return {
     chatEnabled: true,
     async search(products, rawQuery) {
       const query = cleanText(rawQuery, QUERY_MAX_LENGTH);
+      const byKeyword = keywordSearch(products, query);
       try {
-        const result = await client.send(
-          new RetrieveCommand({
-            knowledgeBaseId,
-            retrievalQuery: { text: query },
-            retrievalConfiguration: {
-              vectorSearchConfiguration: {
-                numberOfResults: SEARCH_LIMIT + 4,
-                filter: { equals: { key: "tipo", value: "produto" } },
-              },
-            },
-          }),
-        );
-        const results = result.retrievalResults ?? [];
+        const results = await retrieve(query, {
+          numberOfResults: SEARCH_LIMIT + 4,
+          filter: { equals: { key: "tipo", value: "produto" } },
+        });
+        const byMeaning = productsFrom(relevantResults(results), products);
         return {
           mode: "semantica",
-          products: productsFrom(relevantResults(results), products).slice(
+          products: [...new Set([...byKeyword, ...byMeaning])].slice(
             0,
             SEARCH_LIMIT,
           ),
@@ -133,35 +279,18 @@ export function createBedrockAssistant({
         };
       } catch (error) {
         logger.error?.({ code: "SEMANTIC_SEARCH_FAILED", error: error.name });
-        return {
-          mode: "palavra-chave",
-          products: keywordSearch(products, query),
-        };
+        return { mode: "palavra-chave", products: byKeyword };
       }
     },
 
-    async chat(products, { sessionId: rawSessionId, message: rawMessage }) {
-      const message = cleanText(rawMessage, MESSAGE_MAX_LENGTH);
-      const sessionId = chatSessionId(rawSessionId);
-      const send = (id) =>
-        client.send(
-          new RetrieveAndGenerateCommand({
-            input: { text: message },
-            retrieveAndGenerateConfiguration: chatConfig,
-            ...(id ? { sessionId: id } : {}),
-          }),
-        );
-      let result;
+    async chat(products, { ownerId, sessionId, message }) {
+      const input = {
+        ownerId,
+        sessionId: chatSessionId(sessionId),
+        message: cleanText(message, MESSAGE_MAX_LENGTH),
+      };
       try {
-        try {
-          result = await send(sessionId);
-        } catch (error) {
-          const expired =
-            error.name === "ValidationException" ||
-            error.name === "ResourceNotFoundException";
-          if (!sessionId || !expired) throw error;
-          result = await send(undefined);
-        }
+        return await reply(products, input);
       } catch (error) {
         logger.error?.({ code: "CHAT_FAILED", error: error.name });
         throw new AssistantError(
@@ -170,19 +299,6 @@ export function createBedrockAssistant({
           "CHAT_FAILED",
         );
       }
-      const references = (result.citations ?? []).flatMap(
-        (citation) => citation.retrievedReferences ?? [],
-      );
-      const answer = (result.output?.text ?? "").replaceAll("**", "").trim();
-      const named = productsNamed(answer, products);
-      return {
-        sessionId: result.sessionId,
-        answer,
-        blocked: result.guardrailAction === "INTERVENED",
-        products: named.length
-          ? named
-          : productsFrom(references, products).slice(0, 4),
-      };
     },
   };
 }
@@ -207,21 +323,33 @@ export function createOfflineAssistant() {
   };
 }
 
-export async function createAssistantFromEnv(env = process.env) {
-  const { KNOWLEDGE_BASE_ID, CHAT_MODEL_ARN, GUARDRAIL_ID, GUARDRAIL_VERSION } =
-    env;
-  if (!KNOWLEDGE_BASE_ID || !CHAT_MODEL_ARN) return createOfflineAssistant();
-  const {
-    BedrockAgentRuntimeClient,
-    RetrieveCommand,
-    RetrieveAndGenerateCommand,
-  } = await import("@aws-sdk/client-bedrock-agent-runtime");
+export async function createAssistantFromEnv({
+  documentClient,
+  env = process.env,
+} = {}) {
+  const settings = {
+    knowledgeBaseId: env.KNOWLEDGE_BASE_ID,
+    modelId: env.CHAT_MODEL_ID,
+    guardrailId: env.GUARDRAIL_ID,
+    guardrailVersion: env.GUARDRAIL_VERSION,
+  };
+  const tableName = env.CONVERSATIONS_TABLE;
+  if (!tableName || Object.values(settings).some((value) => !value))
+    return createOfflineAssistant();
+  const { BedrockAgentRuntimeClient, RetrieveCommand } =
+    await import("@aws-sdk/client-bedrock-agent-runtime");
+  const { ApplyGuardrailCommand, BedrockRuntimeClient, ConverseCommand } =
+    await import("@aws-sdk/client-bedrock-runtime");
+  const { GetCommand, PutCommand } = await import("@aws-sdk/lib-dynamodb");
   return createBedrockAssistant({
-    client: new BedrockAgentRuntimeClient({}),
-    commands: { RetrieveCommand, RetrieveAndGenerateCommand },
-    knowledgeBaseId: KNOWLEDGE_BASE_ID,
-    modelArn: CHAT_MODEL_ARN,
-    guardrailId: GUARDRAIL_ID,
-    guardrailVersion: GUARDRAIL_VERSION,
+    ...settings,
+    agentClient: new BedrockAgentRuntimeClient({}),
+    runtimeClient: new BedrockRuntimeClient({}),
+    commands: { RetrieveCommand, ConverseCommand, ApplyGuardrailCommand },
+    conversations: createConversationStore({
+      client: documentClient,
+      commands: { GetCommand, PutCommand },
+      tableName,
+    }),
   });
 }

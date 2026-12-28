@@ -12,7 +12,7 @@ export const STORE_RULES = [
   {
     id: "pagamento-e-entrega",
     title: "Pagamento e entrega",
-    text: "O site não cobra nada. Ao finalizar, a loja registra o pedido e depois combina com o cliente a forma de pagamento e a entrega. O valor do frete também é combinado nesse contato. A loja envia para todo o Brasil.",
+    text: "O site não cobra nada e não tem etapa de pagamento. Ao finalizar, a loja registra o pedido e depois combina com o cliente a forma de pagamento e a entrega. O site não informa quais formas de pagamento a loja aceita. O valor do frete também é combinado nesse contato. A loja envia para todo o Brasil.",
   },
   {
     id: "pedidos",
@@ -28,6 +28,11 @@ export const STORE_RULES = [
     id: "dados",
     title: "Dados pedidos no checkout",
     text: "Para finalizar o pedido, a loja pede nome completo, e-mail e telefone. A observação é opcional.",
+  },
+  {
+    id: "sem-informacao",
+    title: "O que o site não informa",
+    text: "O site não informa regras de troca, devolução ou garantia, nem cupom ou desconto, nem se existe loja física. Também não informa medidas, peso, material ou se a peça pode receber água. A cor só é informada quando aparece na descrição da peça. O cliente pode perguntar quando a loja entrar em contato.",
   },
 ];
 
@@ -59,16 +64,6 @@ export function productDocument(product, origin) {
   return parts.join("\n") + "\n";
 }
 
-export function priceList(catalog) {
-  const lines = [...catalog]
-    .sort((a, b) => a.price - b.price || a.name.localeCompare(b.name, "pt-BR"))
-    .map(
-      (product) =>
-        `${product.name}: R$ ${Number(product.price).toFixed(2).replace(".", ",")}`,
-    );
-  return `# Lista de preços: produtos mais baratos e mais caros da loja\n\nTodos os produtos, do menor para o maior preço. Use para responder quais peças custam até um valor.\n\n${bullet(lines)}\n`;
-}
-
 function metadata(attributes) {
   return JSON.stringify({ metadataAttributes: attributes }) + "\n";
 }
@@ -92,7 +87,5 @@ export function knowledgeFiles(catalog, origin) {
     files.set(name, `# ${rule.title}\n\n${rule.text}\n`);
     files.set(`${name}.metadata.json`, metadata({ tipo: "loja" }));
   }
-  files.set("loja/precos.md", priceList(catalog));
-  files.set("loja/precos.md.metadata.json", metadata({ tipo: "loja" }));
   return files;
 }

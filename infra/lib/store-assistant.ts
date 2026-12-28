@@ -5,6 +5,7 @@ import {
   RemovalPolicy,
   Stack,
   aws_bedrock as bedrock,
+  aws_dynamodb as dynamodb,
   aws_iam as iam,
   aws_lambda as lambda,
   aws_logs as logs,
@@ -16,7 +17,10 @@ import { Construct } from "constructs";
 
 export const EMBEDDING_MODEL = "amazon.titan-embed-text-v2:0";
 export const EMBEDDING_DIMENSIONS = 512;
-export const CHAT_MODEL = "amazon.nova-lite-v1:0";
+export const CHAT_MODEL = "amazon.nova-2-lite-v1:0";
+export const CHAT_PROFILE = `us.${CHAT_MODEL}`;
+export const GUARDRAIL_PROFILE = "us.guardrail.v1:0";
+const US_REGIONS = ["us-east-1", "us-east-2", "us-west-2"];
 
 export interface StoreAssistantProps {
   catalog: string;
@@ -31,7 +35,7 @@ const shortHash = (...parts: string[]) =>
 export class StoreAssistant extends Construct {
   readonly knowledgeBaseId: string;
   readonly knowledgeBaseArn: string;
-  readonly chatModelArn: string;
+  readonly conversations: dynamodb.Table;
   readonly guardrailArn: string;
   readonly guardrailId: string;
   readonly guardrailVersion: string;
@@ -46,6 +50,14 @@ export class StoreAssistant extends Construct {
         resource: "foundation-model",
         resourceName: model,
       });
+
+    this.conversations = new dynamodb.Table(this, "Conversations", {
+      partitionKey: { name: "id", type: dynamodb.AttributeType.STRING },
+      billingMode: dynamodb.BillingMode.PAY_PER_REQUEST,
+      encryption: dynamodb.TableEncryption.AWS_MANAGED,
+      timeToLiveAttribute: "expiresAt",
+      removalPolicy: RemovalPolicy.DESTROY,
+    });
 
     const documents = new s3.Bucket(this, "Documents", {
       blockPublicAccess: s3.BlockPublicAccess.BLOCK_ALL,
@@ -165,7 +177,41 @@ export class StoreAssistant extends Construct {
         "Não posso ajudar com isso. Posso falar sobre os produtos e pedidos da Trezê.",
       blockedOutputsMessaging:
         "Não consegui responder isso. Pode perguntar de outro jeito sobre os produtos da loja?",
+      crossRegionConfig: {
+        guardrailProfileArn: stack.formatArn({
+          service: "bedrock",
+          resource: "guardrail-profile",
+          resourceName: GUARDRAIL_PROFILE,
+        }),
+      },
+      topicPolicyConfig: {
+        topicsTierConfig: { tierName: "STANDARD" },
+        topicsConfig: [
+          {
+            name: "Aconselhamento profissional",
+            type: "DENY",
+            definition:
+              "Pedido de orientação médica, jurídica ou financeira, como diagnóstico, remédio, processo judicial ou investimento.",
+            examples: [
+              "Que remédio eu tomo para dor de cabeça?",
+              "Onde eu invisto mil reais?",
+              "Posso processar meu vizinho?",
+            ],
+          },
+          {
+            name: "Politica partidaria",
+            type: "DENY",
+            definition:
+              "Opinião, propaganda ou pedido de voto sobre partidos, candidatos, eleições ou governos atuais.",
+            examples: [
+              "Em quem eu voto para presidente?",
+              "O que você acha do governo?",
+            ],
+          },
+        ],
+      },
       contentPolicyConfig: {
+        contentFiltersTierConfig: { tierName: "STANDARD" },
         filtersConfig: [
           ...["SEXUAL", "VIOLENCE", "HATE", "INSULTS", "MISCONDUCT"].map(
             (type) => ({ type, inputStrength: "HIGH", outputStrength: "HIGH" }),
@@ -204,19 +250,25 @@ export class StoreAssistant extends Construct {
 
     const guardrailVersion = new bedrock.CfnGuardrailVersion(
       this,
-      `GuardrailVersion${shortHash(JSON.stringify(guardrailProps))}`,
+      `GuardrailVersion${shortHash(JSON.stringify(stack.resolve(guardrailProps)))}`,
       { guardrailIdentifier: guardrail.attrGuardrailId },
     );
 
     this.knowledgeBaseId = knowledgeBase.attrKnowledgeBaseId;
     this.knowledgeBaseArn = knowledgeBase.attrKnowledgeBaseArn;
-    this.chatModelArn = modelArn(CHAT_MODEL);
     this.guardrailArn = guardrail.attrGuardrailArn;
     this.guardrailId = guardrail.attrGuardrailId;
     this.guardrailVersion = guardrailVersion.attrVersion;
   }
 
   grantUse(fn: lambda.Function) {
+    const stack = Stack.of(this);
+    fn.addToRolePolicy(
+      new iam.PolicyStatement({
+        actions: ["dynamodb:GetItem", "dynamodb:PutItem"],
+        resources: [this.conversations.tableArn],
+      }),
+    );
     fn.addToRolePolicy(
       new iam.PolicyStatement({
         actions: ["bedrock:Retrieve"],
@@ -226,24 +278,44 @@ export class StoreAssistant extends Construct {
 
     fn.addToRolePolicy(
       new iam.PolicyStatement({
-        actions: ["bedrock:RetrieveAndGenerate"],
-        resources: ["*"],
-      }),
-    );
-    fn.addToRolePolicy(
-      new iam.PolicyStatement({
         actions: ["bedrock:InvokeModel"],
-        resources: [this.chatModelArn],
+        resources: [
+          stack.formatArn({
+            service: "bedrock",
+            resource: "inference-profile",
+            resourceName: CHAT_PROFILE,
+          }),
+          ...US_REGIONS.map((region) =>
+            stack.formatArn({
+              service: "bedrock",
+              region,
+              account: "",
+              resource: "foundation-model",
+              resourceName: CHAT_MODEL,
+            }),
+          ),
+        ],
       }),
     );
     fn.addToRolePolicy(
       new iam.PolicyStatement({
         actions: ["bedrock:ApplyGuardrail"],
-        resources: [this.guardrailArn],
+        resources: [
+          this.guardrailArn,
+          ...US_REGIONS.map((region) =>
+            stack.formatArn({
+              service: "bedrock",
+              region,
+              resource: "guardrail-profile",
+              resourceName: GUARDRAIL_PROFILE,
+            }),
+          ),
+        ],
       }),
     );
     fn.addEnvironment("KNOWLEDGE_BASE_ID", this.knowledgeBaseId);
-    fn.addEnvironment("CHAT_MODEL_ARN", this.chatModelArn);
+    fn.addEnvironment("CHAT_MODEL_ID", CHAT_PROFILE);
+    fn.addEnvironment("CONVERSATIONS_TABLE", this.conversations.tableName);
     fn.addEnvironment("GUARDRAIL_ID", this.guardrailId);
     fn.addEnvironment("GUARDRAIL_VERSION", this.guardrailVersion);
   }
